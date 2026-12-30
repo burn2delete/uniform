@@ -67,7 +67,17 @@
             (is (= :uniform/sh06-resolution-artifact (:kind artifact)))
             (is (= :accepted (:status artifact)))
             (is (empty? (:diagnostics artifact)))
-            (is (seq (:resolution-table artifact))))
+            (is (seq (:resolution-table artifact)))
+            (let [refs (get-in artifact [:uniform-resolution-boundary :authenticated-resolution-request :references])
+                  call (first (filter #(= 'println (:symbol %)) refs))
+                  span (:source-span call)
+                  site (:reader-occurrence span)
+                  node (first (filter #(= (:form-id site) (:form-id %)) (:form-tree reader)))]
+              (is (= 'println (:value node)))
+              (is (= [2 2 2 0] (:expanded-path site)))
+              (is (= 16 (get-in span [:primary :line-start])))
+              (is (= (get-in node [:span :byte-start]) (get-in span [:primary :byte-start])))
+              (is (= (get-in site [:owner-span :primary]) (second (:all span))))))
           nil)))))
 
 (deftest selected-native-macros-retain-capture-and-replay-evidence

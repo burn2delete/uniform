@@ -325,3 +325,93 @@
        (is (= 7 (count (set (map :active-id observations)))))
        (is (= (:active-id (first observations)) (:active-id (last observations))))
        (is (apply = (map :active-id (take-nth 2 (rest observations)))))))))
+
+(defn- with-jvm-version [path version f]
+  (let [descriptor (assoc-in (first (destinations "jvm")) [:platforms :jvm] version)]
+    (application/with-destinations path [descriptor] f)))
+
+(defn- source-at [^String text {:keys [byte-start byte-end]}]
+  (String. (.getBytes text StandardCharsets/UTF_8) (int byte-start) (int (- byte-end byte-start))
+           StandardCharsets/UTF_8))
+
+(deftest selected-metadata-type-references-keep-the-original-spans
+  (in-temporary-root
+    (fn [dir]
+      (let [source (io/file dir "annotations.uform")
+            path (.getCanonicalPath source)
+            input (str "(ns reader.example.annotation (:profile :hosted) (:target :jvm)\n"
+                       "  (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [score])) ; \u03bb\n"
+                       "(defn ^{:type #?(:jvm/v23 MissingR :default I64)} score\n"
+                       "  [^{:type #?(:jvm/v22 MissingP :default I64)} x]\n"
+                       "  x)\n")
+            resolve-at (fn [version]
+                         (with-jvm-version path version
+                           #(bootstrap/compiler-c5-resolution-file-artifact path)))]
+        (spit source input :encoding "UTF-8")
+        (let [accepted (resolve-at "21")
+              references (get-in accepted [:uniform-resolution-boundary
+                                           :authenticated-resolution-request :references])
+              types (filterv #(= :type (:position %)) references)]
+          (is (= :accepted (:status accepted)))
+          (is (= '[I64 I64] (mapv :symbol types)))
+          (is (= [[2 1 0] [2 1 1 0 0]]
+                 (mapv #(get-in % [:source-span :reader-occurrence :expanded-path]) types)))
+          (is (= 2 (count (set (map #(get-in % [:source-span :reader-occurrence :form-id]) types))))))
+        (doseq [[version expected line expanded-path] [["22" 'MissingP 4 [2 1 1 0 0]]
+                                                      ["23" 'MissingR 3 [2 1 0]]]]
+          (let [failure (refused #(resolve-at version))
+                span (get-in failure [:source-span :primary])]
+            (is (= ["C5-UNRESOLVED" :name-resolution expected]
+                   ((juxt :id :stage :symbol) failure)))
+            (is (= [path line] ((juxt :source :line-start) span)))
+            (is (= (str expected) (source-at input span)))
+            (is (= expanded-path (get-in failure [:source-span :reader-occurrence :expanded-path])))
+            (is (= [:source :generated] (mapv :kind (:origin-chain failure))))))))))
+
+(deftest only-the-selected-version-reaches-semantic-checks
+  (in-temporary-root
+    (fn [dir]
+      (let [source (io/file dir "isolation.uform")
+            path (.getCanonicalPath source)
+            policy {:target :jvm :profile :hosted :effects #{} :capabilities #{} :safety :safe}
+            compile-at (fn [version]
+                         (with-jvm-version path version
+                           #(application/current-source-to-verified-mir path policy)))]
+        (spit source
+              (str "(ns reader.example.isolation (:profile :hosted) (:target :jvm)\n"
+                   "  (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [score]))\n"
+                   "(defn score [^I64 x]\n"
+                   "  #?(:jvm/v21 x\n"
+                   "     :jvm/v22 (+ x true)\n"
+                   "     :jvm/v20 (unbound x)\n"
+                   "     :jvm/v23 (unbound x)\n"
+                   "     :jvm/v24 (+ x x)\n"
+                   "     :default (never/run)))\n")
+              :encoding "UTF-8")
+        (let [application (compile-at "21")
+              score (get-in application [:mir-module :functions 'score])]
+          (is (= :accepted (:status application)))
+          (is (= [0] (mapv :index (get-in application [:reader-selection :decisions]))))
+          (is (= :uniform/i64 (:returns score)))
+          (is (= {:latent-effects #{} :throws #{} :capabilities #{}}
+                 (select-keys score [:latent-effects :throws :capabilities]))))
+        (let [failure (refused #(compile-at "22"))
+              span (:source-span failure)]
+          (is (= ["C7-TYPE-MISMATCH" :type-check] ((juxt :id :stage) failure)))
+          (is (= [5 15 25] [(get-in span [:start :line]) (get-in span [:start :column])
+                            (get-in span [:end :column])]))
+          (is (= "(+ x true)" (source-at (slurp source :encoding "UTF-8") span))))
+        (let [failure (refused #(compile-at "23"))
+              span (get-in failure [:source-span :primary])]
+          (is (= ["C5-UNRESOLVED" :name-resolution 'unbound]
+                 ((juxt :id :stage :symbol) failure)))
+          (is (= [path 7 16 23] ((juxt :source :line-start :column-start :column-end) span)))
+          (is (= "unbound" (source-at (slurp source :encoding "UTF-8") span)))
+          (is (seq (:origin-chain failure)))
+          (is (some? (get-in failure [:source-span :reader-occurrence :form-id]))))
+        (let [failure (refused #(compile-at "24"))]
+          (is (= ["C8-UNDECLARED" :effect-check] ((juxt :id :stage) failure)))
+          ;; The declaration is the subject of this aggregate effect check.
+          (is (= 'score (get-in failure [:facts :function])))
+          (is (= :error/raise (get-in failure [:facts :effect])))
+          (is (= 3 (get-in failure [:source-span :start :line]))))))))

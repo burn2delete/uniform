@@ -14,7 +14,7 @@
         resolutions (into {} (map (juxt :syntax-id identity)
                                   (get-in caller [:artifact :uniform-resolution-boundary :resolved-analysis :resolution-table])))
         refs (get-in caller [:request :references])
-        refs-by-span (group-by :source-span refs)
+        refs-by-span (group-by p15-s23-stage2-reference-owner-span refs)
         map-order-owners (into #{} (map ffirst) (:map-order caller))
         callees (into {} (map (fn [[id callee]]
                                 [id (assoc callee :p15-s23-stage2-binding-by-id

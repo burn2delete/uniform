@@ -2,7 +2,8 @@
 (ns
  uniform.resolution
  "Uniform resolution source and plan runtime with explicit temporary seed operations."
- (:require [uniform.reader]))
+ (:require [uniform.reader]
+           [uniform.syntax]))
 
 (def ^:private ^:dynamic *verified-sh05-parent* nil)
 
@@ -25,7 +26,7 @@
     {:arglists
      ([source-path sh05-artifact request diagnostic operations]),
      :operation-inputs
-     [:reader-canonical-hash :sh06-resolution-source-revision-id]},
+     [:reader-canonical-hash :sh06-resolution-analysis-inputs :sh06-resolution-source-revision-id]},
     resolve-digest-requests!
     {:arglists ([source-path raw-analysis digest-requests operations]),
      :operation-inputs
@@ -1682,6 +1683,98 @@
         @annotations))
     {}))
 
+(defn- defn-transfer-counts [sh05]
+  (frequencies (keep #(when (= 'defn (:macro %)) (:output-syntax-id %))
+                     (:macro-expansion-trace sh05))))
+
+(defn- selected-symbols
+  "Map unchanged R2 inputs to C5 walk paths. The C4 defn recipe introduces
+   def and fn, but transfers each body occurrence to [2 (dec index)].
+   Never search for a symbol by value or infer order from a host map."
+  [transfers forms-by-id syntax]
+  (let [owner (:span syntax)
+        root (c2-unwrap-non-type-wrapper forms-by-id (get forms-by-id (get-in syntax [:source :form-id])))
+        form (:form syntax)
+        source-id (get-in owner [:primary :file])
+        locations (volatile! {})]
+    (letfn [(record! [node value path]
+              (let [span (uniform.syntax/semantic-span (:span node) source-id {})]
+                (vswap! locations assoc path
+                        {:symbol value
+                         :span {:primary span
+                                :all (into [span] (remove #{span}) (:all owner))
+                                :reader-occurrence {:form-id (:form-id node)
+                                                    :expanded-path path
+                                                    :owner-span owner}}})))
+            (visit-params! [node value name-ann slot]
+              ;; The defn recipe moves a return annotation on the name to
+              ;; the parameter vector. Use the same wrapper paths as C6.
+              (let [ret (or name-ann (c2-metadata-type-value forms-by-id node))
+                    params (if (and ret (nil? name-ann))
+                             (:target ret)
+                             (c2-unwrap-non-type-wrapper forms-by-id node))
+                    params-path (if ret (conj slot 1) slot)]
+                (when (and (= :vector (:kind params)) (= value (:value params)))
+                  (when ret
+                    (visit! (:type-form ret) (:type-value ret) (conj slot 0)))
+                  (doseq [[i id] (map-indexed vector (:children params))]
+                    (when-let [ann (c2-metadata-type-value forms-by-id (get forms-by-id id))]
+                      (visit! (:type-form ann) (:type-value ann) (conj params-path i 0)))))))
+            (visit! [node value path]
+              (let [children (:children node)]
+                (cond
+                  (= :metadata-wrapper (:kind node))
+                  (visit! (get forms-by-id (second children)) value path)
+
+                  (= :symbol (:kind node))
+                  (when (= value (:value node))
+                    (record! node value path))
+
+                  (or (and (= :list (:kind node)) (seq? value))
+                      (and (= :vector (:kind node)) (vector? value)))
+                  (when (= (count value) (count children))
+                    (let [f (when (seq? value) (first value))
+                          pidx (when (contains? '#{fn defn} f)
+                                 (if (symbol? (second value)) 2 1))]
+                      (doseq [[i item] (map-indexed vector value)]
+                        (let [child (get forms-by-id (get children i))]
+                          (if (= i pidx)
+                            (visit-params! child item
+                                           (when (= 'defn f)
+                                             (c2-metadata-type-value forms-by-id (get forms-by-id (get children 1))))
+                                           (conj path i))
+                            (visit! child item (conj path i)))))))
+
+                  (#{:map :set} (:kind node))
+                  (let [edges (uniform.reader/ordered-occurrences value)]
+                    (when (and (vector? edges)
+                               (= children (mapv :child-form-id edges)))
+                      (doseq [[i edge] (map-indexed vector edges)]
+                        (visit! (get forms-by-id (get children i)) (:value edge) (conj path i))))))))]
+      (when (and root source-id)
+        (cond
+          (and (not-any? #(= :generated (:kind %)) (:origin syntax))
+               (= (:value root) form))
+          (visit! root form [])
+
+          (and (= :list (:kind root)) (= 'defn (first (:value root)))
+               (seq? form) (= 'def (first form)) (= 3 (count form))
+               (= 1 (get transfers (:syntax/id syntax))))
+          (let [function (nth form 2)]
+            (when (and (seq? function) (= 'fn (first function))
+                       (= (second form) (second (:value root)))
+                       (= (next function) (nnext (:value root))))
+              (visit-params! (get forms-by-id (get (:children root) 2)) (second function)
+                             (c2-metadata-type-value forms-by-id (get forms-by-id (get (:children root) 1)))
+                             [2 1])
+              (doseq [[i body] (map-indexed vector (drop 2 function))]
+                (visit! (get forms-by-id (get (:children root) (+ 3 i))) body [2 (+ 2 i)]))))))
+      @locations)))
+
+(defn- selected-symbol-span [syntax symbol path]
+  (let [entry (get (:sh06/selected-symbols syntax) path)]
+    (if (= symbol (:symbol entry)) (:span entry) (:span syntax))))
+
 (let
  [semantic-late-sh06-resolution-analysis-inputs-parameter-names
   (fn
@@ -1771,19 +1864,21 @@
              :map (vec (mapcat identity value))
              :set (vec value)))))
       (walk-type-form
-       [type scope-chain syntax]
+       [type scope-chain syntax path]
        (when (some? type)
          (if (symbol? type)
-           (walk-at (with-meta type nil) scope-chain syntax :type [])
+           (walk-at (with-meta type nil) scope-chain syntax :type path)
            (when (and (seq? type) (= 2 (count type)) (every? symbol? type))
-             (doseq [item type]
-               (walk-at (with-meta item nil) scope-chain syntax :type []))))))
+             (doseq [[i item] (map-indexed vector type)]
+               (walk-at (with-meta item nil) scope-chain syntax :type (conj path i)))))))
       (walk-types
-       [parameters fn-ann scope-chain syntax]
-       (let [ptypes (:param-types fn-ann)]
+       [parameters fn-ann scope-chain syntax slot ret-type]
+       (let [ptypes (:param-types fn-ann)
+             params-path (if (some? ret-type) (conj slot 1) slot)]
+         (walk-type-form ret-type scope-chain syntax (conj slot 0))
          (doseq [[idx param] (map-indexed vector (if (sequential? parameters) parameters []))]
            (let [t (or (get ptypes idx) (meta-type param))]
-             (walk-type-form t scope-chain syntax)))))
+             (walk-type-form t scope-chain syntax (conj params-path idx 0))))))
       (walk-at
        [value scope-chain syntax position path]
        (cond
@@ -1793,7 +1888,7 @@
          scope-chain
          syntax
          position
-         (:span syntax))
+         (selected-symbol-span syntax value path))
         (seq? value)
         (let
          [operator (first value)]
@@ -1838,8 +1933,7 @@
                                 {:id "L4-MACRO-NOT-SYNTAX" :form value})))
             ret-type (or name-ret params-ret)]
            (add-reference! 'defn scope-chain syntax :operator (:span syntax))
-           (walk-type-form ret-type nested syntax)
-           (walk-types parameters fn-ann nested syntax)
+           (walk-types parameters fn-ann nested syntax (conj path 2) ret-type)
            (doseq [[idx item] (map-indexed vector (drop 3 value))]
              (walk-at item nested syntax :expression (conj path (+ 3 idx)))))
           (= operator 'fn)
@@ -1855,8 +1949,7 @@
             fn-ann (get-in syntax [:sh06/fn-type-annotations path])
             ret-type (or (:return-type fn-ann) (meta-type parameters))]
            (add-reference! 'fn scope-chain syntax :operator (:span syntax))
-           (walk-type-form ret-type nested syntax)
-           (walk-types parameters fn-ann nested syntax)
+           (walk-types parameters fn-ann nested syntax (conj path pidx) ret-type)
            (doseq [[idx item] (map-indexed vector body)]
              (walk-at item nested syntax :expression (conj path (+ (inc pidx) idx)))))
           (= operator 'match)
@@ -2068,15 +2161,11 @@
             syntax
             (if (zero? index) :operator position)
             (conj path index)))))
-        (map? value)
+        (or (map? value) (set? value))
         (doseq
-         [[key item] (partition 2 (ordered-collection-values value :map))]
-         (walk-at key scope-chain syntax :expression [])
-         (walk-at item scope-chain syntax :expression []))
-        (set? value)
-        (doseq
-         [item (ordered-collection-values value :set)]
-         (walk-at item scope-chain syntax :expression []))
+         [[index item] (map-indexed vector (ordered-collection-values value (if (map? value) :map :set)))]
+         (walk-at item scope-chain syntax :expression
+                  (if (:sh06/selected-symbols syntax) (conj path index) [])))
         (coll? value)
         (doseq
          [[index item] (map-indexed vector value)]
@@ -2181,8 +2270,10 @@
      add-reference!
      add-scope!
      operations)
-    c2-form-tree
-    (get-in sh05-artifact [:uniform-macro-boundary :authenticated-sh04-artifact :c2-reader-artifact :form-tree])
+    c2 (get-in sh05-artifact [:uniform-macro-boundary :authenticated-sh04-artifact :c2-reader-artifact])
+    transfers (when (= :r2 (get-in c2 [:reader-selection :reader-revision]))
+                (defn-transfer-counts sh05-artifact))
+    c2-form-tree (:form-tree c2)
     c2-forms-by-id
     (when (seq c2-form-tree)
       (into {} (map (juxt :form-id identity)) c2-form-tree))]
@@ -2193,7 +2284,9 @@
       fn-annotations (when (and c2-forms-by-id (get-in syntax [:source :form-id]))
                        (c2-collect-fn-annotations c2-forms-by-id (get-in syntax [:source :form-id]) form))
       annotated-syntax (cond-> syntax
-                         (seq fn-annotations) (assoc :sh06/fn-type-annotations fn-annotations))]
+                         (seq fn-annotations) (assoc :sh06/fn-type-annotations fn-annotations)
+                         transfers (assoc :sh06/selected-symbols
+                                          (selected-symbols transfers c2-forms-by-id syntax)))]
      (when-not
       (and (seq? form) (= 'ns (first form)))
       (walk-form form [] annotated-syntax :expression))))
@@ -2726,6 +2819,9 @@
      (:candidate-count details)
      source-span
      (:source-span reference)
+     selected?
+     (= :r2 (get-in sh05-artifact [:uniform-macro-boundary :authenticated-sh04-artifact
+                                   :c2-reader-artifact :reader-selection :reader-revision]))
      module
      (:module request)
      parent-binding
@@ -2786,14 +2882,23 @@
        (sh06-resolution-source-revision-id sh05-artifact))
       (=
        (:expanded-syntax-stream-id sh05-artifact)
-       (:macro-result-id parent-binding)))
+       (:macro-result-id parent-binding))
+      ;; On an R2 failure, replay the occurrence walk once. Two references
+      ;; may have the same name, owner and origin but different positions.
+      ;; The shadow policy affects the scopes, not reference coordinates.
+      (or (not selected?)
+          (let [analyze (:sh06-resolution-analysis-inputs operations)]
+            (= reference (get (:references (analyze module sh05-artifact {})) (dec ordinal))))))
      (let
       [owners
        (filterv
         (fn
          [syntax]
          (and
-          (= source-span (:span syntax))
+          (= (:span syntax)
+             (if selected?
+               (or (get-in source-span [:reader-occurrence :owner-span]) source-span)
+               source-span))
           (=
            (:syntax-id reference)
            (reader-canonical-hash

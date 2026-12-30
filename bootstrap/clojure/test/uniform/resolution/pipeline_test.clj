@@ -2,6 +2,7 @@
   (:require [clojure.java.io :as io]
             [clojure.test :as test :refer [deftest is]]
             [uniform.bootstrap :as b]
+            [uniform.reader.conditionals :as rc]
             [uniform.reader.identity-expectations :as expected]
             [uniform.resolution :as resolution]))
 
@@ -530,6 +531,81 @@
          #'resolution/module-request (fn [& _] (swap! calls conj :unexpected-stage))}
         #(is (identical? failure (caught (fn [] (wrapper source parent inputs base))))))
       (is (= [] @calls)))))
+
+(deftest r2-reference-locations-follow-the-selected-defn-input
+  ;; Use the real selected reader tree with a supplied defn transfer.
+  ;; The public inspection and checked-build tests exercise C4 authentication.
+  (let [ops (operations)
+        path "r2-reference.uform"
+        text (str "(ns example.spans (:target :jvm))\r\n"
+                  "(defn read-it [x]\r\n"
+                  "  [#?@(:js-ts [(missing x)] :jvm [(missing x) (missing x)])])\r\n")
+        descriptor {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                    :platforms {:jvm "22" :linux nil :arm64 nil} :locked? true}
+        c2 (rc/with-build path [descriptor] :reproducible #(rc/read-views! path text))
+        root (last (:parsed-records c2))
+        primary (b/sh04-syntax-semantic-span (:span root) "source")
+        owner {:primary primary :all [primary]}
+        syntax {:syntax/id "expanded" :source {:form-id (:form-id root)}
+                :span owner :origin [{:kind :source} {:kind :generated}]
+                :form '(def read-it (fn [x] [(missing x) (missing x)]))}
+        parent {:artifact-id "test-parent" :expanded-syntax-stream-id "test-expansion"
+                :expanded-syntax-stream [syntax]
+                :macro-expansion-trace [{:macro 'defn :output-syntax-id "expanded"}]
+                :uniform-macro-boundary {:authenticated-sh04-artifact {:c2-reader-artifact c2}}}
+        matching (fn [expanded]
+                   (filterv #(= 'missing (:symbol %))
+                            (:references (resolution/analysis-inputs {} expanded {} ops))))
+        refs (matching parent)
+        spans (mapv :source-span refs)
+        active (filterv #(= 'missing (:value %)) (:form-tree c2))]
+    (is (= 2 (count refs) (count active)))
+    (is (= (mapv :form-id active) (mapv #(get-in % [:reader-occurrence :form-id]) spans)))
+    (is (= [[2 2 0 0] [2 2 1 0]] (mapv #(get-in % [:reader-occurrence :expanded-path]) spans)))
+    (is (= [(.indexOf text "missing" (int (.indexOf text ":jvm ["))) (.lastIndexOf text "missing")]
+           (mapv #(get-in % [:primary :byte-start]) spans)))
+    (is (every? #(= [(:primary %) primary] (:all %)) spans))
+    (is (every? #(= owner (get-in % [:reader-occurrence :owner-span])) spans))
+    (is (= 2 (count (distinct (map :syntax-id refs)))))
+    ;; Even if a request and its diagnostic describe the same modified
+    ;; span, recovery has to join that exact occurrence to the parent.
+    (let [reference (last refs)
+          all-refs (:references (resolution/analysis-inputs {} parent {} ops))
+          index (dec (get-in reference [:semantic-span :ordinal]))
+          revision (resolution/source-revision-id parent ops)
+          binding {:source-revision-id revision :c4-artifact-id "test-parent"}
+          details (merge (select-keys reference [:name :qualifier :position :scope-chain])
+                         {:reason :no-legal-binding :candidate-count 0})
+          origin-for
+          (fn [span]
+            (resolution/diagnostic-origin
+             path parent
+             {:references (assoc-in all-refs [index :source-span] span)
+              :module (merge binding {:namespace 'example.spans :profile :hosted :target :jvm})
+              :macro-expansion-binding (assoc binding :macro-result-id "test-expansion")
+              :provenance {:actual-source-path path}}
+             {:diagnostic-family :c5-name-resolution :stage :name-resolution :id "C5-UNRESOLVED"
+              :candidate-bindings [] :syntax-id (:syntax-id reference) :symbol 'missing
+              :source-span (assoc span :source path) :namespace 'example.spans
+              :active-profile :hosted :target :jvm
+              :facts (merge binding {:reason :no-legal-binding :semantic-span (:semantic-span reference)
+                                     :rule-specific details})}
+             ops))
+          span (:source-span reference)]
+      (is (= (:origin syntax) (origin-for span)))
+      (doseq [changed [owner (first spans)
+                       (assoc span :primary (:primary (first spans)))
+                       (assoc-in span [:reader-occurrence :form-id] (:form-id (first active)))
+                       (assoc-in span [:reader-occurrence :expanded-path] [2 2 0 0])
+                       (update-in span [:reader-occurrence :owner-span :primary :byte-end] inc)]]
+        (is (nil? (origin-for changed)))))
+    (doseq [changed [(assoc parent :macro-expansion-trace [])
+                     (update parent :macro-expansion-trace into (:macro-expansion-trace parent))
+                     (update-in parent [:uniform-macro-boundary :authenticated-sh04-artifact :c2-reader-artifact]
+                                dissoc :reader-selection)
+                     (assoc-in parent [:expanded-syntax-stream 0 :form]
+                               '(def read-it (fn [x] [(missing x) (missing y)])))]]
+      (is (= [owner owner] (mapv :source-span (matching changed)))))))
 
 (deftest diagnostic-origin-recovery-requires-one-exact-generated-reference
   ;; These joined records do not constitute parent/request authentication.
