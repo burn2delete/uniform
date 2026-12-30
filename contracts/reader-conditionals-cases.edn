@@ -384,6 +384,26 @@
    :branches [{:selector :cuda} {:selector :default}]
    :values [:cuda :portable]
    :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-bare-before-nested-default"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:cuda :default]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-conjunct-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:wasm :cuda]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-alternative-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:wasm] [:cuda]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "invalid-alternative-version-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:wasm] [:jvm/v2.]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "valid-compound-still-checks-all-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:jvm] [:wasm]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNSUPPORTED" :index 0}}
   {:id "registered-but-unsupported-platform-is-rejected"
    :descriptor :jvm-20 :mode :reproducible
    :branches [{:selector :wasm} {:selector :default}]

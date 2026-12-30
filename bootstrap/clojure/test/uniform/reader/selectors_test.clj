@@ -11,11 +11,11 @@
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@807d4df. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@81d375c. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "9c3635b4b5069376966718ba66d8af250efbd850f5d13b95b566d1398597113f"
+    (is (= "3b54cef625e5159c470395790099bd49c717062ac7dc11d1b8273c1996c502ad"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
