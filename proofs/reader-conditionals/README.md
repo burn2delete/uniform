@@ -32,12 +32,14 @@ clojure -J-Xmx2g -J-Xss5m -M proofs/reader-conditionals/verify.clj \
 The suite requires a specific outcome for every
 [fixture](../../examples/reader-conditionals). Positive cases exercise JVM
 and JS namespace dependencies, two implementations of a portable module,
-nested version selection, quoted data and typed scalar JS code. The refusal
+nested bindings, version selection, quoted data, attached metadata and
+typed scalar JS code. The refusal
 cases cover unknown, unmatched and duplicate selectors, a missing version,
 conditional authority, splice shape and position, selected maps and bindings
 and unauthorized, unknown or unsupported declared targets. They also
-cover the ordering of unmatched selectors and illegal positions. One span
-follows a multibyte UTF-8 comment.
+cover invalid metadata, reserved keys, single-form payloads and the order
+of failures in nested selections, maps and bindings. One span follows a
+multibyte UTF-8 comment.
 
 1. The runner invokes `read-views!` and the current SH03 entrypoint
    `compiler-c2-reader-file-artifact-current` on the same source under
@@ -56,6 +58,8 @@ follows a multibyte UTF-8 comment.
    to the resulting manual forms and original root IDs. The suite rejects
    changes to selected syntax, a decision index, occurrence IDs or edges,
    a substituted lock bit and a different well-formed active artifact ID.
+   The bridge also rejects a change to just the metadata on a selected
+   value, which ordinary structural equality would miss.
 4. For a refusal, the runner catches each entrypoint's exception and
    requires both receipt scopes to be empty for that source. The adapter
    encodes the lossless seed occurrences and an empty selection. Lean compares the diagnostic codes
@@ -75,8 +79,11 @@ invocation descriptor. For active C2 it recomputes the source artifact,
 selected products, selection receipt and active view IDs with Uniform's
 canonical hash functions. It checks that the selected C2 data matches the
 active artifact's product record. Lean checks the supplied identities and
-structural relationships. It relies on the runner for the origin of those
-products and on Uniform for canonical hashes and the byte-to-C2 parse.
+structural relationships, including admissibility of selected annotations
+and their targets. The bridge checks that the host value actually carries
+the metadata specified by those two selected children. Lean relies on the
+runner for the origin of those products and on Uniform for canonical hashes
+and the byte-to-C2 parse.
 
 This is translation validation for individual compiler invocations.
 The general laws of selection and projection live in the shared model.

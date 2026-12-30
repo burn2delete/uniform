@@ -74,6 +74,22 @@
                       {:descriptor descriptor :altered-descriptor altered}))))
   true)
 
+(defn- assert-annotation-mutation-rejected! [request]
+  (when-let [idx (first (keep-indexed (fn [idx node]
+                                        (when (= :metadata-wrapper (:kind node)) idx))
+                                      (get-in request [:selected :form-tree])))]
+    (let [altered (update-in request [:selected :form-tree idx :value]
+                             vary-meta assoc ::forged true)
+          reason (try (proof-bridge/selection-input altered) nil
+                      (catch clojure.lang.ExceptionInfo error (:reason (ex-data error))))]
+      (when-not (= :selected-annotation-mismatch reason)
+        (throw (ex-info "The selection bridge did not identify a changed annotation"
+                        {:position idx :reason reason}))))))
+
+(defn- reader-diagnostic? [diagnostic]
+  (let [id (:id diagnostic)]
+    (and (string? id) (or (= "C2-METADATA" id) (.startsWith ^String id "RC-")))))
+
 (defn- run-check-on-build! [source-path descriptor-path backend mode lean-bin build-root expected]
   (let [input-path (.toFile (java.nio.file.Files/createTempFile
                              "uniform-reader-receipt-" ".json"
@@ -147,6 +163,7 @@
                        :descriptor (:descriptor result)}
                       input (proof-bridge/selection-input selection-request)]
                   (assert-lock-mutation-rejected! selection-request)
+                  (assert-annotation-mutation-rejected! selection-request)
                   input))
               (let [diagnostic (:diagnostic result)
                     active-diagnostic (:active-diagnostic result)
@@ -154,12 +171,10 @@
                     (reader-conditionals/with-build
                      source-path descriptors mode
                      #(reader-conditionals/read-lossless-views! source-path source-text))]
-                (when-not (and (string? (:id diagnostic))
-                               (.startsWith ^String (:id diagnostic) "RC-"))
+                (when-not (reader-diagnostic? diagnostic)
                   (throw (ex-info "production read failed outside the reader selection contract"
                                   {:diagnostic diagnostic})))
-                (when-not (and (string? (:id active-diagnostic))
-                               (.startsWith ^String (:id active-diagnostic) "RC-"))
+                (when-not (reader-diagnostic? active-diagnostic)
                   (throw (ex-info "authenticated SH03 C2 did not return an independent reader refusal"
                                   {:seed-diagnostic diagnostic
                                    :active-c2-diagnostic active-diagnostic})))
@@ -229,6 +244,8 @@
    ["codec" "jvm" "jvm" :accepted]
    ["codec" "node" "js-ts" :accepted]
    ["quoted" "jvm" "jvm" :accepted]
+   ["metadata" "jvm" "jvm" :accepted]
+   ["nested-bindings" "jvm" "jvm" :accepted]
    ["refusal-unmatched" "jvm" "jvm" "RC-NO-MATCH"]
    ["refusal-version" "jvm-unversioned" "jvm" "RC-MISSING-VERSION"]
    ["refusal-duplicate" "jvm" "jvm" "RC-DUPLICATE"]
@@ -241,6 +258,12 @@
    ["refusal-unmatched-position" "jvm" "jvm" "RC-POSITION"]
    ["refusal-unversioned-position" "jvm-unversioned" "jvm" "RC-POSITION"]
    ["refusal-earlier-match" "jvm" "jvm" "RC-NO-MATCH"]
+   ["refusal-earlier-binding" "jvm" "jvm" "RC-BINDING"]
+   ["refusal-earlier-map" "jvm" "jvm" "RC-MAP"]
+   ["refusal-single-payload" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-metadata" "jvm" "jvm" "C2-METADATA"]
+   ["refusal-metadata-key" "jvm" "jvm" "C2-METADATA"]
+   ["refusal-metadata-target" "jvm" "jvm" "C2-METADATA"]
    ["refusal-unknown-target" "jvm" "jvm" "RC-UNKNOWN"]
    ["refusal-unsupported-target" "jvm" "jvm" "RC-UNSUPPORTED"]
    ["refusal-binding" "jvm" "jvm" "RC-BINDING"]

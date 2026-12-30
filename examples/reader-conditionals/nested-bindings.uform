@@ -1,0 +1,6 @@
+(ns reader.example.bindings
+  (:profile :hosted) (:target :jvm) (:exports [answer])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn answer []
+  (let [#?@(:jvm [#?@(:jvm [x 1]) y x] :default [y 2])] y))

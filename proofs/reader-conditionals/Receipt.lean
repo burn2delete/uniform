@@ -626,6 +626,7 @@ def diagnosticCodeName : DiagnosticCode → String
   | .position => "RC-POSITION"
   | .map => "RC-MAP"
   | .binding => "RC-BINDING"
+  | .metadata => "C2-METADATA"
   | .authority => "RC-AUTHORITY"
   | .target => "RC-TARGET"
   | .portability => "RC-PORTABILITY"

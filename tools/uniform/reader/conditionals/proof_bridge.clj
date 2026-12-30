@@ -67,6 +67,24 @@
 (defn- root-form-ids [products]
   (or (:root-form-ids products) (:top-level-form-ids products)))
 
+(defn- check-annotation! [index wrapper]
+  ;; Structural equality of the occurrence trees does not compare the
+  ;; metadata attached to a host value. Check that bridge separately.
+  (let [[a t] (:children wrapper)
+        annotation (index a)
+        target (:value (index t))
+        value (:value annotation)
+        fields (case (:kind annotation)
+                 :keyword {value true}
+                 (:symbol :list) {:type value}
+                 :map (apply hash-map (map #(:value (index %)) (:children annotation)))
+                 nil)]
+    (when-not (and (= 2 (count (:children wrapper)))
+                   (map? fields) (= target (:value wrapper))
+                   (= (merge (meta target) fields) (meta (:value wrapper))))
+      (throw (ex-info "Selected metadata does not correspond to its two active children"
+                      {:reason :selected-annotation-mismatch :form-id (:form-id wrapper)})))))
+
 (defn- c2-form-node [index form-id expected-parent active selected?]
   (let [record (get index form-id)]
     (when-not record
@@ -80,6 +98,8 @@
                       {:form-id form-id
                        :expected-parent expected-parent
                        :actual-parent (:parent-form-id record)})))
+    (when (and selected? (= :metadata-wrapper (:kind record)))
+      (check-annotation! index record))
     (let [kind (:kind record)
           children (mapv #(c2-form-node index % form-id (conj active form-id) selected?)
                          (:children record))
@@ -459,7 +479,7 @@
     (when-not (and (= computed-digest source-digest (:bytes-hash source-unit))
                    (= (:revision registry) (:registry descriptor))
                    (string? source-id) (re-matches #"sha256:[0-9a-f]{64}" source-id)
-                   (string? code) (re-matches #"RC-[A-Z-]+" code)
+                   (string? code) (re-matches #"(?:RC-[A-Z-]+|C2-METADATA)" code)
                    (map? descriptor) (map? implementation-identities))
       (throw (ex-info "reader rejection correspondence input is missing an identity"
                       {:source-id source-id :source-digest source-digest

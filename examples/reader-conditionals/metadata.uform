@@ -1,0 +1,8 @@
+(ns reader.example.metadata
+  (:profile :hosted) (:target :jvm) (:exports [tagged])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn ^{:label #?(:jvm :active :default :inactive)
+        #?@(:jvm [:rank 1] :default [])}
+  tagged [^#?(:jvm :input :default :uniform.reader/form-id) value]
+  value)
