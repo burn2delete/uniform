@@ -1860,6 +1860,37 @@
       (is (= "RC-POSITION" (failure "^:m #?@(:jvm [x])")))
       (is (= "C2-METADATA" (failure "^:m #?(:jvm 1 :default x)"))))))
 
+(deftest current-r2-checks-map-parity-after-a-direct-splice
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "entries.uform")
+          path (str source)
+          text "{:key 1 #?@(:jvm/v22 [:other 2] :default [:orphan])}"
+          _ (spit (.toFile source) text :encoding "UTF-8")
+          current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          validate (requiring-resolve 'uniform.bootstrap/c2-lexical-product-validation)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [version]
+                    (with-build path [(r2-jvm-destination version)] :reproducible
+                      #(current path)))
+          active (read-at "22")
+          raw (:full-c2-artifact active)
+          report (fn [forms tokens]
+                   (validate text tokens forms (:top-level-form-ids raw)))
+          forms (:form-tree raw)
+          tokens (:token-stream raw)
+          validation (report forms tokens)]
+      (is (= [{:key 1 :other 2}] (:parsed-semantic-values active)))
+      (is (true? (:graph-valid? validation)))
+      (is (false? (:maps-even-logical-children? validation)))
+      (is (false? (:graph-valid?
+                   (report (mapv #(if (= :reader-splice (:kind %))
+                                    (assoc % :kind :reader-conditional) %) forms) tokens))))
+      (is (false? (:graph-valid?
+                   (report forms (mapv #(if (= "#?@" (:raw %))
+                                          (assoc % :kind :keyword) %) tokens)))))
+      (is (= "RC-MAP" (try (read-at "21") nil
+                           (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
+
 (deftest current-r2-cache-keeps-raw-c2-independent-from-selection
   (with-temporary-directory [directory]
     (let [source-path (.getCanonicalPath
