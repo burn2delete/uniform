@@ -5,6 +5,8 @@
   This namespace only presents the retained source and reader products to
   formatters, editors, inspectors and interactive callers."
   (:require [clojure.string :as str]
+            [uniform.digest :as digest]
+            [uniform.module-analysis.definitions :as definitions]
             [uniform.reader.conditionals :as reader-conditionals])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files Path Paths]))
@@ -146,34 +148,33 @@
 
 (defn- delimiter? [ch]
   (or (Character/isWhitespace ^char ch)
-      (contains? #{\( \) \[ \] \{ \} \" \; \'} ch)))
+      (contains? #{\( \) \[ \] \{ \} \" \; \' \^} ch)))
 
-(defn- lsp-location [^String source char-index]
-  (loop [idx 0 line 0 last-start 0]
-    (if (= idx char-index)
-      {:line line :character (- char-index last-start)}
-      (let [ch (.charAt source idx)]
-        (cond
-          (= ch \return)
-          (if (and (< (inc idx) (.length source))
-                   (= \newline (.charAt source (inc idx))))
-            (if (= (+ idx 2) char-index)
-              {:line (inc line) :character 0}
-              (recur (+ idx 2) (inc line) (+ idx 2)))
-            (if (= (inc idx) char-index)
-              {:line (inc line) :character 0}
-              (recur (inc idx) (inc line) (inc idx))))
-          (= ch \newline)
-          (if (= (inc idx) char-index)
-            {:line (inc line) :character 0}
-            (recur (inc idx) (inc line) (inc idx)))
-          :else (recur (inc idx) line last-start))))))
+(defn- locate-position
+  "Index UTF-16 line starts once for the whole inspection. Treat CRLF as a
+   single break, even if an editor supplies an offset inside it."
+  [^String source]
+  (let [matcher (re-matcher #"\r\n?|\n" source)
+        starts (loop [offsets [0]]
+                 (if (.find matcher)
+                   (recur (conj offsets (long (.end matcher))))
+                   offsets))]
+    (fn [offset]
+      (let [offset (long (if (and (< 0 offset (.length source))
+                                  (= \return (.charAt source (dec offset)))
+                                  (= \newline (.charAt source offset)))
+                           (dec offset)
+                           offset))
+            index (java.util.Collections/binarySearch starts offset)
+            line (if (neg? index) (- -2 index) index)]
+        {:line line :character (- offset (nth starts line))}))))
 
 (defn- editor-diagnostic [^String source diagnostic]
-  (let [span (or (:source-span diagnostic) (:span diagnostic))
+  (let [position (locate-position source)
+        span (or (:source-span diagnostic) (:span diagnostic))
         range (when-let [[start end] (and span (span-char-range source span))]
-                {:start (lsp-location source start)
-                 :end (lsp-location source end)})]
+                {:start (position start)
+                 :end (position end)})]
     {:range (or range {:start {:line 0 :character 0}
                        :end {:line 0 :character 0}})
      :severity 1
@@ -229,7 +230,7 @@
                                        :type (if splice? :reader-splice
                                                  :reader-conditional)})))
 
-            (= ch \')
+            (contains? #{\' \^} ch)
             (recur (inc idx) (conj tokens {:start idx :end (inc idx) :type :operator}))
 
             (and (= ch \#) (< (inc idx) length) (= \{ (.charAt source (inc idx))))
@@ -252,10 +253,11 @@
   :reader-inactive, or :conditional-selector. Positions use LSP UTF-16
   line/character coordinates."
   [source-text products]
-  (let [{:keys [branches selectors]} (branch-ranges source-text products)]
+  (let [{:keys [branches selectors]} (branch-ranges source-text products)
+        position-at (locate-position source-text)]
     (mapv (fn [{:keys [start end type]}]
             (let [state (token-state start branches selectors)
-                  position (lsp-location source-text start)
+                  position (position-at start)
                   token (subs source-text start end)]
               {:line (:line position)
                :character (:character position)
@@ -273,9 +275,8 @@
   (or (:parsed-values product)
       (:parsed-semantic-values product)
       (get-in product [:selected-products :parsed-values])
-      (mapv :form (:parsed-records product))
-      (mapv :form (get-in product [:selected-products :parsed-records]))
-      []))
+      (mapv :form (or (:parsed-records product)
+                      (get-in product [:selected-products :parsed-records])))))
 
 (defn- selected-module-summary [product]
   (let [forms (selected-form-values product)
@@ -290,13 +291,35 @@
         imports (clause-items :imports)
         exports (clause-items :exports)]
     {:namespace (second ns-form)
+     :doc (first (clause-items :doc))
+     :profile (first (clause-items :profile))
      :requires requires
      :imports imports
      :exports (or (first exports) [])
      :repl-forms (if ns-form (vec (rest forms)) forms)}))
 
+;; Source notes are inputs to T7. Only the compiler can supply checked types,
+;; effects or capability evidence. Never walk the unselected tree for docs.
+(defn- documentation-input [source-text selected summary receipt]
+  (let [exports (set (:exports summary))]
+    {:source-hash (str "sha256:" (digest/sha256-hex source-text))
+     :target-descriptor (:descriptor receipt)
+     :module (:namespace summary)
+     :profile (:profile summary)
+     :doc (:doc summary)
+     :definitions
+     (into []
+           (keep (fn [{:keys [form-id span form] :as record}]
+                   (when-let [{:keys [name] :as definition}
+                              (definitions/top-level-definition record)]
+                     (when (and (symbol? name) (contains? exports name))
+                       (let [doc (or (:doc (meta name)) (:doc (meta form)))]
+                         (cond-> (assoc definition :form-id form-id :source-span span)
+                           (string? doc) (assoc :doc doc)))))))
+           (:parsed-records selected))}))
+
 (defn inspect-view
-  "Project a reader view into source, editor, dependency and REPL views."
+  "Project a reader view into source, editor, dependency, docs and REPL views."
   [source-path source-text products]
   (let [raw (raw-product products)
         selected (or (:selected-products products)
@@ -353,6 +376,10 @@
      :exports (or exports [])
      :namespace (or (:namespace module-summary) (:namespace summary)
                     (:module module-summary))
+     :documentation-input (when (and (symbol? (:namespace summary))
+                                     (not= :rejected (:status products))
+                                     (empty? diagnostics))
+                            (documentation-input source-text selected summary receipt))
      :repl-forms (:repl-forms summary)
      :diagnostics diagnostics
      :editor-data {:semantic-tokens tokens

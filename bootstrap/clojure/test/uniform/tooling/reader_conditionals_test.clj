@@ -291,3 +291,50 @@
           (is (str/includes? formatted "; preserved comment"))
           (is (= conditional-source (slurp file)))))
       (finally (.delete file)))))
+
+(deftest inspect-documentation-follows-selected-public-occurrences
+  (let [source-text (str "(ns tooling.doc (:target :jvm) (:exports [encode])\n"
+                         "  (:doc #?(:jvm/v22 \"Exact module\" :jvm \"Legacy module\")))\n"
+                         "(def ^{:doc \"Private note\"} helper 0)\n"
+                         "#?@(:jvm/v22 [(defn ^{:doc \"Exact implementation\"} encode [value] value)]\n"
+                         "    :jvm [(defn ^{:doc \"Legacy implementation\"} encode [value] value)])")
+        path "tooling.doc.uform"
+        inspect (fn [version]
+                  (reader-conditionals/with-destination
+                    (assoc-in jvm-destination [:platforms :jvm] version)
+                    #(tooling/inspect-view path source-text
+                                           (reader-conditionals/read-views! path source-text))))
+        exact (inspect "22")
+        legacy (inspect "17")
+        exact-docs (:documentation-input exact)
+        legacy-docs (:documentation-input legacy)
+        exact-id (get-in exact-docs [:definitions 0 :form-id])
+        legacy-id (get-in legacy-docs [:definitions 0 :form-id])]
+    (is (= 'tooling.doc (:module exact-docs)))
+    (is (= "Exact module" (:doc exact-docs)))
+    (is (= "Legacy module" (:doc legacy-docs)))
+    (is (= [{:name 'encode :kind :function :doc "Exact implementation"}]
+           (mapv #(select-keys % [:name :kind :doc]) (:definitions exact-docs))))
+    (is (= ["Legacy implementation"] (mapv :doc (:definitions legacy-docs))))
+    (is (not (str/includes? (pr-str exact-docs) "Private note")))
+    (is (not= exact-id legacy-id))
+    (is (some #{exact-id} (:active-form-ids exact)))
+    (is (some #{legacy-id} (:inactive-form-ids exact)))
+    (is (= (get-in exact [:reader-selection :source-hash])
+           (:source-hash exact-docs) (:source-hash legacy-docs)))
+    (is (= (:target-descriptor exact) (:target-descriptor exact-docs)))
+    (is (= (:target-descriptor legacy) (:target-descriptor legacy-docs)))
+    (is (integer? (get-in exact-docs [:definitions 0 :source-span :byte-start])))
+    (is (nil? (:documentation-input
+               (tooling/inspect-view path source-text
+                                     {:status :rejected :diagnostics [{:id "RC-NO-MATCH"}]}))))))
+
+(deftest tokens-distinguish-metadata-and-adjacent-selection
+  (let [source-text ";; note\r\n^#?(:jvm :active :default :inactive) value\r\n"
+        tokens (tooling/semantic-tokens source-text {})]
+    (is (= [["^" :operator 1 0] ["#?" :reader-conditional 1 1]]
+           (mapv (juxt :text :type :line :character) (take 2 (rest tokens))))))
+  (let [diagnostic {:id "RC-SPLICE" :source-span {:char-start 1 :char-end 4}}
+        result (tooling/inspect-view "a.uform" "\r\n#?@" {:diagnostics [diagnostic]})]
+    (is (= {:start {:line 0 :character 0} :end {:line 1 :character 2}}
+           (get-in result [:editor-data :diagnostics 0 :range])))))
