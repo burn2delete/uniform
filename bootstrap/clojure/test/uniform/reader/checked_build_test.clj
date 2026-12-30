@@ -181,3 +181,26 @@
                    (mapv #(get-in error [:facts :uniform-comparison :facts % 0 :arity])
                          [:reference-signatures :observed-signatures])))
             (is (not (.exists output)))))))))
+
+(deftest portable-refusal-identifies-an-additional-version
+  (in-temporary-root
+    (fn [dir]
+      (let [source (io/file dir "version-drift.uform")
+            path (.getCanonicalPath source)
+            output (io/file dir "refused-version")
+            [js jvm22] (destinations "node")
+            jvm23 (assoc-in jvm22 [:platforms :jvm] "23")]
+        ;; The first JVM and JS products agree. The extra JVM version must
+        ;; still get its own checked application and public comparison.
+        (spit source (str/replace differing-exports
+                                  "   :jvm (defn score [^I64 x]"
+                                  (str "   :jvm (defn score [^I64 x ^I64 y] (+ x y))\n"
+                                       "   :jvm/v23 (defn score [^I64 x]"))
+              :encoding "UTF-8")
+        (let [error (refused #(emit! path [js jvm22 jvm23] output))]
+          (is (= "RC-PORTABILITY" (:id error)))
+          (is (= {:js-ts js :jvm jvm23} (get-in error [:facts :compared-destinations])))
+          (is (= [1 2]
+                 (mapv #(get-in error [:facts :uniform-comparison :facts % 0 :arity])
+                       [:reference-signatures :observed-signatures])))
+          (is (not (.exists output))))))))

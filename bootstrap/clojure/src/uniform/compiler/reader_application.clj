@@ -63,7 +63,11 @@
   (let [result (portability/compare-portable-checked-applications declared applications)]
     (when-not (= :accepted (:status result))
       (refusal! path (get-in result [:diagnostic :message])
-                (get-in result [:diagnostic :facts])))
+                (assoc (get-in result [:diagnostic :facts])
+                       :compared-destinations
+                       (into {} (map (fn [[target application]]
+                                       [target (get-in application [:reader-selection :descriptor])]))
+                             applications))))
     (:public-api-signatures result)))
 
 (defn- check-other! [path owners descriptor construct!]
