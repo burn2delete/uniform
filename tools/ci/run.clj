@@ -61,6 +61,12 @@
     "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00757-p15-s23-closed-runtime-target-record.clj"
     "bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
     "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-packet.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-provenance.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-artifact.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00769-js-ts-backend-validate-manifest.clj"
+    "bootstrap/clojure/test/uniform/reader/runtime_js_test.clj"
     "contracts/reader-platforms.edn"
     "language/compiler/src/uniform/compiler/reader_conditionals.uform"
     "language/compiler/src/uniform/compiler/reader_projection.uform"
@@ -1424,7 +1430,10 @@
                         "--namespace" "uniform.reader.checked-build-test")]
               ["runtime-reader-build" 2100
                (command "2g" "-M:dev-test" "--progress"
-                        "--namespace" "uniform.reader.runtime-artifacts-test")])
+                        "--namespace" "uniform.reader.runtime-artifacts-test")]
+              ["runtime-reader-js-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.runtime-js-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"

@@ -3941,9 +3941,16 @@
                  (let [commands (into {} (map (fn [[id _ args]] [id (set args)]))
                                       (ci/commands-for-selection "checked-core-runtime" selection))]
                    (and (contains? (commands "checked-reader-build") "uniform.reader.checked-build-test")
-                        (contains? (commands "runtime-reader-build") "uniform.reader.runtime-artifacts-test"))))]
+                        (contains? (commands "runtime-reader-build") "uniform.reader.runtime-artifacts-test")
+                        (contains? (commands "runtime-reader-js-build") "uniform.reader.runtime-js-test"))))]
     (doseq [path ["bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
                   "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-packet.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-provenance.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-artifact.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00769-js-ts-backend-validate-manifest.clj"
+                  "bootstrap/clojure/test/uniform/reader/runtime_js_test.clj"
                   "bootstrap/clojure/src/uniform/cli/destination.clj"
                   "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00666-stage2-runtime-derived-packet-owner.clj"
                   "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00668-p15-s23-closed-runtime-packet-authentic-owner.clj"
