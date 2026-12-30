@@ -606,6 +606,11 @@
    :branches [{:selector :jvm} {:selector :default}]
    :values [[:ok] :single-form]
    :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "incomplete-splice-pair-before-nonliteral-selector"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector (probe)} {}]
+   :values [[] []]
+   :expect {:status :rejected :id "RC-PAIRS"}}
   {:id "splice-selector-literal-precedes-next-payload"
    :descriptor :jvm-20 :mode :reproducible
    :branches [{:selector (probe)} {:selector :jvm}]
@@ -783,6 +788,23 @@
           :forms [{:kind :form :value :literal}
                   {:kind :form :value :init}]}
    :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "binding-vector-allows-destructuring"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :binding-vector
+          :forms [{:kind :vector :forms [a]} [1] {:kind :map :forms [b :b]} data]}
+   :expect {:status :accepted
+            :tree {:kind :binding-vector
+                   :forms [{:kind :vector :forms [a]} [1] {:kind :map :forms [b :b]} data]}}}
+  {:id "incomplete-pair-before-nonliteral-selector"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?((probe) 1 :jvm)"
+   :tree {:kind :conditional :branches [{:selector (probe) :value 1} {:selector :jvm}]}
+   :expect {:status :rejected :id "RC-PAIRS"}}
+  {:id "incomplete-pair-before-invalid-splice-payload"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?@(:js-ts bad :jvm)"
+   :forms [{:kind :splice :branches [{:selector :js-ts :value bad} {:selector :jvm}]}]
+   :expect {:status :rejected :id "RC-PAIRS"}}
   {:id "inactive-splice-needs-a-sequence"
    :descriptor :jvm-20 :mode :reproducible
    :source "#?@(:jvm [ok] :default invalid)"
@@ -808,6 +830,46 @@
    :tree [(let [{:kind :splice :branches [{:selector :jvm :value [x]}]}] x)
           {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
    :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "odd-let-vector-before-unmatched-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [x])] #?(:js-ts lost))"
+   :tree (let [{:kind :splice :branches [{:selector :jvm :value [x]}]}]
+           {:kind :conditional :branches [{:selector :js-ts :value lost}]})
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "conditional-loop-operand-before-unmatched-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(loop #?(:jvm 42) #?(:js-ts lost))"
+   :tree (loop {:kind :conditional :branches [{:selector :jvm :value 42}]}
+           {:kind :conditional :branches [{:selector :js-ts :value lost}]})
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "invalid-pattern-before-unmatched-sibling"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[(let [17 1] 0) #?(:js-ts lost)]"
+   :tree [(let [17 1] 0) {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "spliced-scalar-is-not-a-binding"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [17 1])] 0)"
+   :tree (let [{:kind :splice :branches [{:selector :jvm :value [17 1]}]}] 0)
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "selected-operator-and-annotated-bindings"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm let) ^:v [^:local #?(:jvm x) 1] x)"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value let}]}}
+          {:kind :metadata-wrapper :annotation :v
+           :target [{:kind :metadata-wrapper :annotation :local
+                     :target {:kind :conditional :branches [{:selector :jvm :value x}]}} 1]} x)
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target let}
+                   {:kind :metadata-wrapper :annotation :v
+                    :target [{:kind :metadata-wrapper :annotation :local :target x} 1]} x)}}
+  {:id "spliced-binding-destructuring"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [[x] [1] {n :n} data])] x)"
+   :tree (let [{:kind :splice
+                :branches [{:selector :jvm :value [[x] [1] {:kind :map :forms [n :n]} data]}]}] x)
+   :expect {:status :accepted :tree (let [[x] [1] {:kind :map :forms [n :n]} data] x)}}
   {:id "earlier-map-error-before-later-unmatched-choice"
    :descriptor :jvm-20 :mode :reproducible
    :source "[{#?@(:jvm [:orphan])} #?(:js-ts lost)]"

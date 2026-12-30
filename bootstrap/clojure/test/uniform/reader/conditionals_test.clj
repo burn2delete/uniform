@@ -251,6 +251,34 @@
     (is (= "[#?@(:jvm [1])] ; #?()" (first (read-jvm "\"[#?@(:jvm [1])] ; #?()\""))))
     (is (nil? (:reader-selection (read-at (jvm "21") "; #?(:jvm x)\n42"))))))
 
+(deftest selected-binding-errors-precede-the-body
+  (doseq [[source offender]
+          [["(let [#?@(:jvm [x])] #?(:js-ts lost))" "[#?@(:jvm [x])]"]
+           ["(loop #?(:jvm [x]) #?(:js-ts lost))" "[x]"]
+           ["(let [17 1] 0) #?(:js-ts lost)" "17"]
+           ["(let [#?@(:jvm [17 1])] #?(:js-ts lost))" "17"]
+           ["(loop #?(:jvm [#?(:jvm :bad) 1]) #?(:js-ts lost))" ":bad"]
+           ["(let #?(:jvm 42) #?(:js-ts lost))" "42"]
+           ["(#?(:jvm let) [x 1 false 2] #?(:js-ts lost))" "false"]
+           ["(^:m #?(:jvm loop) ^:v [x] #?(:js-ts lost))" "[x]"]
+           ["(let [#?(:jvm #{}) 0] 1)" "#{}"]
+           ["(let [#?(:jvm (bad)) 1] #?(:js-ts lost))" "(bad)"]
+           ["(let) #?(:jvm 1)" "(let)"]]]
+    (let [denied (refusal (jvm "21") source)
+          span (:source-span denied)]
+      (is (= "RC-BINDING" (:id denied)) source)
+      (is (= offender (when-let [start (get-in span [:start :char])]
+                        (subs source start (get-in span [:end :char])))) source)))
+  (let [read-jvm #(selected (jvm "21") %)]
+    (is (= '[(let [x 1] x)]
+           (read-jvm "(let ^:bindings [^:local #?(:jvm x) 1] x)")))
+    (is (= '[(let [[x] [1] {n :n} data] x)]
+           (read-jvm "(let [#?@(:jvm [[x] [1] {n :n} data])] x)")))
+    (is (= '[(quote (loop [17 1] x))]
+           (read-jvm "'(loop [#?@(:jvm [17 1])] x)")))
+    (is (= '[(f [17 1] x)]
+           (read-jvm "(#?(:jvm f :default let) [17 1] x)")))))
+
 (deftest validate-the-whole-source-before-matching
   (doseq [[form id]
           [["#?()" "RC-PAIRS"]

@@ -16,7 +16,7 @@
   ;; A standalone checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "f0fbbb1b2485cc0e085d946f3a3bb7ad3feb6a222f7bc3139033617884ecf38c"
+    (is (= "7366a6980ee198147d56de6e5be93a0d0aaf6f87dfd2a0f43a33041b79f7289f"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -227,7 +227,14 @@
               (doseq [[wanted actual] (map vector (tree-seq coll? seq expected)
                                            (tree-seq coll? seq observed))
                       :when (seq (meta wanted))]
-                (is (= (meta wanted) (meta actual)))))))))))
+                (if (vector? wanted)
+                  ;; A selected binding vector also owns occurrence metadata.
+                  (do (is (some? (:uniform.reader/form-id (meta actual))))
+                      (is (= wanted (mapv :value (syntax/ordered-occurrences actual))))
+                      (is (= (meta wanted)
+                             (dissoc (meta actual) :uniform.reader/form-id
+                                     :uniform.reader/ordered-occurrences))))
+                  (is (= (meta wanted) (meta actual))))))))))))
 
 (defn- mutate-registry [registry [operation path value]]
   (case operation

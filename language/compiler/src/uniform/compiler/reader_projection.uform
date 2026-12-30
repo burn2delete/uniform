@@ -222,13 +222,37 @@
           (recur (conj out {:id (get children i) :parent parent
                             :operator-slot slot :many many :quoted child-quoted}) i))))))
 
+(defn rc-binding-head? [head]
+  (if (= head 'let) true (= head 'loop)))
+
 (defn rc-adjust-operand [nodes edges item]
   (let [i (get item :operator-slot)]
     (if (= nil i) item
       (let [prefix (get edges (get item :parent))
-            head (rc-selected-operator nodes edges (first prefix))]
-        (assoc (assoc item :many (rc-list-many? nodes edges prefix head i))
-               :quoted (= 'quote head))))))
+            head (rc-selected-operator nodes edges (first prefix))
+            operand (assoc (assoc item :many (rc-list-many? nodes edges prefix head i))
+                           :quoted (= 'quote head))]
+        (if (= 1 i)
+          (if (rc-binding-head? head) (assoc operand :binding-operand? true) operand)
+          operand)))))
+
+; Run when the first operand has finished projecting, including any
+; dispatch or metadata around the vector. Body selection must wait.
+(defn rc-check-bindings [nodes edges parent]
+  (let [operand (get (get edges parent) 1)
+        bindings (rc-selected-value-id nodes edges operand)]
+    (if (= :vector (rc-kind nodes bindings))
+      (let [items (get edges bindings) size (count items)]
+        (if (even? size)
+          (loop [index 0]
+            (if (= index size) nil
+              (let [pattern (get items index)
+                    value (rc-selected-value-id nodes edges pattern)]
+                (if (contains? #{:symbol :vector :map} (rc-kind nodes value))
+                  (recur (+ index 2))
+                  (rc-fail "RC-BINDING" pattern "Use a symbol, vector or map as a binding pattern.")))))
+          (rc-fail "RC-BINDING" bindings "A binding needs an initializer.")))
+      (rc-fail "RC-BINDING" operand "Supply a selected binding vector."))))
 
 (defn rc-reserved-reader-metadata-key? [value]
   (contains? #{:uniform.reader/form-id
@@ -286,14 +310,10 @@
           (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
         (if quoted nil
           (if (= :list kind)
-            (let [head (rc-selected-operator nodes edges (first children))
-                  bindings (get children 1)]
-              (if (if (= head 'let) true (= head 'loop))
-                (if (= :vector (rc-kind nodes bindings))
-                  (if (even? (count (get edges bindings))) nil
-                    (rc-fail "RC-BINDING" bindings "A binding needs an initializer."))
-                  (rc-fail "RC-BINDING" id "Supply a selected binding vector."))
-                nil))
+            (if (= 1 (count children))
+              (if (rc-binding-head? (rc-selected-operator nodes edges (first children)))
+                (rc-fail "RC-BINDING" id "Supply a selected binding vector.") nil)
+              nil)
             nil))))))
 
 ; Only the chosen branch is put on the work stack. A finish marker
@@ -334,13 +354,17 @@
     (if (= [] stack)
       {:status :accepted :edges edges :selected-occurrences order :decisions decisions}
       (let [n (- (count stack) 1) item (rc-adjust-operand nodes edges (get stack n))
-            tail (subvec stack 0 n)
             id (get item :id) parent (get item :parent) quoted (get item :quoted)
+            remaining (subvec stack 0 n)
+            tail (if (get item :binding-operand?)
+                   (conj remaining {:check :bindings :id parent}) remaining)
             kind (rc-kind nodes id)]
         (if (contains? item :finish)
           (recur tail edges order (rc-finish item edges decisions))
           (if (contains? item :check)
-            (let [error (rc-check-container nodes edges id quoted)]
+            (let [error (if (= :bindings (get item :check))
+                          (rc-check-bindings nodes edges id)
+                          (rc-check-container nodes edges id quoted))]
               (if (= nil error) (recur tail edges order decisions) error))
             (if (rc-dispatch? kind)
               (let [result (rc-dispatch-step nodes item (get choices id) tail edges decisions)]
