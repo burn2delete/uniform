@@ -1704,12 +1704,17 @@
           _ (spit (.toFile source) "(ns pinned.cache (:profile :hosted))\n")
           ordinary (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
           cached (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          scoped! (fn [thunk]
+                    (with-build (str source) [(r2-jvm-destination "22")] :reproducible thunk))
           resolve-reader (ns-resolve 'uniform.bootstrap 'sh03-reader-resolve-source-path)
           selected (ns-resolve 'uniform.bootstrap 'local-reader-cache-result!)]
       ;; Supply a different regular file so the negative control remains
       ;; meaningful even if a later migration admits the checkout's reader.
       (doseq [attempt [#(ordinary (str source))
-                       #(cached (str source) (str directory))]]
+                       #(cached (str source) (str directory))
+                       #(scoped! (fn [] (ordinary (str source))))
+                       #(scoped! (fn [] (cached (str source) (str directory))))]]
         (let [failure (try (with-redefs-fn {resolve-reader (constantly (str source))} attempt)
                            nil (catch clojure.lang.ExceptionInfo ex (ex-data ex)))]
           (is (= "C2-HASH" (:id failure)))
@@ -1989,6 +1994,46 @@
         (is (= "RC-DESCRIPTOR" (refusal (r2-jvm-destination "21"))))
         (is (nil? (receipt-for path source)))
         (is (= (:artifact-id prior) (:artifact-id (project path source raw))))))))
+
+(deftest scoped-reader-uses-the-same-snapshot-for-routing-selection-and-cache
+  (with-temporary-directory [directory]
+    (let [file (.toFile (.resolve directory "subject.uform"))
+          path (.getCanonicalPath file)
+          original "#?(:jvm/v22 22 :jvm 21)"
+          write! (fn [source] (spit file source :encoding "UTF-8"))
+          fresh (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
+          cached (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
+          read-bytes (requiring-resolve 'uniform.bootstrap/sh03-reader-read-target-source-bytes!)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [version thunk]
+                    (with-build path [(r2-jvm-destination version)] :reproducible thunk))
+          lookup! #(cached path (str directory))
+          swap-after-read!
+          (fn [reader thunk]
+            (write! original)
+            (let [read! (var-get reader)]
+              (with-redefs-fn
+                {reader (fn [source]
+                          (let [snapshot (read! source)]
+                            (when (= path source) (write! "0"))
+                            snapshot))}
+                #(read-at "22" thunk))))
+          ordinary (swap-after-read! read-bytes #(fresh path))
+          cold (swap-after-read! #'cache/source-snapshot! lookup!)]
+      (is (= [22] (:parsed-semantic-values ordinary)))
+      (is (= :stored (get-in cold [:cache-evidence :status])))
+      (is (= (:artifact-id ordinary) (get-in cold [:c2-reader-artifact :artifact-id])))
+      (is (= "0" (slurp file :encoding "UTF-8")))
+      (write! original)
+      (let [warm (read-at "21" lookup!)]
+        (is (= :hit (get-in warm [:cache-evidence :status])))
+        (is (false? (get-in warm [:cache-evidence :reader-executed?])))
+        (is (= (:raw-c2-reader-artifact cold) (:raw-c2-reader-artifact warm)))
+        (is (= [21] (get-in warm [:c2-reader-artifact :parsed-semantic-values]))))
+      (write! "#?(:jvm)")
+      (doseq [attempt [#(fresh path) lookup! lookup!]]
+        (is (= "RC-PAIRS" (try (read-at "22" attempt) nil
+                                (catch clojure.lang.ExceptionInfo ex (:id (ex-data ex))))))))))
 
 (deftest current-r2-cache-keeps-raw-c2-independent-from-selection
   (with-temporary-directory [directory]

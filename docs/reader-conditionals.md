@@ -362,6 +362,14 @@ product can hold unresolved clauses. The active C2 handoff checks the
 selected namespace, including on a raw cache hit. An invalid selected
 clause still prevents compilation.
 
+Adding `--destination` to an ordinary file preserves the pinned C2 and
+C3 reader and syntax bindings, including their refusal when a pin differs.
+The bootstrap lexer can flag a possible dispatch in a source snapshot.
+Only a verified SH03 product with an active selection can change the
+binding for that command. The cached reader uses the same snapshot for
+the routing decision, cache key and any fresh read. The explicit
+development reader APIs remain available for current-source comparisons.
+
 Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/3b2201842709fe5d8de735bb97dce9f9bb5677f6/reader-conditionals)
 with sibling repositories. The test suite also contains a pinned copy of
 the shared cases for a standalone checkout. Set `UNIFORM_SPECS_ROOT` to the

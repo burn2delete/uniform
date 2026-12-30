@@ -141,10 +141,9 @@
     (c2-reader-validate! source-path artifact)
     artifact)))
 
-(defn- compiler-c2-reader-file-artifact-uncached
-  [path]
-  (let [source-bytes (sh03-reader-read-target-source-bytes! path)
-        project-context (reader-project-context-for-source path)
+(defn- pinned-c2-reader-snapshot!
+  [path source-bytes]
+  (let [project-context (reader-project-context-for-source path)
         resolved (sh03-reader-resolved-result!
                   path source-bytes project-context standard-reader-options)
         result (:result resolved)
@@ -159,21 +158,31 @@
      path source-text project-context products
      sh03-reader-internal-product-authority)))
 
+(defn- compiler-c2-reader-file-artifact-uncached
+  [path]
+  (pinned-c2-reader-snapshot! path (sh03-reader-read-target-source-bytes! path)))
+
+(defn- current-c2-reader-snapshot!
+  [path reader-source-path bytes]
+  (let [text (sh03-reader-strict-source-text! path path bytes)]
+    (compiler-c2-reader-source-artifact
+     path text (reader-project-context-for-source path) nil nil reader-source-path)))
+
 (defn- read-file-with-reader-owner!
   "A development owner must construct fresh products from the selected source.
   Never pass it the private authority for precomputed pinned products."
-  [path reader-source-path]
-  (if reader-source-path
-    (let [bytes (sh03-reader-read-target-source-bytes! path)
-          text (sh03-reader-strict-source-text! path path bytes)]
-      (compiler-c2-reader-source-artifact
-       path text (reader-project-context-for-source path) nil nil reader-source-path))
-    (compiler-c2-reader-file-artifact-uncached path)))
+  ([path reader-source-path]
+   (if reader-source-path
+     (current-c2-reader-snapshot! path reader-source-path (sh03-reader-read-target-source-bytes! path))
+     (compiler-c2-reader-file-artifact-uncached path)))
+  ([path reader-source-path bytes]
+   (if reader-source-path
+     (current-c2-reader-snapshot! path reader-source-path bytes)
+     (pinned-c2-reader-snapshot! path bytes))))
 
-(defn- local-reader-cache-result!
-  [path cache-base reader-source-path]
-  (let [snapshot (c2-pass-cache/source-snapshot! path)
-        current-binding (c2-pass-cache-current-binding! path reader-source-path)
+(defn- cached-c2-reader-snapshot!
+  [path cache-base reader-source-path snapshot]
+  (let [current-binding (c2-pass-cache-current-binding! path reader-source-path)
         {:keys [key source-text source-unit]}
         (c2-pass-cache-key-context! path snapshot current-binding)
         store (c2-pass-cache/open-local-store cache-base)
@@ -193,7 +202,7 @@
              path source-text source-unit current-binding
              artifact entry cache-key
              (when reader-source-path {:source :development-current})))
-          :compute! #(read-file-with-reader-owner! path reader-source-path)})]
+          :compute! #(read-file-with-reader-owner! path reader-source-path (:bytes snapshot))})]
     {:kind :uniform/local-c2-pass-cache-result
      :stage :c2-reader
      :c2-reader-artifact (:artifact result)
@@ -205,25 +214,64 @@
      :proof-authority? false
      :equivalence-authority? false}))
 
-(declare compiler-c2-reader-file-artifact-current-cached)
-
-(defn compiler-c2-reader-file-artifact-cached
-  "Return the local persistent C2 pass-cache result for one source file.
-
-  The envelope contains explicit hit/miss evidence. In a current-reader
-  request, the raw cached product is preserved separately and the returned C2
-  artifact is its destination-bound active view. A validated hit does not
-  execute the target reader. This local cache has no release, proof,
-  equivalence, or self-hosting authority."
-  [path cache-base]
-  (if ((requiring-resolve 'uniform.reader.conditionals/current-request?) path)
-    (compiler-c2-reader-file-artifact-current-cached path cache-base)
-    (local-reader-cache-result! path cache-base nil)))
+(defn- local-reader-cache-result!
+  [path cache-base reader-source-path]
+  (cached-c2-reader-snapshot! path cache-base reader-source-path
+                              (c2-pass-cache/source-snapshot! path)))
 
 (defn- current-reader-active-view!
   [path raw-c2-artifact]
   (let [source-text (c2-reader-artifact-source-text path raw-c2-artifact)]
     (active-c2-reader-view path source-text raw-c2-artifact)))
+
+(defn- current-reader-result!
+  [path result]
+  (let [raw (:c2-reader-artifact result)]
+    (assoc result
+           :raw-c2-reader-artifact raw
+           :c2-reader-artifact (current-reader-active-view! path raw))))
+
+(defn- c2-dispatch-hint?
+  "The seed lexer distinguishes dispatch tokens from strings and comments.
+   Its output is never supplied to SH03 or used as selection evidence."
+  [path bytes]
+  (let [text (sh03-reader-strict-source-text! path path bytes)]
+    (and (.contains ^String text "#?")
+         (try
+           (some #(contains? #{:reader-conditional-open :reader-splice-open} (:kind %))
+                 (:tokens (stage1-reader-token-stream path text (stage1-reader-table)
+                                                       standard-reader-options)))
+           (catch clojure.lang.ExceptionInfo error
+             ;; Let the actual reader diagnose possible malformed dispatch.
+             (if (= :stage1-reader-execution (:diagnostic-family (ex-data error)))
+               true
+               (throw error)))))))
+
+(defn- scoped-c2-reader-result!
+  "Choose an owner over one byte snapshot. Only an authenticated selection
+   may change the owner of a scoped command. Propagate every SH03 refusal."
+  [path bytes read-raw!]
+  (if (c2-dispatch-hint? path bytes)
+    (let [result (current-reader-result! path (read-raw! sh03-reader-source-relative-path))]
+      (if (get-in result [:c2-reader-artifact :reader-selection])
+        result
+        (read-raw! nil)))
+    (read-raw! nil)))
+
+(defn compiler-c2-reader-file-artifact-cached
+  "Return the local persistent C2 pass-cache result for one source file.
+
+  The envelope contains explicit hit/miss evidence. For selected R2
+  source, the raw cached product is preserved separately and the returned C2
+  artifact is its destination-bound active view. A validated hit does not
+  execute the target reader. This local cache has no release, proof,
+  equivalence, or self-hosting authority."
+  [path cache-base]
+  (if (reader-conditionals/current-request? path)
+    (let [snapshot (c2-pass-cache/source-snapshot! path)]
+      (scoped-c2-reader-result!
+       path (:bytes snapshot) #(cached-c2-reader-snapshot! path cache-base % snapshot)))
+    (local-reader-cache-result! path cache-base nil)))
 
 (defn compiler-c2-reader-file-artifact-current
   "Read one source with the development-current SH03 owner and authenticate
@@ -237,26 +285,22 @@
   "Reuse or compute the raw C2 product with the development-current SH03
    owner, then derive the destination-bound active view after cache validation."
   [path cache-base]
-  (let [cache-result
-        (local-reader-cache-result! path cache-base
-                                    sh03-reader-source-relative-path)
-        raw-c2-artifact (:c2-reader-artifact cache-result)
-        active-c2-artifact
-        (current-reader-active-view! path raw-c2-artifact)]
-    (assoc cache-result
-           :raw-c2-reader-artifact raw-c2-artifact
-           :c2-reader-artifact active-c2-artifact)))
+  (current-reader-result!
+   path (local-reader-cache-result! path cache-base sh03-reader-source-relative-path)))
 
 (defn compiler-c2-reader-file-artifact
   "Compile one source file through the ordinary C2 reader path.
 
-  In a scoped current-reader command, use the development-current owner and
-  return the authenticated active view. Otherwise preserve the pinned SH-03
+  For a scoped command with actual reader dispatch, use the development-current
+  owner and return the authenticated active view. Otherwise preserve the pinned SH-03
   route and return its ordinary C2 artifact. Persistent local reuse is opt-in
   through compiler-c2-reader-file-artifact-cached and its explicit cache base."
   [path]
-  (if ((requiring-resolve 'uniform.reader.conditionals/current-request?) path)
-    (compiler-c2-reader-file-artifact-current path)
+  (if (reader-conditionals/current-request? path)
+    (let [bytes (sh03-reader-read-target-source-bytes! path)]
+      (:c2-reader-artifact
+       (scoped-c2-reader-result!
+        path bytes (fn [owner] {:c2-reader-artifact (read-file-with-reader-owner! path owner bytes)}))))
     (read-file-with-reader-owner! path nil)))
 
 (def c3-syntax-diagnostic-ids

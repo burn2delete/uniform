@@ -153,11 +153,45 @@
     (is (identical? delegated observed))
     (is (= (ex-data delegated) (ex-data observed)))))
 
+(deftest only-a-dispatch-requests-the-development-reader-owner
+  (let [file (java.io.File/createTempFile "reader-owner-" ".uform")
+        path (.getCanonicalPath file)
+        current bootstrap/sh03-reader-source-relative-path
+        ;; Stop at the actual owner binding. No reader source, pinned or
+        ;; current, needs to be admitted to observe the request.
+        route (fn [args read!]
+                (try
+                  (with-redefs [bootstrap/sh03-reader-current-binding!
+                                (fn [source & [owner]]
+                                  (throw (ex-info "owner requested" {:owner [source owner]})))]
+                    (destination/with-options! args (fn [_] (read! path))))
+                  (catch clojure.lang.ExceptionInfo ex
+                    (or (:owner (ex-data ex)) (:id (ex-data ex))))))]
+    (try
+      (doseq [[source owner] [["(def x 1)" nil]
+                              ["; #?@(:jvm [x])\n\"#?(:jvm x)\"" nil]
+                              ["#? ; gap\n(:jvm 1 :default 2)" current]
+                              ["[#?@(:jvm [1])]" current]
+                              ["#?(:jvm)" current]]
+              args [["read" path] ["compiler-c2-reader" path "--destination" jvm]]]
+        (spit file source :encoding "UTF-8")
+        (is (= [path owner] (route args bootstrap/compiler-c2-reader-file-artifact)) source)
+        (is (= [path owner]
+               (route args #(bootstrap/compiler-c2-reader-file-artifact-cached % (.getParent file))))
+            source)
+        (when (nil? owner)
+          (is (= [path nil]
+                 (route (assoc args 0 "compiler-c3-syntax")
+                        bootstrap/compiler-c3-syntax-file-artifact))
+              source)))
+      (finally (.delete file)))))
+
 (deftest destination-selects-development-syntax-only-for-r2
   (let [ordinary "examples/reader-conditionals/manual/version.uform"
         conditional "examples/reader-conditionals/version.uform"
-        ;; Keep the real C2 read and selection. Observe the input to SH04
-        ;; independently of whether this checkout has the pinned sources.
+        ;; Observe the input to SH04. For this test alone provide a real
+        ;; unselected C2 product even on a checkout without the pinned
+        ;; sources. The test above exercises the actual R1 owner request.
         route (fn [path]
                 (destination/with-options!
                   ["compiler-c3-syntax" path "--destination" jvm]
@@ -167,7 +201,9 @@
                                     {:text text :selection (:reader-selection c2)
                                      :invocation invocation})]
                       (bootstrap/compiler-c3-syntax-file-artifact path)))))
-        r1 (route ordinary)
+        r1 (with-redefs [bootstrap/compiler-c2-reader-file-artifact
+                         bootstrap/compiler-c2-reader-file-artifact-current]
+             (route ordinary))
         r2 (route conditional)]
     (is (= (slurp ordinary :encoding "UTF-8") (:text r1)))
     (is (nil? (:selection r1)))
