@@ -12,6 +12,7 @@
             [uniform.cli.packaged-launcher :as packaged-launcher]
             [uniform.cli-test]
             [uniform.darwin-publication :as darwin-publication]
+            [uniform.reader.conditionals :as reader-conditionals]
             [uniform.diagnostics-test]))
 
 (defn fixture
@@ -29493,7 +29494,7 @@
            (:compiled-execution-output-bytes uniform)))
     (is (= 65 (:classfile-major uniform)))
     (is (= ["META-INF/MANIFEST.MF"
-            "uniform/stage2/Program.class" "module-info.class"]
+            "module-info.class" "uniform/stage2/Program.class"]
            (get-in uniform [:jar-record :entries])))
     (is (= "uniform.stage2.Program"
            (get-in uniform [:jar-record :main-class])))
@@ -29798,7 +29799,12 @@
           packet
           [:plan :functions (get-in packet [:plan :entrypoint])
            :instructions]
-          conj {:op :literal :value "ignored-injected-value"}))]
+          conj {:op :literal :value "ignored-injected-value"}))
+        external-metadata-packet (with-meta packet {:external :caller-supplied})
+        external-metadata-validation
+        (bootstrap/p15-s23-trusted-carrier-validation
+         external-metadata-packet :default-only)
+        external-metadata-refusal (validate-packet! external-metadata-packet)]
     (is (= :uniform/current-source-runtime-development-packet
            (:kind authenticated-reference)))
     (is (= "P15S23X001" (:id missing-runtime)))
@@ -29809,10 +29815,13 @@
     (doseq [data [forged-packet forged-emitter forged-compiler-artifact
                         forged-runtime-owner forged-compatibility-facade
                         forged-runtime-rule
-                        forged-runtime-artifact injected-plan]]
+                        forged-runtime-artifact injected-plan
+                        external-metadata-refusal]]
       (is (= "C14-INPUT" (:id data)))
       (is (= :authenticated-target-neutral-stage2-packet
-             (:missing-fact data))))))
+             (:missing-fact data))))
+    (is (= :rejected (:status external-metadata-validation)))
+    (is (= :carrier-metadata (:reason external-metadata-validation)))))
 
 (deftest p15-s23-reference-runtime-pin-rejects-measured-mismatched-source-fixture
   (with-temp-source
@@ -29836,6 +29845,80 @@
         (is (= :runtime-artifact-source-byte-count (:missing-fact refusal)))
         (is (= 82780 (:expected-byte-count refusal)))
         (is (= (alength runtime-bytes) (:observed-byte-count refusal)))))))
+
+(deftest current-jvm-runtime-backend-carries-r2-reader-build
+  (let [source-text
+        (str "(ns jvm.target.reader-conditional (:profile :hosted) "
+             "(:target :jvm) (:effects #{:io/write}) "
+             "(:capabilities #{:io/stdout}) (:safety :safe))\n"
+             "(defn main [] (println #?(:jvm \"selected-jvm\" "
+             ":default \"fallback\")))\n")]
+    (with-temp-source
+      ".uform" source-text
+      (fn [source-path]
+        (let [artifact
+              (bootstrap/jvm-backend-source-artifact
+               source-path source-text {:current-runtime-development? true})
+              selection (get-in artifact [:manifest :reader-selection])
+              provenance-selection (get-in artifact [:provenance :reader-selection])
+              wrong-target (diagnostic-data
+                            (fn []
+                              (reader-conditionals/with-build
+                                source-path [(reader-conditionals/local-destination :c)]
+                                :local
+                                #(bootstrap/jvm-backend-source-artifact
+                                  source-path source-text
+                                  {:current-runtime-development? true}))))]
+          (is (true? (:current-runtime-development? artifact)))
+          (is (= :r2 (:reader-revision selection)))
+          (is (= :jvm (get-in selection [:descriptor :target])))
+          (is (= selection provenance-selection))
+          (is (= selection (get-in artifact [:manifest :input :reader-selection])))
+          (is (= "RC-TARGET" (:id wrong-target))))))))
+
+(deftest current-jvm-runtime-replay-uses-the-callers-locked-version
+  (let [source-text
+        (str "(ns jvm.target.locked-version (:profile :hosted) "
+             "(:target :jvm) (:effects #{:io/write}) "
+             "(:capabilities #{:io/stdout}) (:safety :safe))\n"
+             "(defn main [] (println #?(:jvm/v22 \"selected-22\" "
+             "[:jvm/v21 _] \"selected-modern\" :jvm \"fallback\")))\n")]
+    (with-temp-source
+      ".uform" source-text
+      (fn [path]
+        (let [build (fn [version f]
+                      (reader-conditionals/with-build
+                        path [{:schema-version 1 :registry "uniform.platforms/1"
+                               :target :jvm :platforms {:jvm version} :locked? true}]
+                        :reproducible f))
+              packet-context {:source-path path :source-text source-text
+                              :source-content-hash
+                              (str "sha256:" (bootstrap/sha256-hex source-text))
+                              :requested-target :jvm}
+              packet (build "22" #(bootstrap/stage2-runtime-derived-current-runtime-development-packet
+                                   path source-text :jvm
+                                   {:validate-plan!
+                                    (fn [plan]
+                                      (bootstrap/jvm-backend-validate-plan! path plan))}))
+              artifact (build "22" #(bootstrap/jvm-backend-source-artifact
+                                     path source-text {:current-runtime-development? true}))
+              replay-packet #(bootstrap/current-runtime-development-packet-authentic?
+                              packet packet-context)
+              replay-manifest #(bootstrap/jvm-backend-validate-manifest!
+                                path (:manifest artifact) (:manifest-validation-context artifact))]
+          (is (= "selected-22\n" (:reference-output packet)
+                 (:compiled-execution-output artifact)))
+          (is (= (get-in packet [:reader-build :reader-selection])
+                 (get-in artifact [:manifest :reader-selection])
+                 (get-in artifact [:closed-plan-runtime-target-record :reader-selection])))
+          (is (= "B5-TARGET"
+                 (diagnostic-id
+                  #(build "20.10"
+                          (fn [] (bootstrap/jvm-backend-validate-plan! path (:plan packet)))))))
+          (is (true? (build "22.0" replay-packet)))
+          (is (= :passed (build "22.0" replay-manifest)))
+          (is (false? (build "23" replay-packet)))
+          (is (= "B5-MANIFEST" (diagnostic-id #(build "23" replay-manifest)))))))))
 
 (deftest public-current-source-jvm-runtime-derived-routes-from-unrelated-cwd
   (let [source-text

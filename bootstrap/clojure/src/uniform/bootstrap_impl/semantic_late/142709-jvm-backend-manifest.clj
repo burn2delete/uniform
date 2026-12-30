@@ -118,6 +118,8 @@
             [:artifact :source-id :stage2-plan-id :accepted-output-equivalent?
              :status :comparison-boundary :revision-status :effects
              :clojure-seed-boundary? :self-hosted?])) )
+   manifest-input
+   (merge manifest-input (or (:reader-build packet) {}))
    manifest-hash
    (str
     "sha256:"

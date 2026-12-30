@@ -57,7 +57,7 @@
    jar-record
    (jvm-backend-jar-record (.toPath (java.io.File. (:jar staged-paths))))
    expected-entries
-   ["META-INF/MANIFEST.MF" "uniform/stage2/Program.class" "module-info.class"]
+   ["META-INF/MANIFEST.MF" "module-info.class" "uniform/stage2/Program.class"]
    _
    (when-not
     (and
