@@ -7,37 +7,20 @@
  (clojure.core/let
   [{:keys
     [source-path
-     source-text
-     target
-     output-path
-     emit?
      node-version
      packet
-     compiler-artifact-record
-     compiler-artifact-source-path
-     driver-record
-     runtime-record
      runtime-rule
-     driver-rule
      closed-plan-runtime
      closed-runtime-context
      plan
      plan-hash
-     javascript
      writes-stdout?
-     source-map
-     package-metadata
      js-hash
      declaration-hash
      source-map-hash
      package-hash
      source-hash
-     expected-output
-     expected-bytes
-     current-runtime-development-authenticated-reference
-     temp-directory
-     temp-module
-     execution]}
+     current-runtime-development-authenticated-reference]}
    state
    current-runtime-development?
    (c-backend-current-runtime-development-packet? packet)

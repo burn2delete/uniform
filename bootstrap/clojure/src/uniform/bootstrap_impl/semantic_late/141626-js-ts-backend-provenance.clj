@@ -7,39 +7,20 @@
  (clojure.core/let
   [{:keys
     [source-path
-     source-text
-     target
      output-path
-     emit?
-     node-version
      packet
      compiler-artifact-record
      compiler-artifact-source-path
-     driver-record
-     runtime-record
      runtime-rule
      driver-rule
      closed-plan-runtime
-     closed-runtime-context
-     plan
      plan-hash
-     javascript
-     writes-stdout?
-     source-map
-     package-metadata
      js-hash
      declaration-hash
      source-map-hash
      package-hash
      source-hash
-     expected-output
-     expected-bytes
-     temp-directory
-     temp-module
-     execution
-     manifest-input
      manifest-hash
-     manifest
      reader-build
      reader-selection]}
    state
