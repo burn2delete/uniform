@@ -1,0 +1,3 @@
+(ns reader.example.header-operator
+  (:target :jvm)
+  (#?(:jvm :requires :default ns) x))

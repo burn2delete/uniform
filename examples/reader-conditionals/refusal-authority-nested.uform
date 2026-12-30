@@ -1,0 +1,3 @@
+(ns reader.example.nested (:target :jvm))
+#?@(:js-ts [#?(:jvm 0 :default (:providers [])) (ns later)]
+    :default [])

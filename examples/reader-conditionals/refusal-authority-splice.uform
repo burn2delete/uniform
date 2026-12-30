@@ -1,0 +1,3 @@
+(ns reader.example.splice (:target :jvm))
+#?@(:js-ts [(ns first) (ns second)]
+    :default [])
