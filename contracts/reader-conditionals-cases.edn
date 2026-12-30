@@ -298,9 +298,17 @@
    :values [:jvm17-plus-linux :portable]
    :expect {:status :rejected :id "RC-MISSING-VERSION" :index 0
             :selector [[:jvm/v17 _] :linux]
-            :source-span {:start 31 :end 55}
+            :source-span {:start 31 :end 55} :platform :jvm
             :descriptor {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
                          :platforms {:jvm nil :linux nil :arm64 nil} :locked? true}}}
+  {:id "compound-missing-exact-version-identifies-platform"
+   :descriptor :jvm-linux-arm64-no-version :mode :reproducible
+   :branches [{:selector [[:macos] [:linux :jvm/v22]] :span {:start 11 :end 37}}
+              {:selector :default}]
+   :values [:conditional :portable]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 0
+            :selector [[:macos] [:linux :jvm/v22]]
+            :source-span {:start 11 :end 37} :platform :jvm}}
   {:id "and-short-circuits-before-unvisited-missing-version"
    :descriptor :jvm-linux-arm64-no-version :mode :reproducible
    :branches [{:selector [:macos [:jvm/v17 _]]} {:selector :default}]
@@ -360,6 +368,26 @@
    :descriptor :jvm-8 :mode :reproducible
    :branches [{:selector :default}] :values [:portable]
    :expect {:status :accepted :index 0 :value :portable}}
+  {:id "default-before-next-unknown"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :default} {:selector :unknown}]
+   :values [:early :invalid]
+   :expect {:status :rejected :id "RC-DEFAULT" :index 0}}
+  {:id "repeated-default-first-is-not-final"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default} {:selector :default}]
+   :values [:good :early :second]
+   :expect {:status :rejected :id "RC-DEFAULT" :index 1}}
+  {:id "duplicate-before-next-unknown"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v21} {:selector :jvm/v21.0} {:selector :unknown}]
+   :values [:first :same :invalid]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "duplicate-before-later-default-misplacement"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :jvm} {:selector :default} {:selector :js-ts}]
+   :values [:first :same :early :valid]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
   {:id "default-must-be-last-even-when-earlier-branch-matches"
    :descriptor :jvm-20 :mode :reproducible
    :branches [{:selector :jvm} {:selector :default} {:selector :node}]

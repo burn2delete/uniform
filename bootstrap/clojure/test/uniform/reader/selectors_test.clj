@@ -3,6 +3,7 @@
    build supply -J-Duniform.specs.root=<specs-tree>."
   (:require [clojure.edn :as edn]
             [clojure.java.io :as io]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [clojure.walk :as walk]
             [uniform.reader.conditionals :as reader]
@@ -10,11 +11,11 @@
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@6ea4969. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@fe8f873. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "f82c5a5bdac1eb425dab9200e40c2e6e67ad30dedb4907df3b7cefb9a6659f66"
+    (is (= "feac576c271bcd988559fd5aaf04204431cc3fff77524d6fcb4338e6fe89d67d"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -63,6 +64,15 @@
       (testing (:id case)
         (let [branches (mapv (fn [branch value] (assoc branch :value value))
                              (:branches case) (:values case))]
+          (let [expected (:expect case)
+                shape-error? (and (= :rejected (:status expected))
+                                  (not (#{"RC-NO-MATCH" "RC-MISSING-VERSION"} (:id expected))))
+                validation (selectors/invoke! 'rc-validate-branches
+                                              [branches (get descriptors (:descriptor case)) registry])]
+            (check-case! (assoc case :expect (if shape-error?
+                                               (select-keys expected [:status :id :index])
+                                               {:status :accepted}))
+                         validation))
           (check-case!
            case
            (selectors/invoke! 'rc-select-branches
@@ -101,6 +111,38 @@
                      (result-view {:status nil :index nil :value nil :selector nil :strategy nil}
                                   result))))))))))
 
+(defn- padded-version [^java.util.Random rng parts]
+  (str/join "." (mapv (fn [part]
+                        (str (apply str (repeat (.nextInt rng 4) "0")) part))
+                      (into parts (repeat (.nextInt rng 4) 0)))))
+
+(deftest generated-decimal-order-agrees-with-integer-components
+  ;; Equal-width vectors give an independent oracle for implicit zero padding.
+  ;; The generated spelling can have extra zeros at either end of a component
+  ;; list, and the integers can exceed a machine word.
+  (let [seed 190029
+        rng (java.util.Random. seed)
+        component (fn [] (case (.nextInt rng 5)
+                           0 0
+                           1 (+ 18446744073709551616N (.nextInt rng 1000))
+                           (.nextInt rng 1000)))
+        version #(vec (repeatedly (inc (.nextInt rng 5)) component))
+        pad #(into % (repeat (- 5 (count %)) 0))
+        order #(get (selectors/invoke! 'rc-version-compare [%1 %2 :decimal]) :comparison)]
+    (dotimes [i 96]
+      (let [left (version)
+            right (cond
+                    (zero? (mod i 3)) left
+                    (even? i) (conj (pop left) (component))
+                    :else (version))
+            a (padded-version rng left)
+            b (padded-version rng right)
+            expected (compare (pad left) (pad right))]
+        (testing (str "seed=" seed " case=" i " " a " vs " b)
+          (is (= expected (order a b)))
+          (is (= (- expected) (order b a)))
+          (is (zero? (order a (padded-version rng left)))))))))
+
 (defn- fixture-value [form]
   (walk/postwalk
    (fn [node]
@@ -136,7 +178,7 @@
               (is (= expected observed))
               ;; Value equality ignores metadata, including on selected operators.
               (doseq [[wanted actual] (map vector (tree-seq coll? seq expected)
-                                                  (tree-seq coll? seq observed))
+                                           (tree-seq coll? seq observed))
                       :when (seq (meta wanted))]
                 (is (= (meta wanted) (meta actual)))))))))))
 
