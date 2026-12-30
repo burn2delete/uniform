@@ -512,18 +512,24 @@
 (deftest checked-core-compiler-changes-keep-integration-and-exact-test-coverage
   (let [context (planner/planning-context)
         paths ["bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+               "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
+               "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
                "bootstrap/clojure/src/uniform/compiler/uc01.clj"
                "bootstrap/clojure/test/uniform/self_hosting/unified_execution_plan.clj"
                "contracts/verification-catalog.edn"]
         tests ["bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+               "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
                "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+               "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
                "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"]
         plan (planner/build-plan {:changed-paths (into paths tests) :context context})
         selected (planner/build-plan {:changed-paths tests :context context})]
     (is (= 30 (count (:direct-slices plan))))
     (is (empty? (:ignored-paths plan)))
     (is (= '[uniform.compiler.checked-core-application-test
+             uniform.compiler.checked-core-binding-report-test
              uniform.compiler.checked-core-export-test
+             uniform.compiler.checked-core-identity-test
              uniform.compiler.scalar-source-test]
            (:namespaces selected)))
     (is (every? (set (:namespaces plan)) (:namespaces selected)))

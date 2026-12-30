@@ -51,7 +51,9 @@
    "bootstrap/clojure/src/uniform/bootstrap_impl/components/foundation/00010-assert-namespace-effect-and-capability.clj"
    "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
    "bootstrap/clojure/src/uniform/compiler/application.clj"
+   "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
    "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+   "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
    "bootstrap/clojure/src/uniform/compiler/scalar_source.clj"
    "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
    "bootstrap/clojure/src/uniform/compiler/uc01.clj"
@@ -507,8 +509,12 @@
  :standalone-test-owners
  {"bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
   {:namespace uniform.compiler.checked-core-application-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
+  {:namespace uniform.compiler.checked-core-binding-report-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
   {:namespace uniform.compiler.checked-core-export-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
+  {:namespace uniform.compiler.checked-core-identity-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"
   {:namespace uniform.compiler.scalar-source-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/types/pipeline_test.clj"

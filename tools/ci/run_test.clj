@@ -3923,15 +3923,22 @@
                  (some (fn [[id _ argv]] (when (= "checked-core-export" id) (set argv)))
                        (ci/commands-for-selection "checked-core-runtime" selection)))]
     (doseq [path ["language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
+                  "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
                   "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+                  "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+                  "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
+                  "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
+                  "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
                   "examples/checked-core/choose.uform"]
             :let [selection (ci/stage-selection [{:path path :status "M"
                                                   :old-mode "100644" :new-mode "100644"}])]]
       (is (some #{"checked-core-runtime=true"} (ci/selection-output-lines selection)) path)
       (is (every? (checks selection)
                   ["uniform.compiler.checked-core-application-test"
+                   "uniform.compiler.checked-core-binding-report-test"
                    "uniform.compiler.checked-core-export-test"
+                   "uniform.compiler.checked-core-identity-test"
                    "uniform.compiler.scalar-source-test"]) path))
     (is (checks nil))
     (is (checks {:kind :full :reason :non-pull-request}))))

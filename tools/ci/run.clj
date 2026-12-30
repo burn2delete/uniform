@@ -49,6 +49,7 @@
 
 (def ^:private selector-export-paths
   #{"examples/checked-core/choose.uform"
+    "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
     "language/compiler/src/uniform/compiler/scalar_select_checked_core.uform"
     "bootstrap/clojure/src/uniform/reader_namespace.clj"
     "bootstrap/clojure/src/uniform/bootstrap_impl/load_order.edn"
@@ -56,12 +57,16 @@
     "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00716-p15-s23-c6c10-normalize-deferred-ratios-in-plan.clj"
     "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00744a-selector-checked-core-export.clj"
     "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
     "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
+    "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
     "bootstrap/clojure/src/uniform/compiler/scalar_source.clj"
     "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
     "bootstrap/clojure/src/uniform/compiler/uc01.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+    "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
+    "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
     "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"})
 
 (def ^:private public-js-smoke-paths
@@ -1380,7 +1385,9 @@
         (conj ["checked-core-export" 900
                (command "2g" "-M:dev-test" "--progress"
                         "--namespace" "uniform.compiler.checked-core-application-test"
+                        "--namespace" "uniform.compiler.checked-core-binding-report-test"
                         "--namespace" "uniform.compiler.checked-core-export-test"
+                        "--namespace" "uniform.compiler.checked-core-identity-test"
                         "--namespace" "uniform.compiler.scalar-source-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
