@@ -39,7 +39,7 @@
     *destination* (when (or (nil? *subject*) (= (source-key path) *subject*))
                     *destination*)
     (and *request* *receipt-index* (= (source-key path) (:path *request*)))
-    (let [descriptor (get-in @*receipt-index* [(:path *request*) :descriptor])]
+    (let [descriptor (get-in @*receipt-index* [(:path *request*) :selection :descriptor])]
       (when (or (nil? (:target *request*)) (= (:target *request*) (:target descriptor)))
         descriptor))))
 
@@ -189,14 +189,18 @@
 (defn- remember-selection!
   "Remember the full authenticated C2 receipt when the later seed plan reads
    the same source again. Never carry it to a different snapshot or target."
-  [path receipt]
+  [path receipt first-form]
   (when *receipt-index*
     (swap! *receipt-index* update (source-key path)
-           (fn [previous]
-             (if (and (:identity previous) (nil? (:identity receipt))
-                      (= (selection-key receipt) (selection-key previous)))
-               previous
-               receipt))))
+           (fn [{previous :selection}]
+             ;; Keep this invocation's projected header outside the serializable
+             ;; receipt. Module analysis receives forms, not the source bytes.
+             {:header (when (and (seq? first-form) (= 'ns (first first-form)))
+                        first-form)
+              :selection (if (and (:identity previous) (nil? (:identity receipt))
+                                  (= (selection-key receipt) (selection-key previous)))
+                           previous
+                           receipt)})))
   receipt)
 
 (defn record-selection!
@@ -204,7 +208,7 @@
    A C2 replay can never create, replace or repoint an authority receipt."
   [path receipt]
   (when *receipt-index*
-    (swap! *receipt-index* update (source-key path)
+    (swap! *receipt-index* update-in [(source-key path) :selection]
            (fn [selection]
              (when-not (and selection
                             (= (selection-key selection) (selection-key receipt))
@@ -220,20 +224,28 @@
 
 (defn receipt-for [path text]
   (when *receipt-index*
-    (let [receipt (get @*receipt-index* (source-key path))]
+    (let [receipt (get-in @*receipt-index* [(source-key path) :selection])]
       (when (and receipt (= (:source-hash receipt) (str "sha256:" (digest/sha256-hex text))))
         receipt))))
 
 (defn selected-destination-for
   "Module analysis may consume a destination only after actual R2 selection.
    Supplying a descriptor never changes the authority of ordinary R1 source."
-  [path]
-  (when *receipt-index*
-    (let [selection (get @*receipt-index* (source-key path))
-          descriptor (:descriptor selection)]
-      (when (and (= :r2 (:reader-revision selection))
-                 (= descriptor (destination-for path)))
-        descriptor))))
+  ([path]
+   (when *receipt-index*
+     (let [selection (get-in @*receipt-index* [(source-key path) :selection])
+           descriptor (:descriptor selection)]
+       (when (and (= :r2 (:reader-revision selection))
+                  (= descriptor (destination-for path)))
+         descriptor))))
+  ([path header]
+   (when-let [descriptor (selected-destination-for path)]
+     (when-not (= header (get-in @*receipt-index* [(source-key path) :header]))
+       (diagnostics/fail!
+        "RC-AUTHORITY" "Module analysis must use the selected namespace header."
+        {:stage :check-module :source-span {:source path :form-index 0}
+         :facts {:descriptor descriptor}}))
+     descriptor)))
 
 (def ^:private dispatch-kinds #{:reader-conditional :reader-splice})
 
@@ -382,7 +394,7 @@
           (when-not (= owners (identities))
             (diagnostics/fail! "RC-DESCRIPTOR" "Reader owners changed during selection."
                                {:source-span (:span (first dispatch))}))
-          (remember-selection! source-path receipt)
+          (remember-selection! source-path receipt (first (:parsed-values selected)))
           (assoc (merge products selected)
                  :reader-selection receipt :unselected-products products))))))
 

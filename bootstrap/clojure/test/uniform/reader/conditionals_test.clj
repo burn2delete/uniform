@@ -280,6 +280,28 @@
         (rc/read-views! path r1)
         (is (nil? (rc/selected-destination-for path)))))))
 
+(deftest module-admission-rejects-a-substituted-header
+  (let [text (str "(ns original (:profile :hosted) (:targets #{:jvm :js-ts}) "
+                  "(:effects #{}) (:capabilities #{}) (:safety :safe))\n"
+                  "(defn main [] #?(:jvm 1 :default 2))")]
+    (rc/with-build path [(jvm "22") js] :reproducible
+      (fn []
+        (let [forms (:parsed-values (rc/read-views! path text))
+              header (first forms)
+              replace-clause (fn [key value]
+                               (apply list (map #(if (and (seq? %) (= key (first %)))
+                                                   (list key value) %)
+                                                header)))]
+          (is (= :jvm (:target (bootstrap/parse-module path forms))))
+          (doseq [substitute [(list* 'ns 'other (drop 2 header))
+                              (replace-clause :targets #{:jvm})
+                              (replace-clause :capabilities #{:io/stdout})
+                              (replace-clause :safety :unsafe)]]
+            (is (= "RC-AUTHORITY"
+                   (try (bootstrap/parse-module path (assoc forms 0 substitute)) nil
+                        (catch clojure.lang.ExceptionInfo e (:id (ex-data e)))))))
+          (is (= :jvm (:target (bootstrap/parse-module path forms)))))))))
+
 (def ^:private codec-path "examples/reader-conditionals/codec.uform")
 
 (defn- codec-graph [descriptor text]

@@ -4,11 +4,11 @@
   "Read the destination only when this source has a genuine R2 receipt.
 
   A bound build descriptor alone cannot authorize an R1 source."
-  [source-path]
+  [source-path ns-form]
   (when-let [conditionals-ns (find-ns 'uniform.reader.conditionals)]
     (when-let [selected-destination-for-var
                (ns-resolve conditionals-ns 'selected-destination-for)]
-      (selected-destination-for-var source-path))))
+      (selected-destination-for-var source-path ns-form))))
 
 (defn- destination-descriptor-valid? [descriptor]
   (and (map? descriptor)
@@ -144,8 +144,8 @@
            parse-dependencies fail! source-span known-source-profiles
            supported-profiles supported-targets bootstrap-target-supported?]}
    source-path forms]
-  (let [destination (reader-destination source-path)
-        ns-form (require-ns source-path forms)
+  (let [ns-form (require-ns source-path forms)
+        destination (reader-destination source-path ns-form)
         _ (reject-legacy-target-declarations!
            source-path ns-form destination fail! source-span)
         module-name (second ns-form)
