@@ -1,4 +1,5 @@
-(require '[uniform.cli.destination :as destination]
+(require '[clojure.edn :as edn]
+         '[uniform.cli.destination :as destination]
          '[clojure.java.io :as io]
          '[uniform.digest :as digest]
          '[uniform.bootstrap :as bootstrap]
@@ -27,7 +28,7 @@
       output)))
 
 (def ^:private implementation-modules
-  ["Receipt" "ReplacementSound" "MatrixReceipt" "VersionRefinement" "Implementation"])
+  ["Receipt" "ReplacementSound" "MatrixReceipt" "VersionRefinement" "VersionReceipt" "Implementation"])
 
 (defn- replay-kernel! [^java.io.File build-root kernel]
   (when kernel
@@ -335,11 +336,32 @@
    ["refusal-binding" "jvm" "jvm" "RC-BINDING"]
    ["refusal-target" "jvm" "jvm" "RC-TARGET"]])
 
+(defn- check-versions! [^java.io.File build-root lean-bin]
+  ;; Exercise each shared spelling on both sides, including refusals.
+  ;; Inputs and compiler results travel together. Lean derives the answer.
+  (let [fixtures (edn/read-string
+                  (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8"))
+        spellings (distinct
+                   (mapcat (fn [{:keys [input left right]}]
+                             (if input [input] [left right]))
+                           (:version-cases fixtures)))
+        rows (for [left spellings right spellings]
+               {:left left :right right
+                :result (reader-selectors/invoke! 'rc-version-compare [left right :decimal])})
+        input (io/file build-root "versions.json")]
+    (when-not (.createNewFile input)
+      (throw (ex-info "The private version input file must be fresh" {})))
+    (proof-bridge/write-selection-input! input rows)
+    (print (run-process! [lean-bin "--run" "RunVersions.lean" (.getCanonicalPath input)]
+                         (.getCanonicalPath build-root) "proofs/reader-conditionals"))
+    (flush)))
+
 (defn- run-suite! [formal-root lean-bin kernel]
   (let [build-root (build-lean-checker! formal-root lean-bin)
         examples "examples/reader-conditionals/"
         failures (atom [])]
     (try
+      (check-versions! build-root lean-bin)
       (doseq [[source descriptor backend expected] suite-cases]
         (println "#" source backend)
         (try

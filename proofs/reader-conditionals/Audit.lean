@@ -43,9 +43,11 @@ run_cmd do
     ``Uniform.ReaderConditionals.VersionRefinement.decodePart_value,
     ``Uniform.ReaderConditionals.VersionRefinement.decodeVersion_value,
     ``Uniform.ReaderConditionals.VersionRefinement.parseVersionName_decimal,
-    ``Uniform.ReaderConditionals.VersionRefinement.compareDecimalVersions_refines_parser]
+    ``Uniform.ReaderConditionals.VersionRefinement.compareDecimalVersions_refines_parser,
+    ``Uniform.ReaderConditionals.VersionReceipt.accepted_sound,
+    ``Uniform.ReaderConditionals.VersionReceipt.rejection_iff]
   let requiredCount := required.length
-  let audited := [`Receipt, `ReplacementSound, `MatrixReceipt, `VersionRefinement, `Implementation]
+  let audited := [`Receipt, `ReplacementSound, `MatrixReceipt, `VersionRefinement, `VersionReceipt, `Implementation]
   let mut modules := 0
   let mut count := 0
   let mut used := #[]

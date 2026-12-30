@@ -88,7 +88,13 @@ The theorem compares two Lean functions. It takes the reader algorithm
 as its subject. The Uniform source and its execution by the compiler
 are outside this proof. The [selector tests](../../bootstrap/clojure/test/uniform/reader/selectors_test.clj)
 exercise the actual Uniform functions with the shared corpus and long
-inputs. The separate receipt checks below compare real compilations.
+inputs. In addition, `--suite` invokes Stage2 `rc-version-compare` for every
+ordered pair of decimal spellings in the shared cases, including invalid
+inputs. [VersionReceipt.lean](VersionReceipt.lean) proves that acceptance
+requires the specified integer order and both canonical strings. A verified
+`RC-VERSION` means at least one input fails the shared parser. The runner
+changes orders, reported spellings and outcomes to check these comparisons.
+The bridge supplies the actual Stage2 results and original arguments.
 
 ## Check a portable application
 
