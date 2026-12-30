@@ -1,11 +1,6 @@
 ;; Semantic C2 pass-cache component loaded by uniform.c2-pass-cache.
 ;; It deliberately evaluates in the facade namespace to retain private test seams.
-(defn source-snapshot!
-  "Read a no-follow regular source file into one immutable snapshot.
-
-  The returned byte array is an execution input, not part of the key record;
-  only its byte count and SHA-256 identity enter the semantic preimage."
-  [path]
+(defn- read-source-snapshot! [path bind-file?]
    (with-contained-host-errors
     "C16-KEY" :source-snapshot
     (fn []
@@ -77,14 +72,30 @@
                   (verify-secure-directory-handle! parent-stream
                                                    parent-identity)
                   (verify-directory-identity! parent-identity)
-                  {:artifact :uniform/source-snapshot
-                   :schema-version 1
-                   :canonical-path (str source-path)
-                   :byte-count (alength first-bytes)
-                   :bytes-hash
-                   (str "sha256:"
-                        (digest/sha256-bytes-hex first-bytes))
-                   :bytes first-bytes})))))))))
+                  (cond-> {:artifact :uniform/source-snapshot
+                           :schema-version 1
+                           :canonical-path (str source-path)
+                           :byte-count (alength first-bytes)
+                           :bytes-hash (str "sha256:" (digest/sha256-bytes-hex first-bytes))
+                           :bytes first-bytes}
+                    bind-file? (assoc :file-key (some-> (.fileKey basic) str))))))))))))
+
+(defn source-snapshot!
+  "Read a no-follow regular source file into one immutable snapshot.
+
+  The returned byte array is an execution input, not part of the key record;
+  only its byte count and SHA-256 identity enter the semantic preimage."
+  [path]
+  (read-source-snapshot! path false))
+
+(defn file-bound-source-snapshot!
+  "Private receipt transport. Carry the file key checked on both sides of
+  the double read. Never include this extra field in a semantic cache key."
+  [path]
+  (let [snapshot (read-source-snapshot! path true)]
+    (when-not (seq (:file-key snapshot))
+      (cache-fail! "C16-KEY" "source snapshot requires a stable file identity" {}))
+    snapshot))
 
 (defn bounded-source-snapshot!
   "Compatibility entrypoint; legacy size arguments impose no admission quota."

@@ -2,6 +2,7 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.c2-pass-cache :as cache]
             [uniform.compiler.application :as application]
             [uniform.compiler.uc01 :as uc01])
   (:import [java.nio.file Files]
@@ -20,6 +21,60 @@
   (try (run) nil
        (catch clojure.lang.ExceptionInfo e (ex-data e))))
 
+(defn- check-producer-reports [{:keys [producer package]}]
+  (let [{:keys [identity-report binding-report identity-report-digest binding-report-digest]} producer
+        rows (get identity-report "rows")
+        joins (get binding-report "bindingJoins")
+        core (get package "core")
+        ids #(mapv (fn [r] (get r "id")) (get core %))
+        shared ["coreId" "sourceId" "provenanceId"]]
+    (is (= "uniform.export.subjects.0" (get identity-report "kind")))
+    (is (= "uniform.export.bindings.0" (get binding-report "kind")))
+    (is (= (select-keys (get package "integrity") shared)
+           (select-keys identity-report shared)
+           (select-keys binding-report shared)))
+    (is (= identity-report-digest (uc01/sha256 (uc01/canonical-bytes identity-report))))
+    (is (= binding-report-digest (uc01/sha256 (uc01/canonical-bytes binding-report))))
+    (is (= ["m0" "d0" "e0"] (mapv #(get % "subject") (get identity-report "roots"))))
+    (is (= (into ["f0"] (concat (ids "bindings") (ids "nodes")))
+           (mapv #(get % "subject") rows)))
+    (is (= (mapv str (range (count rows))) (mapv #(get % "index") rows)))
+    (is (= (count rows) (count (set (map #(get % "node") rows)))))
+    (is (= (ids "bindings") (mapv #(get % "canonicalBinding") joins)))
+    (is (= (mapv #(get % "id") (filter #(= "local" (get % "tag")) (get core "nodes")))
+           (mapv #(get % "canonicalNode")
+                 (sort-by #(parse-long (get % "sourceOrder")) (mapcat #(get % "uses") joins)))))))
+
+(deftest file-identity-travels-with-the-secure-snapshot
+  (let [text (slurp selector :encoding "UTF-8")
+        read-bound cache/file-bound-source-snapshot!]
+    (with-source text
+      (fn [path]
+        (let [original (read-bound path)
+              ordinary (cache/source-snapshot! path)
+              observed (atom [])]
+          (is (seq (:file-key original)))
+          (is (not (contains? ordinary :file-key)))
+          (is (= (dissoc original :bytes :file-key) (dissoc ordinary :bytes)))
+          (with-source text
+            (fn [replacement]
+              ;; Replace the file after reading the requested path and before
+              ;; reading its canonical spelling. Neither path nor bytes change.
+              (with-redefs [cache/file-bound-source-snapshot!
+                            (fn [source]
+                              (let [snap (read-bound source)]
+                                (when (= 1 (count (swap! observed conj (:file-key snap))))
+                                  (Files/move (.toPath (java.io.File. ^String replacement))
+                                              (.toPath (java.io.File. ^String path))
+                                              (into-array java.nio.file.CopyOption
+                                                          [java.nio.file.StandardCopyOption/REPLACE_EXISTING])))
+                                snap))]
+                (is (= :same-source-at-canonical-path
+                       (:missing-fact (refusal #(application/export-checked-core path))))))))
+          (is (= 2 (count (distinct @observed))))
+          (is (= (:file-key original) (first @observed)))
+          (is (= (:bytes-hash original) (:bytes-hash (read-bound path)))))))))
+
 (deftest source-only-checked-core-export
   (let [{:keys [producer package digest request-ids bytes] :as result}
         (application/export-checked-core selector)
@@ -27,6 +82,10 @@
         parents (:parents core)
         body (get-in core [:function :body])
         choice (get-in body [:bindings 0 :init])]
+    (check-producer-reports result)
+    (is (= [["n2"] ["n3"] ["n4"] ["n5"]]
+           (mapv (fn [row] (mapv #(get % "canonicalNode") (get row "uses")))
+                 (get-in producer [:binding-report "bindingJoins"]))))
     (is (= 9443 (alength ^bytes bytes)))
     (is (= "sha256:9e60dc893b01747397133b50226f410bb7d0ade36e0b209050f143b32af94bd7"
            digest (uc01/sha256 bytes)))
@@ -53,7 +112,19 @@
                       (= (get package "integrity")
                          (select-keys % ["coreId" "sourceId" "evidenceId" "provenanceId"])))
                 (get package "requests")))
+    (is (= 2 (:version producer)))
+    (is (= (:physical-id producer) (uc01/identity "physical" (:physical producer))))
+    (is (= (.getCanonicalPath (java.io.File. selector))
+           (get-in producer [:physical "bindings" 0 "path"])))
+    (is (= (:source parents) (get-in producer [:physical "bindings" 0 "digest"])))
+    (is (= (get-in package ["integrity" "sourceId"]) (get-in producer [:physical "sourceId"])))
+    (is (not (str/includes? (String. ^bytes bytes "UTF-8") (get-in producer [:physical "workspace"]))))
     (is (= :passed (:status (application/verify-checked-core-export! selector result))))
+    (testing "a receipt from the original location cannot authorize an identical copy"
+      (with-source (slurp selector :encoding "UTF-8")
+        (fn [path]
+          (is (= :exact-fresh-source-export
+                 (:missing-fact (refusal #(application/verify-checked-core-export! path result))))))))
     (testing "tampering with the local receipt, any portable identity or a job is refused"
       (doseq [[path value]
               [[[:producer :checked-core :parents :source] digest]
@@ -62,6 +133,14 @@
                [[:producer :checked-core :function :body :body :ordinal] 1]
                [[:producer :checked-core :policy :profile] :hosted]
                [[:producer :verification :status] :failed]
+               [[:producer :identity-report "roots" 2 "subject"] "e1"]
+               [[:producer :identity-report "rows" 0 "node"] digest]
+               [[:producer :binding-report "bindingJoins" 1 "uses" 0 "canonicalNode"] "n4"]
+               [[:producer :identity-report-digest] digest]
+               [[:producer :physical-id] digest]
+               [[:producer :binding-report-digest] digest]
+               [[:producer :binding-producer-tables :subject-index-projection "bindings" 0 "node"] digest]
+               [[:producer :binding-producer-tables :resolution-index-projection "rows" 0 "index"] "1"]
                [[:producer :requests 1 :authorization] digest]
                [[:package "core" "bindings"] []]
                [[:package "core" "nodes" 3 "data" "binding"] "b2"]
@@ -75,6 +154,14 @@
                [[:bytes] (byte-array 0)]]]
         (is (some? (refusal #(application/verify-checked-core-export!
                               selector (assoc-in result path value)))) (str path))))
+    (testing "recomputing both local hashes cannot transfer the entry to another producer"
+      (let [report (assoc-in (:identity-report producer) ["rows" 0 "node"] digest)
+            altered (assoc producer :identity-report report
+                                    :identity-report-digest (uc01/sha256 (uc01/canonical-bytes report)))
+            forged (assoc result :producer altered
+                          :producer-id (bootstrap/p15-s23-c6c10-canonical-digest selector altered))]
+        (is (= :exact-fresh-source-export
+               (:missing-fact (refusal #(application/verify-checked-core-export! selector forged)))))))
     (testing "a fresh hash of a hand-edited local record is no substitute for replay"
       (let [altered (assoc-in producer [:checked-core :function :body :body :ordinal] 2)
             forged (assoc result :producer altered
@@ -85,7 +172,8 @@
 (deftest source-authority-before-construction
   (let [text (slurp selector :encoding "UTF-8")]
     (doseq [[before after]
-            [["#{:js-ts :silicon-i64}" "#{:js-ts}"]
+            [["convergence.scalar" "unapproved.scalar"]
+             ["#{:js-ts :silicon-i64}" "#{:js-ts}"]
              ["(:profile :core)" "(:profile :hosted)"]
              ["(:targets" "(:target :jvm) (:targets"]
              ["(:effects #{})" "(:effects #{:io})"]
@@ -101,8 +189,9 @@
 (deftest unqualified-slash-is-a-local-spelling
   (with-source (str/replace (slurp selector :encoding "UTF-8") "chosen" "/")
     (fn [path]
-      (let [{:keys [package producer]} (application/export-checked-core path)
+      (let [{:keys [package producer] :as export} (application/export-checked-core path)
             body (get-in producer [:checked-core :function :body])]
+        (check-producer-reports export)
         (is (= (get-in body [:bindings 0 :binding]) (get-in body [:body :use])))
         (is (= "/" (get-in package ["provenance" "origins" 6 "spelling"])))
         (is (= "b3" (get-in package ["core" "nodes" 5 "data" "binding"])))
@@ -126,6 +215,20 @@
         (is @changed?)
         (is (= :fresh-uniform-source-verifier-replay (:missing-fact error)))))))
 
+(deftest nested-initializer-precedes-the-next-outer-binder
+  (with-source (str/replace (slurp selector :encoding "UTF-8")
+                            "(let [chosen (if flag left right)]\n    chosen)"
+                            "(let [x (let [y left] y) z x] z)")
+    (fn [path]
+      (let [x (application/export-checked-core path)
+            joins (get-in x [:producer :binding-report "bindingJoins"])]
+        (check-producer-reports x)
+        (is (= ["b3" "b4" "b5"] (mapv #(get % "canonicalBinding") (drop 3 joins))))
+        (is (= ["n0" "n1" "n0"] (mapv #(get % "definingSite") (drop 3 joins))))
+        (is (= [["n4"] ["n3"] ["n5"]]
+               (mapv (fn [row] (mapv #(get % "canonicalNode") (get row "uses")))
+                     (drop 3 joins))))))))
+
 (deftest same-spelling-has-three-distinct-definitions
   (let [text (str/replace (slurp selector :encoding "UTF-8")
                           "(let [chosen (if flag left right)]\n    chosen)"
@@ -137,6 +240,10 @@
               [initial last-binding] (get-in f [:body :bindings])
               uses [(get-in initial [:init :use]) (get-in last-binding [:init :then :use])
                     (get-in f [:body :body :use])]]
+          (check-producer-reports x)
+          (is (= [["n3"] ["n1"] ["n5"] ["n4"] ["n6"]]
+                 (mapv (fn [row] (mapv #(get % "canonicalNode") (get row "uses")))
+                       (get-in x [:producer :binding-report "bindingJoins"]))))
           (is (apply distinct? uses))
           (is (= [(get-in f [:parameters 1 :binding]) (:binding initial) (:binding last-binding)]
                  uses))

@@ -194,10 +194,22 @@
    :jvm-group "compiler-checked-core-application"
    :test-policy {:deterministic? true :performance? false
                  :proof? false :freshness-required? true}}
+  {:test-id "compiler-checked-core-binding-report"
+   :path "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
+   :namespace uniform.compiler.checked-core-binding-report-test
+   :jvm-group "compiler-checked-core-binding-report"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
   {:test-id "compiler-checked-core-export"
    :path "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
    :namespace uniform.compiler.checked-core-export-test
    :jvm-group "compiler-checked-core-export"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
+  {:test-id "compiler-checked-core-identity"
+   :path "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
+   :namespace uniform.compiler.checked-core-identity-test
+   :jvm-group "compiler-checked-core-identity"
    :test-policy {:deterministic? true :performance? false
                  :proof? false :freshness-required? true}}
   {:test-id "compiler-scalar-source"
