@@ -346,6 +346,71 @@
          (assoc :pair-ordinal (quot ordinal 2)))))
    (range) child-ids values))
 
+(def ^:private compatibility-form-reserved-metadata-fields
+  [ordered-occurrences-key form-id-key
+   :uniform.macro-expansion/node-id
+   :uniform.macro-expansion/ordered-occurrence-stream
+   :uniform.macro-expansion/expansion-records
+   :uniform.macro-expansion/argument-occurrences])
+
+(defn- compatibility-form-reserved-metadata-field
+  [metadata]
+  (first (filter #(contains? metadata %)
+                 compatibility-form-reserved-metadata-fields)))
+
+(defn- compatibility-form-selected-metadata-fail
+  [node facts]
+  (throw (ex-info "Selected metadata is invalid."
+                  {:id "C2-METADATA"
+                   :source-span (:span node)
+                   :token-id (:open-token node)
+                   :form-id (:form-id node)
+                   :raw (:raw node)
+                   :facts facts})))
+
+(defn- compatibility-form-selected-metadata-map
+  [metadata-node nodes]
+  (let [kind (:kind metadata-node)
+        children (vec (or (:children metadata-node) []))
+        value (:value metadata-node)
+        map-kind? (= :map kind)
+        bad-key-id
+        (when map-kind?
+          (first
+           (filter (fn [child-id]
+                     (not (contains? #{:keyword :symbol}
+                                     (:kind (get nodes child-id)))))
+                   (take-nth 2 children))))
+        metadata
+        (cond
+          (= :keyword kind) {value true}
+          (= :symbol kind) {:type value}
+          (= :list kind) {:type value}
+          map-kind? value
+          :else nil)]
+    (when-not (or (and (= :keyword kind) (keyword? value))
+                  (and (= :symbol kind) (symbol? value))
+                  (and (= :list kind) (seq children))
+                  (and map-kind? (map? value) (even? (count children))))
+      (compatibility-form-selected-metadata-fail
+       metadata-node {:metadata-form-kind kind}))
+    (when bad-key-id
+      (compatibility-form-selected-metadata-fail
+       (get nodes bad-key-id)
+       {:metadata-form-kind :map
+        :metadata-key-kind (:kind (get nodes bad-key-id))}))
+    (when-let [reserved-field
+               (compatibility-form-reserved-metadata-field metadata)]
+      (let [key-id (when map-kind?
+                     (first
+                      (filter #(= reserved-field (:value (get nodes %)))
+                              (take-nth 2 children))))]
+        (compatibility-form-selected-metadata-fail
+         (or (get nodes key-id) metadata-node)
+         {:metadata-kind :reserved-reader-field
+          :reserved-field reserved-field})))
+    metadata))
+
 (defn- compatibility-form-stage0-numeric-value
   [{:keys [kind raw value]}]
   (if (and (contains? #{:integer :ratio :decimal} kind) (string? raw))
@@ -366,6 +431,16 @@
         values (mapv #(get-in nodes [% :value]) children)
         target (last values)
         child (get nodes (last children))
+        selected-metadata
+        (when (= kind :metadata-wrapper)
+          (if (= 2 (count children))
+            (if (instance? clojure.lang.IObj target)
+              (compatibility-form-selected-metadata-map
+               (get nodes (first children)) nodes)
+              (compatibility-form-selected-metadata-fail
+               child {:target-kind (:kind child)}))
+            (compatibility-form-selected-metadata-fail
+             node {:metadata-form-kind :wrapper-shape})))
         ordered? (contains? node :ordered-occurrences)
         edges (when ordered?
                 (compatibility-form-ordered-occurrences
@@ -381,15 +456,13 @@
                 :set (set values)
                 :abbreviation (list (first (:value node)) target)
                 :metadata-wrapper
-                (if (instance? clojure.lang.IObj target)
-                  (with-meta target (merge (meta target) (:metadata node)))
-                  (throw (ex-info "Metadata requires a valid selected target"
-                                  {:id "C2-METADATA" :source-span (:span node)})))
+                (with-meta target (merge (meta target) selected-metadata))
                 (:value node))
         value (if (and ordered? (not= kind :metadata-wrapper))
                 (compatibility-form-attach-occurrences value form-id (or expanded edges))
                 value)]
     (cond-> (assoc node :children children :value value)
+      (= kind :metadata-wrapper) (assoc :metadata selected-metadata)
       ordered? (assoc :ordered-occurrences edges)
       expanded (assoc :expanded-occurrences expanded)
       (contains? node :expanded-form) (assoc :expanded-form value)
@@ -1383,12 +1456,7 @@
   [{:keys [reader-operations source-path]} metadata target target-node]
   (if (instance? clojure.lang.IObj target)
     (let [reserved-field
-          (first (filter #(contains? metadata %)
-                         [ordered-occurrences-key form-id-key
-                          :uniform.macro-expansion/node-id
-                          :uniform.macro-expansion/ordered-occurrence-stream
-                          :uniform.macro-expansion/expansion-records
-                          :uniform.macro-expansion/argument-occurrences]))]
+          (compatibility-form-reserved-metadata-field metadata)]
       (when reserved-field
         ((deref (:fail-var reader-operations))
          "C2-METADATA" source-path target

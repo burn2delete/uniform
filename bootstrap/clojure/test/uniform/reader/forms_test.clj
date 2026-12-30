@@ -138,6 +138,60 @@
              (subs text (get-in node [:span :start :char])
                    (get-in node [:span :end :char])))))))
 
+(deftest selected-metadata-is-rebuilt-from-selected-child
+  (let [span {:source "selected-metadata.uform"}
+        wrapper {:form-id :wrapper :kind :metadata-wrapper
+                 :children [:metadata :target]
+                 :metadata {:kind :reader-conditional :arguments :raw}
+                 :ordered-occurrences [] :span span}
+        metadata-node {:form-id :metadata :kind :map :value {:k :right}
+                       :children [:key :right] :span span}
+        nodes {:metadata metadata-node
+               :key {:form-id :key :kind :keyword :value :k :span span}
+               :right {:form-id :right :kind :keyword :value :right :span span}
+               :target {:form-id :target :kind :symbol :value 'f :span span}}
+        selected (reader/project-selected-node wrapper [:metadata :target] nodes)
+        invalid-node {:form-id :invalid :kind :integer :value 17 :children [] :span span}
+        invalid (rejection
+                 #(reader/project-selected-node
+                   (assoc wrapper :children [:invalid :target])
+                   [:invalid :target]
+                   (assoc nodes :invalid invalid-node)))
+        bad-key-node {:form-id :bad-key :kind :integer :value 17 :span span}
+        bad-key (rejection
+                 #(reader/project-selected-node
+                   (assoc wrapper :children [:metadata :target])
+                   [:metadata :target]
+                   (assoc nodes
+                          :metadata {:form-id :metadata :kind :map
+                                     :value {17 :right}
+                                     :children [:bad-key :right] :span span}
+                          :bad-key bad-key-node)))
+        reserved-node {:form-id :metadata :kind :map
+                       :value {:uniform.reader/form-id :forged}
+                       :children [:reserved :forged] :span span}
+        reserved (rejection
+                  #(reader/project-selected-node
+                    (assoc wrapper :children [:metadata :target])
+                    [:metadata :target]
+                    (assoc nodes
+                           :metadata reserved-node
+                           :reserved {:form-id :reserved :kind :keyword
+                                      :value :uniform.reader/form-id :span span}
+                           :forged {:form-id :forged :kind :keyword
+                                    :value :forged :span span})))]
+    (is (= {:k :right} (:metadata selected)))
+    (is (= {:k :right} (meta (:value selected))))
+    (is (= "C2-METADATA" (:id (ex-data invalid))))
+    (is (= :invalid (:form-id (ex-data invalid))))
+    (is (= "C2-METADATA" (:id (ex-data bad-key))))
+    (is (= :bad-key (:form-id (ex-data bad-key))))
+    (is (= "C2-METADATA" (:id (ex-data reserved))))
+    (is (= :reserved-reader-field
+           (get-in (ex-data reserved) [:facts :metadata-kind])))
+    (is (= :uniform.reader/form-id
+           (get-in (ex-data reserved) [:facts :reserved-field])))))
+
 (deftest reader-conditional-lexing-does-not-hide-malformed-inactive-forms
   (let [table (b/stage1-reader-table)
         source "#?(:jvm 1 :default \"unterminated)"

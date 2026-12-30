@@ -212,22 +212,64 @@
           (assoc (assoc item :many (rc-many? :list head i false))
                  :quoted (= 'quote head)))))))
 
+(defn rc-reserved-reader-metadata-key? [value]
+  (contains? #{:uniform.reader/form-id
+               :uniform.reader/ordered-occurrences
+               :uniform.macro-expansion/node-id
+               :uniform.macro-expansion/ordered-occurrence-stream
+               :uniform.macro-expansion/expansion-records
+               :uniform.macro-expansion/argument-occurrences}
+             value))
+
+(defn rc-metadata-map-valid? [nodes edges id]
+  (let [children (get edges id) size (count children)]
+    (if (even? size)
+      (loop [position 0]
+        (if (= position size) true
+          (let [key-id (get children position)
+                key-kind (rc-kind nodes key-id)
+                key-value (rc-scalar nodes key-id)]
+            (if (contains? #{:keyword :symbol} key-kind)
+              (if (rc-reserved-reader-metadata-key? key-value)
+                false
+                (recur (+ position 2)))
+              false))))
+      false)))
+
+(defn rc-metadata-valid? [nodes edges id]
+  (let [kind (rc-kind nodes id)
+        value (rc-scalar nodes id)
+        children (get edges id)]
+    (if (= :keyword kind)
+      (= false (rc-reserved-reader-metadata-key? value))
+      (if (= :symbol kind) true
+        (if (= :list kind) (> (count children) 0)
+          (if (= :map kind) (rc-metadata-map-valid? nodes edges id) false))))))
+
 (defn rc-check-container [nodes edges id quoted]
   (let [children (get edges id) kind (rc-kind nodes id)]
-    (if (= :map kind)
-      (if (even? (count children)) nil
-        (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
-      (if quoted nil
-        (if (= :list kind)
-          (let [head (rc-selected-operator nodes edges (first children))
-                bindings (get children 1)]
-            (if (if (= head 'let) true (= head 'loop))
-              (if (= :vector (rc-kind nodes bindings))
-                (if (even? (count (get edges bindings))) nil
-                  (rc-fail "RC-BINDING" bindings "A binding needs an initializer."))
-                (rc-fail "RC-BINDING" id "Supply a selected binding vector."))
-              nil))
-          nil)))))
+    (if (= :metadata-wrapper kind)
+      (if (= 2 (count children))
+        (let [metadata-id (first children)]
+          (if (rc-metadata-valid? nodes edges metadata-id) nil
+            (rc-fail "C2-METADATA" metadata-id
+                     "Selected metadata must be a keyword, symbol, nonempty list, or valid metadata map.")))
+        (rc-fail "C2-METADATA" id
+                 "A metadata wrapper needs one metadata form and one target."))
+      (if (= :map kind)
+        (if (even? (count children)) nil
+          (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
+        (if quoted nil
+          (if (= :list kind)
+            (let [head (rc-selected-operator nodes edges (first children))
+                  bindings (get children 1)]
+              (if (if (= head 'let) true (= head 'loop))
+                (if (= :vector (rc-kind nodes bindings))
+                  (if (even? (count (get edges bindings))) nil
+                    (rc-fail "RC-BINDING" bindings "A binding needs an initializer."))
+                  (rc-fail "RC-BINDING" id "Supply a selected binding vector."))
+                nil))
+            nil))))))
 
 ; Only the chosen branch is put on the work stack. A finish marker
 ; captures exactly which children the conditional inserted, even when
@@ -284,7 +326,7 @@
                     head (if (= :abbreviation kind)
                            (get (get nodes id) :abbrev)
                            (rc-head nodes id))
-                    next (if (contains? #{:list :map} kind)
+                    next (if (contains? #{:list :map :metadata-wrapper} kind)
                            (conj tail {:check true :id id :quoted quoted}) tail)
                     updated (assoc edges parent (conj (get edges parent) id))]
                 (recur (rc-push-children next children id kind head quoted)

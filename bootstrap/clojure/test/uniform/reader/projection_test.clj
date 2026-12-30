@@ -83,3 +83,66 @@
       (is (= "RC-MAP" (:id (run (assoc-in nested [:body :kind] :map) choices))))
       (is (= "RC-POSITION"
              (:id (run (assoc nested :body (node :abbreviation :insert)) choices)))))))
+
+(deftest selected-metadata-is-validated-on-projected-children
+  (let [selector-pairs (node :list :jvm :right :default :wrong)
+        base {:wrapper (node :metadata-wrapper :metadata :target)
+              :metadata (node :map :key :choice)
+              :key (leaf :k)
+              :choice (node :reader-conditional :pairs)
+              :pairs selector-pairs
+              :jvm (leaf :jvm) :default (leaf :default)
+              :right (leaf :right) :wrong (leaf :wrong)
+              :target (leaf 'f)}
+        choice {:status :accepted :index 0}
+        map-value (invoke 'rc-project base [:wrapper] {:choice choice})
+        direct (invoke 'rc-project
+                       (assoc base :metadata (node :reader-conditional :pairs))
+                       [:wrapper] {:metadata choice})
+        invalid (invoke 'rc-project
+                        (-> base
+                            (assoc :metadata (node :reader-conditional :invalid-pairs))
+                            (assoc :invalid-pairs (node :list :jvm :number :default :right))
+                            (assoc :number {:kind :integer :children [] :scalar 17}))
+                        [:wrapper] {:metadata choice})
+        reserved (invoke 'rc-project
+                         (-> base
+                             (assoc :metadata (node :map :choice :one))
+                             (assoc :choice (node :reader-conditional :reserved-pairs))
+                             (assoc :reserved-pairs
+                                    (node :list :jvm :reserved :default :right))
+                             (assoc :reserved (leaf :uniform.reader/form-id))
+                             (assoc :one {:kind :integer :children [] :scalar 1}))
+                         [:wrapper] {:choice choice})
+        spliced (invoke 'rc-project
+                        (-> base
+                            (assoc :metadata (node :map :splice))
+                            (assoc :splice (node :reader-splice :splice-pairs))
+                            (assoc :splice-pairs
+                                   (node :list :jvm :pair-vector :default :other-vector))
+                            (assoc :pair-vector (node :vector :key :one))
+                            (assoc :other-vector (node :vector :other-key :two))
+                            (assoc :one {:kind :integer :children [] :scalar 1})
+                            (assoc :other-key (leaf :other))
+                            (assoc :two {:kind :integer :children [] :scalar 2}))
+                        [:wrapper] {:splice choice})
+        odd-splice (invoke 'rc-project
+                           (-> base
+                               (assoc :metadata (node :map :splice))
+                               (assoc :splice (node :reader-splice :splice-pairs))
+                               (assoc :splice-pairs
+                                      (node :list :jvm :pair-vector :default :other-vector))
+                               (assoc :pair-vector (node :vector :key))
+                               (assoc :other-vector (node :vector :other-key :two))
+                               (assoc :other-key (leaf :other))
+                               (assoc :two {:kind :integer :children [] :scalar 2}))
+                           [:wrapper] {:splice choice})]
+    (is (= :accepted (:status map-value)))
+    (is (= [:key :right] (get-in map-value [:edges :metadata])))
+    (is (= :accepted (:status direct)))
+    (is (= [:right :target] (get-in direct [:edges :wrapper])))
+    (is (= "C2-METADATA" (:id invalid)))
+    (is (= "C2-METADATA" (:id reserved)))
+    (is (= :accepted (:status spliced)))
+    (is (= [:key :one] (get-in spliced [:edges :metadata])))
+    (is (= "RC-MAP" (:id odd-splice)))))

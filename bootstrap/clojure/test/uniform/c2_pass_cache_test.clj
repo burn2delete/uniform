@@ -1860,6 +1860,69 @@
       (is (= "RC-POSITION" (failure "^:m #?@(:jvm [x])")))
       (is (= "C2-METADATA" (failure "^:m #?(:jvm 1 :default x)"))))))
 
+(deftest current-r2-projects-and-revalidates-selected-metadata
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "metadata-selection.uform")
+          path (str source)
+          read-current (requiring-resolve
+                        'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          jvm (r2-jvm-destination "22")
+          js {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+              :platforms {:js-ts nil :node "20.10" :linux nil :x86-64 nil}
+              :locked? true}
+          read-at (fn [descriptor text]
+                    (spit (.toFile source) text :encoding "UTF-8")
+                    (with-build path [descriptor] :reproducible
+                      #(read-current path)))
+          failure (fn [descriptor text]
+                    (try (read-at descriptor text) nil
+                         (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))
+          map-artifact (read-at jvm "^{:k #?(:jvm :right :default :wrong)} f")
+          map-form (first (:parsed-semantic-values map-artifact))
+          raw-products (:unselected-products map-artifact)
+          raw-nodes (into {} (map (juxt :form-id identity)) (:form-tree raw-products))
+          raw-wrapper (first (filter #(= :metadata-wrapper (:kind %))
+                                     (:form-tree raw-products)))
+          raw-metadata (raw-nodes (first (:children raw-wrapper)))
+          active-nodes (into {} (map (juxt :form-id identity)) (:form-tree map-artifact))
+          active-wrapper (active-nodes (:form-id raw-wrapper))
+          active-metadata (active-nodes (first (:children active-wrapper)))
+          direct-artifact (read-at jvm "^#?(:jvm :a :default :b) f")
+          direct-form (first (:parsed-semantic-values direct-artifact))
+          splice-artifact
+          (read-at jvm "^{#?@(:jvm [:left 1 :right 2] :default [:other 3])} f")
+          splice-form (first (:parsed-semantic-values splice-artifact))
+          inactive-invalid (read-at js "^#?(:jvm 17 :default :safe) f")
+          inactive-invalid-form (first (:parsed-semantic-values inactive-invalid))
+          inactive-reserved
+          (read-at js "^{#?(:jvm :uniform.reader/form-id :default :safe) 1} f")
+          inactive-reserved-form (first (:parsed-semantic-values inactive-reserved))]
+      (is (= {:k :right} (meta map-form)))
+      (is (= {:k :right} (:metadata active-wrapper)))
+      (is (some #(= :reader-conditional (:kind (raw-nodes %)))
+                (:children raw-metadata)))
+      (is (not-any? #(= :reader-conditional (:kind (active-nodes %)))
+                    (:children active-metadata)))
+      (is (= {:a true} (meta direct-form)))
+      (is (= {:a true}
+             (:metadata
+              (first (filter #(= :metadata-wrapper (:kind %))
+                             (:form-tree direct-artifact))))))
+      (is (= {:left 1 :right 2} (meta splice-form)))
+      (is (= "RC-POSITION"
+             (failure jvm "^#?@(:jvm [:a] :default [:b]) f")))
+      (is (= "RC-MAP"
+             (failure jvm
+                      "^{#?@(:jvm [:left] :default [:right 1])} f")))
+      (is (= "C2-METADATA"
+             (failure jvm "^#?(:jvm 17 :default :safe) f")))
+      (is (= {:safe true} (meta inactive-invalid-form)))
+      (is (= "C2-METADATA"
+             (failure jvm
+                      "^{#?(:jvm :uniform.reader/form-id :default :safe) 1} f")))
+      (is (= {:safe 1} (meta inactive-reserved-form))))))
+
 (deftest current-r2-checks-map-parity-after-a-direct-splice
   (with-temporary-directory [directory]
     (let [source (.resolve directory "entries.uform")

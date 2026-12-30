@@ -3683,22 +3683,36 @@
       (native-first-map [{:kind kind :items semantic-keys}]))))
 
 (defn sh03-metadata-form-kind? [^CompilerDatum kind]
-  (scalar-id-member? [:keyword :symbol :list :map] kind))
+  (scalar-id-member? [:keyword :symbol :list :map
+                      :reader-conditional :reader-splice] kind))
 
 (defn sh03-metadata-map-keys-valid? [^CompilerDatum record]
   (let [entries (native-map-datum (native-map-datum record :value) :entries)
         length (native-collection-count entries)]
     (loop [position 0]
       (if (< position length)
-        (if (scalar-id-member? [:keyword :symbol]
-                               (native-map-datum (native-vector-datum entries position) :kind))
-          (recur (exact-integer-add position 2))
-          false)
+        ; A splice can change which later children are keys. Once a dispatch
+        ; is encountered the projected map supplies the decisive key positions.
+        (let [key-kind (native-map-datum (native-vector-datum entries position) :kind)
+              next (exact-integer-add position 1)]
+          (if (scalar-id-member? [:reader-conditional :reader-splice] key-kind)
+            true
+            (if (scalar-id-member? [:keyword :symbol] key-kind)
+              (if (< next length)
+                (if (scalar-id-member? [:reader-splice]
+                                       (native-map-datum (native-vector-datum entries next) :kind))
+                  true
+                  (recur (exact-integer-add position 2)))
+                true)
+              false)))
         true))))
 
 (defn sh03-metadata-form-valid? [^CompilerDatum record]
   (let [kind (native-map-datum record :kind)]
-    (if (scalar-id-member? [:keyword :symbol] kind)
+    ; Keep dispatch nodes raw until the destination-bound RC owner can validate
+    ; the selected metadata child. In particular, a splice here remains in a
+    ; single-form metadata slot and is rejected by selection with RC-POSITION.
+    (if (scalar-id-member? [:keyword :symbol :reader-conditional :reader-splice] kind)
       true
       (if (scalar-id-member? [:list] kind)
         (native-nonempty? (native-map-datum record :children))
