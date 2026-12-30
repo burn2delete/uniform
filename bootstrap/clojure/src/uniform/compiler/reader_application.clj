@@ -70,25 +70,40 @@
                              applications))))
     (:public-api-signatures result)))
 
-(defn- check-other! [path owners descriptor construct!]
+(defn- check-other! [path primary descriptor construct!]
   (let [mode (if (:locked? descriptor) :reproducible :local)
         application (reader/with-build path [descriptor] mode
-                      #(construct! path nil true))]
-    (when-not (and (= descriptor (get-in application [:reader-selection :descriptor]))
-                   (= owners (get-in application [:reader-selection :owner-identities])))
+                      #(construct! path nil true))
+        before (:reader-selection primary)
+        after (:reader-selection application)]
+    (when-not (and (= descriptor (:descriptor after))
+                   (= (:target descriptor) (:source-target application))
+                   (= (:owner-identities before) (:owner-identities after)))
       (refusal! path "All checked configurations must bind current reader owners."
                 {:descriptor descriptor}))
+    ;; Replacing the only member of a one-target map would otherwise lose
+    ;; the source and module against which this version must be checked.
+    (when-not (and (= (:source primary) (:source application))
+                   (= (get-in primary [:source :content-hash])
+                      (:source-hash before) (:source-hash after))
+                   (= (get-in primary [:mir-module :module-id])
+                      (get-in application [:mir-module :module-id]))
+                   (= (:declared-targets before) (:declared-targets after))
+                   (true? (:portable? after)))
+      (refusal! path "All versions must check the same portable module and source bytes."
+                {:descriptor descriptor :reference-descriptor (:descriptor before)
+                 :source-hash (:source-hash after) :reference-source-hash (:source-hash before)}))
     application))
 
 (defn portable-evidence!
   "Compare one checked application per target. Then replace one member at a
    time with each extra version of that target and require the same API."
   [path primary construct!]
-  (let [{:keys [declared-targets owner-identities] :as selection}
+  (let [{:keys [declared-targets] :as selection}
         (:reader-selection primary)
         matrix (coverage! path selection)
         applications (into [primary]
-                           (map #(check-other! path owner-identities % construct!))
+                           (map #(check-other! path primary % construct!))
                            (rest matrix))
         representatives (reduce (fn [m application]
                                   (let [target (:source-target application)]
@@ -101,7 +116,9 @@
       (when-not (= signatures
                    (compare! path declared-targets (assoc representatives target app)))
         (refusal! path "Public signatures differ between versions of a declared target."
-                  {:descriptor (get-in app [:reader-selection :descriptor])})))
+                  {:descriptor (get-in app [:reader-selection :descriptor])
+                   :reference-descriptor (get-in representatives
+                                                 [target :reader-selection :descriptor])})))
     (recheck-owners! path selection)
     {:artifact :uniform/portable-api-check
      :schema-version 1 :status :passed

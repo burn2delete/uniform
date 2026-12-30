@@ -1,7 +1,9 @@
 (ns uniform.reader.portable-api-test
   "The Uniform comparator executes a Stage2 plan and loads the compiler."
   (:require [clojure.test :refer [deftest is]]
-            [uniform.compiler.portability :as portability]))
+            [uniform.compiler.portability :as portability]
+            [uniform.compiler.reader-application :as application]
+            [uniform.reader.conditionals :as reader]))
 
 (defn- app [target function-name parameter-types result-type effects capabilities]
   (let [core-id (str "sha256:core-" (name target))
@@ -60,6 +62,44 @@
     (is (= :rejected (:status result-incomplete)))
     (is (= :rejected (:status missing-target)))
     (is (= "RC-PORTABILITY" (get-in missing-target [:diagnostic :id])))))
+
+(deftest same-target-versions-compare-against-the-original-module
+  ;; Unit-test the matrix join using controlled inputs. The compiler's
+  ;; constructor itself never accepts a caller-supplied checked product.
+  (let [path "examples/reader-conditionals/portable.uform"
+        jvm21 {:schema-version 1 :registry "uniform.platforms/1"
+               :target :jvm :platforms {:jvm "21"} :locked? true}
+        jvm22 (assoc-in jvm21 [:platforms :jvm] "22")
+        primary (assoc (app :jvm 'encode [:uniform/i64] :uniform/i64 #{} #{})
+                       :reader-selection {:descriptor jvm21 :declared-targets #{:jvm}
+                                          :portable? true :owner-identities (reader/identities)
+                                          :source-hash "sha256:shared-source"})
+        other (-> primary
+                  (assoc :artifact-id "sha256:application-jvm22")
+                  (assoc-in [:reader-selection :descriptor] jvm22))
+        compare-matrix (fn [second-app]
+                         (reader/with-build path [jvm21 jvm22] :reproducible
+                           #(try
+                              (application/portable-evidence! path primary
+                                (fn [_ _ _] second-app))
+                              (catch clojure.lang.ExceptionInfo e (ex-data e)))))]
+    (is (= [jvm21 jvm22] (mapv :descriptor (:configurations (compare-matrix other)))))
+    (doseq [[reason changed]
+            {:source (-> other
+                         (assoc-in [:source :content-hash] "sha256:other")
+                         (assoc-in [:reader-selection :source-hash] "sha256:other"))
+             :receipt (assoc-in other [:reader-selection :source-hash] "sha256:other")
+             :authority (assoc-in other [:reader-selection :declared-targets] #{:jvm :js-ts})
+             :singular (assoc-in other [:reader-selection :portable?] false)
+             :module (-> other
+                         (assoc-in [:mir-module :module-id] 'demo.other)
+                         (assoc-in [:mir-verification :mir-module-id] 'demo.other)
+                         (assoc-in [:checked-core :source-core-input :module] 'demo.other))
+             :contract (assoc-in other [:mir-module :functions 'encode :returns] :uniform/bool)}]
+      (let [refused (compare-matrix changed)]
+        (is (= "RC-PORTABILITY" (:id refused)) reason)
+        (is (= jvm21 (get-in refused [:facts :reference-descriptor])) reason)
+        (is (= jvm22 (get-in refused [:facts :descriptor])) reason)))))
 
 (deftest portable-comparison-detects-public-effect-differences
   (let [jvm (app :jvm 'encode [:uniform/i64] :uniform/i64
