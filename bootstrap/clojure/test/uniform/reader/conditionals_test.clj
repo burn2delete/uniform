@@ -4,6 +4,8 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.macro-expansion.collection :as collection]
+            [uniform.macro-expansion.operations :as macro-operations]
             [uniform.reader :as reader]
             [uniform.reader.conditionals :as rc]))
 
@@ -52,6 +54,58 @@
                   (= raw (subs source (get-in span [:start :char])
                                (get-in span [:end :char]))))
                 (concat entries members)))))
+
+(defn- quoted-failure [view]
+  (try
+    (collection/check-static-duplicates! (:parsed-values view) macro-operations/fail-default!)
+    nil
+    (catch clojure.lang.ExceptionInfo error (ex-data error))))
+
+(deftest quoted-duplicates-retain-both-active-locations
+  (doseq [[kind source] [[:set "'#{#?(:jvm :same :js-ts :left) #?(:jvm :same :js-ts :right)}"]
+                         [:set "'#{:same #?@(:jvm [:same] :default [])}"]
+                         [:map "'{:same a #?@(:jvm [:same (never/run)] :default [:other b])}"]]]
+    (let [view (read-at (jvm "21") source)
+          edges (reader/ordered-occurrences (second (first (:parsed-values view))))
+          keys (if (= :map kind) (take-nth 2 edges) edges)
+          failure (quoted-failure view)
+          related (:related failure)
+          spans [(:first-span failure) (:repeated-span failure)]]
+      (is (= [:same :same] (mapv :value keys)))
+      (is (= "C4-COLLECTION-DUPLICATE" (:id failure)))
+      (is (= :D16-quoted-datum (:rule failure)))
+      (is (= kind (:container-kind failure)))
+      (is (= 2 (count (set (map :form-id keys)))))
+      (is (= (mapv :form-id keys) [(:first-form-id failure) (:repeated-form-id failure)]))
+      (is (= (mapv :occurrence-id keys) (mapv :occurrence-id related)))
+      (is (= (mapv :span keys) spans (mapv :span related)))
+      (is (= 2 (count (set spans))))
+      (is (= [":same" ":same"]
+             (mapv #(subs source (get-in % [:start :char]) (get-in % [:end :char])) spans)))
+      (is (nil? (quoted-failure (read-at js source)))))))
+
+(deftest selected-duplicates-reach-macro-expansion-with-their-original-spans
+  (let [source (str "(ns reader.quoted (:profile :hosted) (:targets #{:jvm :js-ts})\n"
+                    "  (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [data]))\n"
+                    "(defn data [] '#{#?(:jvm :same :js-ts :left) "
+                    "#?@(:jvm [:same] :js-ts [:right])})\n")
+        expand (fn [descriptor]
+                 (rc/with-build path [descriptor] :reproducible
+                   #(bootstrap/macro-source-artifact path source)))
+        failure (try (expand (jvm "21")) nil
+                     (catch clojure.lang.ExceptionInfo error (ex-data error)))
+        related (:related failure)]
+    (is (= "C4-COLLECTION-DUPLICATE" (:id failure)))
+    (is (= :D16-quoted-datum (:rule failure)))
+    (is (= 2 (count (set (map :form-id related)))))
+    (is (= 2 (count (set (map :occurrence-id related)))))
+    (is (= [(str/index-of source ":same") (str/last-index-of source ":same")]
+           (mapv #(get-in % [:span :start :char]) related)))
+    (is (= [:left :right]
+           (mapv :value
+                 (reader/ordered-occurrences
+                  (second (last (last (:parsed-values (read-at js source)))))))))
+    (is (seq (:expanded-forms (expand js))))))
 
 (def ^:private jvm-dispatch
   "#?(:jvm/v22 exact [:jvm/v21 _] modern [:jvm/v17 _] compatible :jvm legacy :default portable)")

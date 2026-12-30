@@ -6,16 +6,17 @@
             [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [clojure.walk :as walk]
+            [uniform.reader :as syntax]
             [uniform.reader.conditionals :as reader]
             [uniform.digest :as digest]
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@81d375c. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@6d99afd. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "3b54cef625e5159c470395790099bd49c717062ac7dc11d1b8273c1996c502ad"
+    (is (= "6c2dd951e12313040a962fbc41fe6bf8fb596060d852625c2a6cfde191e9e3c0"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -190,6 +191,7 @@
                       :else {:type annotation})]
          (vary-meta (:target node) merge fields))
        :map (apply hash-map (:forms node))
+       :set (set (:forms node))
        :quote (list 'quote (:datum node))
        node))
    form))
@@ -212,6 +214,15 @@
                   observed (:parsed-values outcome)]
               (is (some? (:reader-selection outcome)))
               (is (= expected observed))
+              ;; Compare equal occurrences too. A host set alone discards them.
+              (let [tree (:tree expect)
+                    quoted? (= :quote (:kind tree))
+                    datum (if quoted? (:datum tree) tree)]
+                (when (= :set (:kind datum))
+                  (let [value (if quoted? (second (first observed)) (first observed))
+                        edges (syntax/ordered-occurrences value)]
+                    (is (= (:forms datum) (mapv :value edges)))
+                    (is (apply distinct? (map :form-id edges))))))
               ;; Value equality ignores metadata, including on selected operators.
               (doseq [[wanted actual] (map vector (tree-seq coll? seq expected)
                                            (tree-seq coll? seq observed))

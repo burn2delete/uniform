@@ -666,6 +666,55 @@
                              {:selector :default :value {:kind :form :value :portable}}]}}
    :expect {:status :accepted :tree {:kind :quote
                                      :datum {:kind :form :value :jvm-datum}}}}
+  {:id "quoted-set-preserves-equal-members-after-selection"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'#{#?(:jvm :same :js-ts :left) #?(:jvm :same :js-ts :right)}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [{:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :left}]}
+                          {:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :right}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
+  {:id "quoted-set-preserves-equal-members-after-splicing"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'#{:same #?@(:jvm [:same] :default [])}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [:same {:kind :splice
+                                 :branches [{:selector :jvm :value [:same]}
+                                            {:selector :default :value []}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
+  {:id "quoted-set-ignores-dormant-equal-members"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :source "'#{#?(:jvm :same :js-ts :left) #?(:jvm :same :js-ts :right)}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [{:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :left}]}
+                          {:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :right}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:left :right]}}}}
+  {:id "equal-members-await-ordinary-evaluation-checks"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#{:same #?(:jvm :same)}"
+   :tree {:kind :set
+          :forms [:same {:kind :conditional :branches [{:selector :jvm :value :same}]}]}
+   :expect {:status :accepted
+            :tree {:kind :set :forms [:same :same]}}}
+  {:id "edn-set-projection-retains-equal-selected-members"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :quote
+          :datum #{:same {:kind :conditional :branches [{:selector :jvm :value :same}]}}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
   {:id "splice-at-many-form-position-preserves-order"
    :descriptor :js-ts-linux-arm64-node :mode :reproducible
    :forms [{:kind :form :value :before}
@@ -1003,6 +1052,11 @@
                               {:selector :jvm
                                :value {:kind :authority-declaration
                                        :declaration :target}}]}]}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "authority-under-a-conditional-in-an-edn-collection"
+   :tree #{{:kind :conditional
+            :branches [{:selector :jvm
+                        :value {:kind :authority-declaration :declaration :safety}}]}}
    :expect {:status :rejected :id "RC-AUTHORITY"}}
   {:id "conditional-capability-authority-rejected"
    :tree {:kind :module
