@@ -34,12 +34,16 @@
      source-hash
      expected-output
      expected-bytes
+     current-runtime-development-authenticated-reference
      temp-directory
      temp-module
      execution]}
    state
+   current-runtime-development?
+   (c-backend-current-runtime-development-packet? packet)
    manifest-input
-   {:host-globals
+   (cond->
+    {:host-globals
     (if
      writes-stdout?
      [{:module "node:process",
@@ -77,29 +81,7 @@
     :numeric-representation
     {:mode :hosted-scalar-spelling, :bytes :utf8, :lossy-number-lowering? false},
     :artifact :uniform/js-ts-backend-manifest,
-    :input
-    {:source-content-hash source-hash,
-     :plan-assembly-invoked? (:plan-assembly-invoked? compiler-artifact-record),
-     :source-declared-target (get-in packet [:target-eligibility :source-declared-target]),
-     :plan-assembly-artifact-hash (:plan-assembly-artifact-hash compiler-artifact-record),
-     :expression-lowering-artifact-hash (:artifact-hash compiler-artifact-record),
-     :compiler-driver-rule-hash (:driver-rule-hash driver-rule),
-     :runtime-rule-hash (:runtime-rule-hash runtime-rule),
-     :expression-lowering-semantic-hash (:semantic-hash compiler-artifact-record),
-     :expression-lowering-generic-bridge-residual?
-     (:generic-bridge-residual? compiler-artifact-record),
-     :plan-assembly-generic-bridge-residual?
-     (:plan-assembly-generic-bridge-residual? compiler-artifact-record),
-     :stage2-plan-hash plan-hash,
-     :requested-backend-target target,
-     :plan-assembly-function (:plan-assembly-function compiler-artifact-record),
-     :expression-lowering-invoked? (:invoked? compiler-artifact-record),
-     :runtime-artifact-hash (:runtime-artifact-hash runtime-rule),
-     :expression-lowering-source-content-hash (:source-content-hash compiler-artifact-record),
-     :plan-assembly-semantic-hash (:plan-assembly-semantic-hash compiler-artifact-record),
-     :plan-assembly-source-content-hash
-     (:plan-assembly-source-content-hash compiler-artifact-record),
-     :target-eligibility (:target-eligibility packet)},
+    :input (js-ts-backend-source-input-projection packet source-hash plan-hash),
     :target
     {:runtime js-ts-backend-runtime,
      :runtime-version node-version,
@@ -109,6 +91,21 @@
     :profile :hosted,
     :nullish-policy :no-host-nullish-inputs,
     :clojure-seed-boundary? true}
+    current-runtime-development?
+    (assoc :current-runtime-development? true
+           :compiler-stage :p15-s23-stage2-plan-emitter
+           :stage2-compiler-driver-used? false
+           :runtime-artifact-source
+           (c-backend-current-runtime-development-source-record runtime-rule)
+           :runtime-revision-status :development-unadmitted
+           :runtime-effects-status :not-checked
+           :current-runtime-development-comparison-record
+           (select-keys
+            (:current-runtime-development-comparison-record packet)
+            [:artifact :source-id :stage2-plan-id :accepted-output-equivalent?
+             :status :comparison-boundary :revision-status :effects
+             :clojure-seed-boundary? :self-hosted?])))
+   manifest-input (merge manifest-input (or (:reader-build packet) {}))
    manifest-hash
    (str
     "sha256:"
@@ -121,8 +118,19 @@
         p15-s23-closed-runtime-target-semantic-record)))))
    manifest
    (assoc manifest-input :manifest-hash manifest-hash)
+   validation-context
+   {:input (:input manifest-input)
+    :effects (:effects manifest-input)
+    :capabilities (:capabilities manifest-input)
+    :content-hashes (:content-hashes manifest-input)
+    :closed-runtime-context closed-runtime-context}
    _
-   (js-ts-backend-validate-manifest! source-path manifest closed-runtime-context)]
+   (if current-runtime-development?
+     (js-ts-backend-validate-current-runtime-development-manifest!
+      source-path manifest validation-context
+      current-runtime-development-authenticated-reference)
+     (js-ts-backend-validate-manifest!
+      source-path manifest closed-runtime-context))]
   (clojure.core/assoc
    state
    :manifest-input
@@ -130,4 +138,6 @@
    :manifest-hash
    manifest-hash
    :manifest
-   manifest)))
+   manifest
+   :validation-context
+   validation-context)))

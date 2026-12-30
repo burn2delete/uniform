@@ -46,8 +46,13 @@
      provenance
      identity-input]}
    state
+   current-runtime-development?
+   (c-backend-current-runtime-development-packet? packet)
+   reader-build
+   (or (:reader-build packet) {})
    artifact
-   {:capabilities (get-in plan [:module :capabilities]),
+   (cond->
+    {:capabilities (get-in plan [:module :capabilities]),
     :seed-boundary {:clojure-seed-boundary? true, :self-hosted? false, :final-release? false},
     :input-plan-hash plan-hash,
     :diagnostics [],
@@ -62,7 +67,6 @@
     :instruction-summary (:instruction-summary plan),
     :closed-plan-runtime-target-record closed-plan-runtime,
     :manifest-hash manifest-hash,
-    :stage2-compiler-driver-record driver-record,
     :stage2-expression-lowering-artifact (dissoc compiler-artifact-record :source-path),
     :status :complete-for-slice,
     :kind :uniform/js-ts-backend-artifact,
@@ -75,5 +79,18 @@
     :javascript-source javascript,
     :stage2-runtime-execution-record runtime-record,
     :compiled-execution-output expected-output,
-    :target-eligibility (:target-eligibility packet)}]
+    :target-eligibility (:target-eligibility packet)}
+    current-runtime-development?
+    (assoc :current-runtime-development? true
+           :current-runtime-development-comparison-record
+           (select-keys
+            (:current-runtime-development-comparison-record packet)
+            [:artifact :source-id :stage2-plan-id :accepted-output-equivalent?
+             :status :comparison-boundary :revision-status :effects
+             :clojure-seed-boundary? :self-hosted?])
+           :reader-selection (:reader-selection reader-build))
+    (and current-runtime-development? (contains? reader-build :portable-api))
+    (assoc :portable-api (:portable-api reader-build))
+    (not current-runtime-development?)
+    (assoc :stage2-compiler-driver-record driver-record))]
   (clojure.core/assoc state :artifact artifact)))

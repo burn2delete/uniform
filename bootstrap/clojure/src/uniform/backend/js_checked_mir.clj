@@ -149,14 +149,9 @@
 (defn- check-destination! [path descriptor]
   ;; Reader support for another runtime is independent of the current
   ;; checked JS emitter's Node 20 contract.
-  (when descriptor
-    (let [facts (:platforms descriptor)
-          node-version (:node facts)]
-      (when-not (and (= :js-ts (:target descriptor))
-                     (string? node-version)
-                     (= "20" (first (str/split node-version #"\."))))
-        (fail! "B6-TARGET" path :node20-es2022-esm-target
-               {:descriptor descriptor})))))
+  (when (and descriptor (not (reader/node20-destination? descriptor)))
+    (fail! "B6-TARGET" path :node20-es2022-esm-target
+           {:descriptor descriptor})))
 
 (defn- check-javascript! [source-path javascript]
   ;; Syntax validation only. Compilation never invokes an exported source

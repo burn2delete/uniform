@@ -39,12 +39,17 @@
      execution
      manifest-input
      manifest-hash
-     manifest]}
+     manifest
+     reader-build
+     reader-selection]}
    state
+   current-runtime-development?
+   (c-backend-current-runtime-development-packet? packet)
    provenance-input
-   {:source-content-hash source-hash,
+   (cond->
+    {:source-content-hash source-hash,
     :seed-boundary {:clojure-seed-boundary? true, :self-hosted? false},
-    :stage2-compiler-driver-rule-hash (:driver-rule-hash driver-rule),
+    :stage2-runtime-rule-hash (:runtime-rule-hash runtime-rule),
     :closed-plan-runtime closed-plan-runtime,
     :stage2-runtime-artifact-hash (:runtime-artifact-hash runtime-rule),
     :backend-version 1,
@@ -52,18 +57,34 @@
     :stage2-plan-hash plan-hash,
     :manifest-hash manifest-hash,
     :stage2-expression-lowering-artifact (dissoc compiler-artifact-record :source-path),
-    :pass-history
-    [:c2-reader
-     :stage2-source-front-end
-     :stage2-plan-emitter
-     :stage2-compiler-driver
-     :stage2-runtime-executor
-     :js-ts-lowering],
+    :pass-history (if current-runtime-development?
+                    [:c2-reader :stage2-source-front-end :stage2-plan-emitter
+                     :current-runtime-development-execution :js-ts-lowering]
+                    [:c2-reader :stage2-source-front-end :stage2-plan-emitter
+                     :stage2-compiler-driver :stage2-runtime-executor
+                     :js-ts-lowering]),
     :artifact :uniform/js-ts-provenance,
-    :stage2-runtime-rule-hash (:runtime-rule-hash runtime-rule),
     :target js-ts-backend-target,
     :backend :uniform.backend/js-ts,
     :target-eligibility (:target-eligibility packet)}
+    current-runtime-development?
+    (assoc :current-runtime-development? true
+           :stage2-plan-emitter-source-rule-hash
+           (get-in packet [:stage2-plan-emitter-rule :source-rule-hash])
+           :runtime-artifact-source
+           (c-backend-current-runtime-development-source-record runtime-rule)
+           :runtime-revision-status :development-unadmitted
+           :runtime-effects-status :not-checked
+           :current-runtime-development-comparison-record
+           (select-keys
+            (:current-runtime-development-comparison-record packet)
+            [:artifact :source-id :stage2-plan-id :accepted-output-equivalent?
+             :status :comparison-boundary :revision-status :effects
+             :clojure-seed-boundary? :self-hosted?]))
+    (not current-runtime-development?)
+    (assoc :stage2-compiler-driver-rule-hash (:driver-rule-hash driver-rule)))
+   provenance-input
+   (merge provenance-input (or reader-build {}))
    provenance-hash
    (str
     "sha256:"
@@ -82,11 +103,20 @@
     :provenance-hash
     provenance-hash
     :actual-paths
-    {:source source-path,
+    (cond->
+     {:source source-path,
      :outputs paths,
-     :stage2-expression-lowering-source compiler-artifact-source-path,
-     :stage2-runtime-artifact-source (:runtime-artifact-source-path runtime-rule)})
-   identity-input
+     :stage2-expression-lowering-source compiler-artifact-source-path}
+      current-runtime-development?
+      (assoc :runtime-owner
+             (get-in packet [:provenance :actual-paths :runtime-owner])
+             :runtime-compatibility-facade
+             (get-in packet [:provenance :actual-paths
+                             :runtime-compatibility-facade]))
+      (not current-runtime-development?)
+      (assoc :stage2-runtime-artifact-source
+             (:runtime-artifact-source-path runtime-rule))))
+   identity-input-base
    {:source-content-hash source-hash,
     :closed-plan-target-record-hash (:record-hash closed-plan-runtime),
     :javascript-hash js-hash,
@@ -97,7 +127,11 @@
     :stage2-plan-hash plan-hash,
     :manifest-hash manifest-hash,
     :declaration-hash declaration-hash,
-    :kind :uniform/js-ts-backend-artifact}]
+    :kind :uniform/js-ts-backend-artifact}
+   identity-input
+   (cond-> identity-input-base
+     current-runtime-development?
+     (assoc :reader-selection-id (:identity reader-selection)))]
   (clojure.core/assoc
    state
    :provenance-input
