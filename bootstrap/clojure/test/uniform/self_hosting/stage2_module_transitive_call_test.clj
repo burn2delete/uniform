@@ -472,20 +472,39 @@
                      emitter root-path descriptor (fn [_] nil) invocation))))
     (let [temporary (java.io.File/createTempFile "uniform-stage2-selected-provider-" ".uform")]
       (try
+        ;; The provider has a different source path from the root. Its own
+        ;; conditionals must still see the complete deployment descriptor.
         (spit temporary (str/replace-first
                          (slurp provider-path)
-                         "active-jvm-provider" "changed-selected-provider"))
+                         "\"active-jvm-provider\""
+                         (str "#?([:jvm/v22 :linux :arm64] \"changed-selected-provider\" "
+                              ":jvm (unavailable/operation))")))
         (let [changed-requested (atom [])
               changed (bootstrap/p15-s23-stage2-module-bundle-from-selected-sources
                        emitter root-path descriptor
                        (fn [{:keys [module target]}]
                          (swap! changed-requested conj [module target])
-                     (when (= module provider) (.getCanonicalPath temporary)))
+                         (when (= module provider) (.getCanonicalPath temporary)))
                        invocation)
+              provider-entry (first (filter #(= provider (get-in % [:plan :module :module]))
+                                            (:modules changed)))
+              provider-plan (get-in provider-entry [:plan :reader-selection])
+              provider-c2 (get-in provider-entry
+                                  [:resolution-artifact :sh05-macro-artifact :uniform-macro-boundary
+                                   :authenticated-sh04-artifact :c2-reader-artifact :reader-selection])
               changed-result (reader-conditionals/with-destination
                               descriptor #(invoke changed 'main invocation))]
           (is (= [[provider :jvm]] @changed-requested))
           (is (not= (:bundle-id bundle) (:bundle-id changed)))
+          (is (= :r2 (:reader-revision provider-plan) (:reader-revision provider-c2)))
+          (is (= descriptor (:descriptor provider-plan) (:descriptor provider-c2)))
+          (is (= [0] (mapv :index (:decisions provider-plan))))
+          (is (= (reader-conditionals/selection-key provider-plan)
+                 (reader-conditionals/selection-key provider-c2)))
+          (is (not= (:source-hash root-plan-selection) (:source-hash provider-plan)))
           (is (= [:from-jvm-provider] (:value changed-result)))
-          (is (= "changed-selected-provider\n" (:output changed-result))))
+          (is (= "changed-selected-provider\n" (:output changed-result)))
+          (is (map? (diagnostic
+                     #(bootstrap/p15-s23-stage2-module-validate-selected-bundle!
+                       changed (assoc-in descriptor [:platforms :jvm] "23") invocation)))))
         (finally (.delete temporary))))))
