@@ -3,7 +3,9 @@
    selector and projection owners. The source bytes are never rewritten."
   (:require [uniform.diagnostics :as diagnostics]
             [uniform.digest :as digest]
-            [uniform.reader :as reader]))
+            [uniform.reader :as reader]
+            [uniform.source-unit :as source-unit])
+  (:import [java.nio.charset StandardCharsets]))
 
 (def ^:private ^:dynamic *destination* nil)
 (def ^:private ^:dynamic *subject* nil)
@@ -159,6 +161,17 @@
        :js-ts {:js-ts nil :node "20"}
        {target nil})}))
 
+(defn node20-destination?
+  "Both current JavaScript routes require a normalized Node 20 destination.
+   A locked target version is independent of the executable used for checks."
+  [descriptor]
+  (let [version (get-in descriptor [:platforms :node])]
+    (and (= :js-ts (:target descriptor))
+         (string? version)
+         ;; A possessive repetition keeps the matcher stack bounded for
+         ;; arbitrarily many version components.
+         (boolean (re-matches #"20(?:\.[0-9]+)*+" version)))))
+
 (defn require-host-c-target!
   "The existing hosted C producer invokes a native compiler. It may lower
    selected source for another system but cannot publish its executable."
@@ -176,7 +189,7 @@
 
 (defn with-receipts [thunk]
   (if *receipt-index* (thunk)
-    (binding [*receipt-index* (atom {})] (thunk))))
+      (binding [*receipt-index* (atom {})] (thunk))))
 
 (defn with-fresh-receipts [thunk]
   (binding [*receipt-index* (atom {})] (thunk)))
@@ -300,7 +313,7 @@
         roots (:root-form-ids products)
         pairs (mapv (fn [node] [(:form-id node) (branches! nodes node)]) dispatch)
         authority (project! 'rc-authority [graph roots (or (:target *destination*)
-                                                          (:target *request*))])
+                                                           (:target *request*))])
         _ (require-accepted! authority (or (:span (nodes (:form-id authority)))
                                            (:span (nodes (first roots))))
                              {:descriptor *destination*})
@@ -326,8 +339,8 @@
       (branch-result! result (get (into {} pairs) bad-id)
                       (:span (nodes bad-id)) descriptor))
     (assoc result :descriptor descriptor :declared-targets (:targets authority)
-                  :portable? (true? (:portable? authority))
-                  :nodes nodes)))
+           :portable? (true? (:portable? authority))
+           :nodes nodes)))
 
 (defn- selected-tree [{:keys [edges selected-occurrences nodes]}]
   (let [parents (reduce-kv
@@ -358,6 +371,41 @@
     {:form-tree (mapv rebuilt selected-occurrences)
      :root-form-ids roots :parsed-records records :parsed-values (mapv :form records)}))
 
+(defn- require-r2-source! [path ^String text]
+  ;; Some in-memory and hosted proof callers supply a decoded snapshot
+  ;; directly. Bind any refusal to that snapshot without reopening the file.
+  (when-not (source-unit/uniform-source? path)
+    (reader/reject-source-path!
+     #'source-unit/uniform-source-extension #'source-unit/canonical-source-extensions
+     #'digest/sha256-bytes-hex #'diagnostics/fail! (str path) (.getBytes text StandardCharsets/UTF_8))))
+
+(defn- project-dispatches! [source-path source-text products dispatch]
+  (require-r2-source! source-path source-text)
+  (let [owners (identities)
+        {:keys [descriptor selected-occurrences decisions nodes declared-targets]
+         :as selection} (binding [*destination* (destination-for source-path)
+                                  *request* (when (and *request*
+                                                       (= (source-key source-path)
+                                                          (:path *request*)))
+                                              *request*)]
+                          (select-occurrences! products dispatch))
+        selected (selected-tree selection)
+        receipt {:reader-revision :r2 :registry-revision (:registry descriptor)
+                 :owner-identities owners :descriptor descriptor
+                 :declared-targets declared-targets
+                 :portable? (:portable? selection)
+                 :source-hash (str "sha256:" (digest/sha256-hex source-text))
+                 :selected-occurrences selected-occurrences
+                 :decisions (mapv #(assoc % :span (:span (nodes (:form-id %)))
+                                          :inserted (into [] (:inserted %)))
+                                  decisions)}]
+    (when-not (= owners (identities))
+      (diagnostics/fail! "RC-DESCRIPTOR" "Reader owners changed during selection."
+                         {:source-span (:span (first dispatch))}))
+    (remember-selection! source-path receipt (first (:parsed-values selected)))
+    (assoc (merge products selected)
+           :reader-selection receipt :unselected-products products)))
+
 (defn select-products!
   "Produce the ordinary C2 shape over selected occurrences. Retain the
    lossless product for authentication, tooling and source diagnostics."
@@ -367,33 +415,11 @@
       (when (and (contains? @*receipt-index* key)
                  (nil? (receipt-for source-path source-text)))
         (swap! *receipt-index* dissoc key))))
-  (if-not (.contains ^String source-text "#?") products
-    (let [dispatch (filterv #(dispatch-kinds (:kind %)) (:form-tree products))]
-      (if (empty? dispatch) products
-        (let [owners (identities)
-              {:keys [descriptor selected-occurrences decisions nodes declared-targets]
-               :as selection} (binding [*destination* (destination-for source-path)
-                                        *request* (when (and *request*
-                                                              (= (source-key source-path)
-                                                                 (:path *request*)))
-                                                    *request*)]
-                                (select-occurrences! products dispatch))
-              selected (selected-tree selection)
-              receipt {:reader-revision :r2 :registry-revision (:registry descriptor)
-                       :owner-identities owners :descriptor descriptor
-                       :declared-targets declared-targets
-                       :portable? (:portable? selection)
-                       :source-hash (str "sha256:" (digest/sha256-hex source-text))
-                       :selected-occurrences selected-occurrences
-                       :decisions (mapv #(assoc % :span (:span (nodes (:form-id %)))
-                                                 :inserted (into [] (:inserted %)))
-                                        decisions)}]
-          (when-not (= owners (identities))
-            (diagnostics/fail! "RC-DESCRIPTOR" "Reader owners changed during selection."
-                               {:source-span (:span (first dispatch))}))
-          (remember-selection! source-path receipt (first (:parsed-values selected)))
-          (assoc (merge products selected)
-                 :reader-selection receipt :unselected-products products))))))
+  (let [dispatch (when (.contains ^String source-text "#?")
+                   (filterv #(dispatch-kinds (:kind %)) (:form-tree products)))]
+    (if (seq dispatch)
+      (project-dispatches! source-path source-text products dispatch)
+      products)))
 
 (defn read-views!
   "Tooling entrypoint for an immutable, already decoded source snapshot.

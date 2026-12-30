@@ -85,15 +85,16 @@
       (is (nil? (quoted-failure (read-at js source)))))))
 
 (deftest selected-duplicates-reach-macro-expansion-with-their-original-spans
-  (let [source (str "(ns reader.quoted (:profile :hosted) (:targets #{:jvm :js-ts})\n"
-                    "  (:effects #{}) (:capabilities #{}) (:safety :safe) (:exports [data]))\n"
-                    "(defn data [] '#{#?(:jvm :same :js-ts :left) "
-                    "#?@(:jvm [:same] :js-ts [:right])})\n")
+  (let [source-path "examples/reader-conditionals/quoted-occurrences.uform"
+        source (slurp source-path :encoding "UTF-8")
         expand (fn [descriptor]
-                 (rc/with-build path [descriptor] :reproducible
-                   #(bootstrap/macro-source-artifact path source)))
+                 (rc/with-build source-path [descriptor] :reproducible
+                   #(bootstrap/macro-source-artifact source-path source)))
         failure (try (expand (jvm "21")) nil
                      (catch clojure.lang.ExceptionInfo error (ex-data error)))
+        js-view (rc/with-build source-path [js] :reproducible
+                  #(rc/read-views! source-path source))
+        js-datum (second (last (last (:parsed-values js-view))))
         related (:related failure)]
     (is (= "C4-COLLECTION-DUPLICATE" (:id failure)))
     (is (= :D16-quoted-datum (:rule failure)))
@@ -101,10 +102,7 @@
     (is (= 2 (count (set (map :occurrence-id related)))))
     (is (= [(str/index-of source ":same") (str/last-index-of source ":same")]
            (mapv #(get-in % [:span :start :char]) related)))
-    (is (= [:left :right]
-           (mapv :value
-                 (reader/ordered-occurrences
-                  (second (last (last (:parsed-values (read-at js source)))))))))
+    (is (= [:left :right] (mapv :value (reader/ordered-occurrences js-datum))))
     (is (seq (:expanded-forms (expand js))))))
 
 (def ^:private jvm-dispatch

@@ -1,0 +1,10 @@
+(ns reader.example.quoted-occurrences
+  (:profile :hosted) (:targets #{:jvm :js-ts})
+  (:effects #{}) (:capabilities #{}) (:safety :safe)
+  (:exports [data]))
+
+; Both readers must retain both occurrences. Quoted data conversion
+; rejects the equal members on JVM. On JS the members are distinct.
+(defn data []
+  '#{#?(:jvm :same :js-ts :left)
+     #?@(:jvm [:same] :js-ts [:right])})

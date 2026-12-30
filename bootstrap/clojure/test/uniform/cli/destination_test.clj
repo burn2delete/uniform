@@ -1,10 +1,11 @@
 (ns uniform.cli.destination-test
   (:require [clojure.edn :as edn]
             [clojure.test :refer [deftest is testing]]
-            [uniform.bootstrap]
+            [uniform.bootstrap :as bootstrap]
             [uniform.cli.compile-request :as compile]
             [uniform.cli.dispatch :as dispatch]
             [uniform.cli.destination :as destination]
+            [uniform.digest :as digest]
             [uniform.reader.conditionals :as reader]))
 
 (defn- failure [thunk]
@@ -22,13 +23,28 @@
     (try
       (spit file (slurp "examples/reader-conditionals/version.uform" :encoding "UTF-8")
             :encoding "UTF-8")
-      (doseq [command ["run-compiled" "module" "macro" "core" "typed"]]
+      (doseq [command ["run-compiled" "module" "macro" "core" "typed"
+                       "hosted-core-compiled-conformance"]]
         (let [out (java.io.StringWriter.)
               id (binding [*out* out]
                    (failure #(dispatch/dispatch! resolve-operation [command path])))]
           (is (= "L1-SOURCE-EXTENSION" id) command)
           (is (empty? (str out)) command)))
       (finally (.delete file)))))
+
+(deftest selection-checks-the-decoded-source-unit
+  (let [text (slurp "examples/reader-conditionals/version.uform" :encoding "UTF-8")
+        path "unsaved/editor.clj"
+        snapshot (try (reader/read-views! path text)
+                      (catch clojure.lang.ExceptionInfo error (ex-data error)))]
+    (is (= "L1-SOURCE-EXTENSION" (:id snapshot)))
+    (is (= :read-source (:stage snapshot)))
+    (is (= (str "sha256:" (digest/sha256-hex text)) (:source-id snapshot)))
+    (is (= ".clj" (get-in snapshot [:facts :actual-extension])))
+    (doseq [name [path "folder/.uform" "legacy.qst" "editor.UFORM"]]
+      (is (= "L1-SOURCE-EXTENSION" (failure #(bootstrap/macro-source-artifact name text))) name)
+      (is (= "L1-SOURCE-EXTENSION" (failure #(bootstrap/run-compiled-source name text))) name))
+    (is (seq (:parsed-values (reader/read-views! "unsaved/editor.uform" text))))))
 
 (deftest option-is-orthogonal-to-existing-command-shapes
   (let [args ["compile" example "--destination" node "--target" "js" "-o" "target/reader-js"]
@@ -93,7 +109,7 @@
     (is (empty? (reader/destinations)))
     (is (= "RC-TARGET"
            (failure #(destination/with-options!
-                      ["compile" example "--target" "jvm" "--destination" node] identity))))
+                       ["compile" example "--target" "jvm" "--destination" node] identity))))
     (is (= "RC-TARGET"
            (failure #(destination/with-options! ["run" example "--destination" node] identity))))
     (is (nil? (reader/destination)))))
@@ -116,19 +132,19 @@
   (let [source "examples/core-app.uform"
         result
         (destination/with-options!
-         ["module" source "--destination" jvm]
-         (fn [arguments]
-           (let [view (reader/read-views! source (slurp source))]
-             {:arguments arguments
-              :reader-selection (:reader-selection view)
-              :selected-destination (reader/selected-destination-for source)})))
+          ["module" source "--destination" jvm]
+          (fn [arguments]
+            (let [view (reader/read-views! source (slurp source))]
+              {:arguments arguments
+               :reader-selection (:reader-selection view)
+               :selected-destination (reader/selected-destination-for source)})))
         delegated (ex-info "frozen C5 diagnostic"
                            {:id "C5-UNRESOLVED" :stage :name-resolution})
         observed
         (try
           (destination/with-options!
-           ["compiler-c5-resolution" example "--destination" node]
-           (fn [_] (throw delegated)))
+            ["compiler-c5-resolution" example "--destination" node]
+            (fn [_] (throw delegated)))
           nil
           (catch clojure.lang.ExceptionInfo failure failure))]
     (is (= ["module" source] (:arguments result)))
@@ -141,11 +157,11 @@
   (let [source "examples/core-app.uform"
         observed
         (destination/with-options!
-         ["module" source]
-         (fn [arguments]
-           {:arguments arguments
-            :current-request? (reader/current-request? source)
-            :destination (reader/destination)}))]
+          ["module" source]
+          (fn [arguments]
+            {:arguments arguments
+             :current-request? (reader/current-request? source)
+             :destination (reader/destination)}))]
     (is (= ["module" source] (:arguments observed)))
     (is (not (:current-request? observed)))
     (is (nil? (:destination observed)))))
