@@ -25,14 +25,17 @@
 
 ; Resolve a selected operator through projected metadata children. Raw
 ; children can still contain the conditional that selected the operator.
-(defn rc-selected-operator [nodes edges id]
+(defn rc-selected-value-id [nodes edges id]
   (loop [ref id]
     (if (= :metadata-wrapper (rc-kind nodes ref))
       (let [children (get edges ref)]
         (if (> (count children) 1)
           (recur (second children))
           nil))
-      (rc-scalar nodes ref))))
+      ref)))
+
+(defn rc-selected-operator [nodes edges id]
+  (rc-scalar nodes (rc-selected-value-id nodes edges id)))
 
 (defn rc-head [nodes id]
   (if (= :list (rc-kind nodes id))
@@ -174,43 +177,50 @@
           {:status :accepted :target target :targets (set [target])}))
       (rc-authority-error illegal))))
 
-; A splice may replace an argument sequence, but never an abbreviation
-; operand, an identifier, an if arm or another single-form slot.
-(defn rc-many? [kind head i quoted]
-  (if (contains? #{:vector :map :set} kind) true
-    (if (= :list kind)
-      (if quoted true
-        (if (= i 0) false
-          (if (contains? (set ['if 'quote 'var 'set! 'throw 'def 'syntax-quote]) head) false
-            (if (contains? (set ['defn 'defmacro]) head) (> i 2)
-              (if (contains? (set ['let 'loop 'fn 'ns]) head) (> i 1)
-                (if (contains? #{:effects :exports :doc :metadata} head) false true))))))
-      false)))
+; Only selected occurrences can determine the signature prefix. An optional
+; function name or attribute map shifts the parameter vector by one slot.
+(defn rc-list-many? [nodes edges prefix head i]
+  (if (contains? (set ['if 'quote 'var 'set! 'throw 'def 'syntax-quote]) head) false
+    (if (contains? (set ['defn 'uniform.core/defn 'defmacro]) head)
+      (if (> i 2)
+        (if (= i 3)
+          (= false (= :map (rc-kind nodes (rc-selected-value-id nodes edges (get prefix 2)))))
+          true)
+        false)
+      (if (= head 'fn)
+        (if (> i 1)
+          (if (= i 2)
+            (= false (= :symbol (rc-kind nodes (rc-selected-value-id nodes edges (get prefix 1)))))
+            true)
+          false)
+        (if (= head 'catch) (> i 2)
+          (if (contains? (set ['let 'loop 'ns 'match 'when 'uniform.core/when
+                               '-> 'uniform.core/->]) head)
+            (> i 1)
+            (= false (contains? #{:effects :exports :doc :metadata} head))))))))
 
-(defn rc-push-children [stack children parent kind head quoted]
-  (loop [out stack n (count children)]
-    (if (= 0 n) out
-      (let [i (- n 1)
-            child-quoted (if quoted true
-                           (if (= kind :abbreviation) (= head :quote)
-                             (if (= 'quote head) (> i 0) false)))]
-        (recur (conj out {:id (get children i) :parent parent
-                          :operator-slot (if quoted nil
-                                           (if (= :list kind)
-                                             (if (= nil head) i nil) nil))
-                          :many (rc-many? kind head i quoted)
-                          :quoted child-quoted}) i)))))
+; In data, list elements are a sequence. In code, the operator itself
+; must select one form. Defer its operands until the operator and any
+; earlier operands have been completely projected.
+(defn rc-push-children [stack children parent kind abbrev quoted]
+  (let [is-list (= kind :list)
+        many (if is-list quoted (contains? #{:vector :map :set} kind))
+        child-quoted (if quoted true
+                       (if (= kind :abbreviation) (= abbrev :quote) false))]
+    (loop [out stack n (count children)]
+      (if (= 0 n) out
+        (let [i (- n 1)
+              slot (if is-list (if quoted nil (if (> i 0) i nil)) nil)]
+          (recur (conj out {:id (get children i) :parent parent
+                            :operator-slot slot :many many :quoted child-quoted}) i))))))
 
-; A conditional in operator position can select a fixed-arity special form
-; or quote. Its following operands must see that selected operator.
 (defn rc-adjust-operand [nodes edges item]
   (let [i (get item :operator-slot)]
     (if (= nil i) item
-      (if (= 0 i) item
-        (let [head (rc-selected-operator
-                     nodes edges (first (get edges (get item :parent))))]
-          (assoc (assoc item :many (rc-many? :list head i false))
-                 :quoted (= 'quote head)))))))
+      (let [prefix (get edges (get item :parent))
+            head (rc-selected-operator nodes edges (first prefix))]
+        (assoc (assoc item :many (rc-list-many? nodes edges prefix head i))
+               :quoted (= 'quote head))))))
 
 (defn rc-reserved-reader-metadata-key? [value]
   (contains? #{:uniform.reader/form-id
@@ -330,13 +340,11 @@
                   result
                   (recur (get result :stack) edges order (get result :decisions))))
               (let [children (rc-kids nodes id)
-                    head (if (= :abbreviation kind)
-                           (get (get nodes id) :abbrev)
-                           (rc-head nodes id))
+                    abbrev (get (get nodes id) :abbrev)
                     next (if (contains? #{:list :map :metadata-wrapper} kind)
                            (conj tail {:check true :id id :quoted quoted}) tail)
                     updated (assoc edges parent (conj (get edges parent) id))]
-                (recur (rc-push-children next children id kind head quoted)
+                (recur (rc-push-children next children id kind abbrev quoted)
                   (assoc updated id []) (conj order id) decisions)))))))))
 
 (defn rc-api-keyword-set? [value]

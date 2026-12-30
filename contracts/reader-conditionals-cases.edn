@@ -708,6 +708,111 @@
    :tree [{:kind :map :forms [{:kind :splice :branches [{:selector :jvm :value [:orphan]}]}]}
           {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
    :expect {:status :rejected :id "RC-MAP"}}
+  {:id "no-splice-in-match-scrutinee"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(match #?@(:jvm [value]) _ false)"
+   :tree (match {:kind :splice :branches [{:selector :jvm :value [value]}]} _ false)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-catch-type"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(try work (catch #?@(:jvm [String]) e e))"
+   :tree (try work (catch {:kind :splice :branches [{:selector :jvm :value [String]}]} e e))
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-catch-name"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(catch :any #?@(:jvm [err]) err)"
+   :tree (catch :any {:kind :splice :branches [{:selector :jvm :value [err]}]} err)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-when-condition"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(when #?@(:js-ts [true]) body)"
+   :tree (when {:kind :splice :branches [{:selector :js-ts :value [true]}]} body)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-thread-initial"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(-> #?@(:jvm [0]) inc)"
+   :tree (-> {:kind :splice :branches [{:selector :jvm :value [0]}]} inc)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-when"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/when #?@(:jvm [true]) ok)"
+   :tree (uniform.core/when {:kind :splice :branches [{:selector :jvm :value [true]}]} ok)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-thread"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/-> #?@(:jvm [1]) inc)"
+   :tree (uniform.core/-> {:kind :splice :branches [{:selector :jvm :value [1]}]} inc)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-defn"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/defn f #?@(:jvm [[x]]) x)"
+   :tree (uniform.core/defn f {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-named-fn-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn named #?@(:jvm [[x]]) x)"
+   :tree (fn named {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-selected-name-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn #?(:jvm ^:m named) #?@(:js-ts [[x]]) x)"
+   :tree (fn {:kind :conditional :branches [{:selector :jvm :value {:kind :metadata-wrapper :annotation :m :target named}}]} {:kind :splice :branches [{:selector :js-ts :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-attributed-defn-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defn f {:private true} #?@(:jvm [[x]]) x)"
+   :tree (defn f {:kind :map :forms [:private true]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-selected-defn-attributes"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm defn) f #?(:jvm {:private true}) #?@(:jvm [[x]]) x)"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value defn}]} f {:kind :conditional :branches [{:selector :jvm :value {:kind :map :forms [:private true]}}]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-attributed-defmacro-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defmacro m {:hygienic true} #?@(:jvm [[x]]) x)"
+   :tree (defmacro m {:kind :map :forms [:hygienic true]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "splice-in-anonymous-fn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn #?(:jvm [x]) #?@(:jvm [x x]))"
+   :tree (fn {:kind :conditional :branches [{:selector :jvm :value [x]}]} {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (fn [x] x x)}}
+  {:id "splice-in-named-fn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn named [x] #?@(:jvm [x x]))"
+   :tree (fn named [x] {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (fn named [x] x x)}}
+  {:id "splice-in-attributed-defn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defn f {:private true} [x] #?@(:jvm [x x]))"
+   :tree (defn f {:kind :map :forms [:private true]} [x] {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (defn f {:kind :map :forms [:private true]} [x] x x)}}
+  {:id "splice-in-catch-handler-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(catch String e #?@(:jvm [log e]))"
+   :tree (catch String e {:kind :splice :branches [{:selector :jvm :value [log e]}]})
+   :expect {:status :accepted :tree (catch String e log e)}}
+  {:id "splice-in-when-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(when true #?@(:jvm [a b]))"
+   :tree (when true {:kind :splice :branches [{:selector :jvm :value [a b]}]})
+   :expect {:status :accepted :tree (when true a b)}}
+  {:id "splice-in-thread-steps"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(-> x #?@(:jvm [inc inc]))"
+   :tree (-> x {:kind :splice :branches [{:selector :jvm :value [inc inc]}]})
+   :expect {:status :accepted :tree (-> x inc inc)}}
+  {:id "splice-in-match-alternatives"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(match x #?@(:jvm [1 a _ b]))"
+   :tree (match x {:kind :splice :branches [{:selector :jvm :value [1 a _ b]}]})
+   :expect {:status :accepted :tree (match x 1 a _ b)}}
+  {:id "splice-in-quoted-named-fn"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote (fn named #?@(:jvm [a b])))"
+   :tree (quote (fn named {:kind :splice :branches [{:selector :jvm :value [a b]}]}))
+   :expect {:status :accepted :tree (quote (fn named a b))}}
   {:id "nested-splice-can-insert-binding-pairs"
    :descriptor :jvm-20 :mode :reproducible
    :source "(let [#?@(:jvm [#?@(:jvm [x 1]) y x])] y)"

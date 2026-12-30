@@ -11,11 +11,11 @@
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@fe8f873. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@060b55a. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "feac576c271bcd988559fd5aaf04204431cc3fff77524d6fcb4338e6fe89d67d"
+    (is (= "05e1f134d85ac1ef378afd36f1523b49a808f2ce2f561934835617673886f00f"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -151,9 +151,10 @@
        (let [annotation (:annotation node)
              fields (cond
                       (keyword? annotation) {annotation true}
-                      (= :map (:kind annotation)) (apply hash-map (:forms annotation))
+                      (map? annotation) annotation
                       :else {:type annotation})]
          (vary-meta (:target node) merge fields))
+       :map (apply hash-map (:forms node))
        :quote (list 'quote (:datum node))
        node))
    form))
