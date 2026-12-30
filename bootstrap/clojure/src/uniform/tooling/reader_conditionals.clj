@@ -346,6 +346,15 @@
                                           {:source (str source-path)})})
                       diagnostics)})
 
+(defn- scoped-request-descriptor [source-path]
+  ;; A destination belongs in inspection only while the same source request
+  ;; is active. Never consult destination-for here: its receipt fallback can
+  ;; describe a prior read of this path rather than this inspection snapshot.
+  (let [source-path (str source-path)]
+    (when (and (not (str/blank? source-path))
+               (reader-conditionals/current-request? source-path))
+      (reader-conditionals/destination))))
+
 (defn inspect-view
   "Project a reader view into source, editor, lint, dependency, docs and REPL views."
   [source-path source-text products]
@@ -390,7 +399,14 @@
         diagnostic-descriptor (some #(or (get-in % [:facts :descriptor])
                                          (get-in % [:data :facts :descriptor]))
                                     diagnostics)
-        descriptor (or (:descriptor receipt) (:descriptor products) diagnostic-descriptor)]
+        described-descriptor (or (:descriptor receipt) (:descriptor products)
+                                 (:descriptor selected) diagnostic-descriptor
+                                 (:descriptor raw))
+        ambient-descriptor (when (and (nil? receipt)
+                                      (nil? (:selected-products products))
+                                      (nil? described-descriptor))
+                             (scoped-request-descriptor source-path))
+        descriptor (or described-descriptor ambient-descriptor)]
     {:status status
      :source-path (str source-path)
      :source-text source-text

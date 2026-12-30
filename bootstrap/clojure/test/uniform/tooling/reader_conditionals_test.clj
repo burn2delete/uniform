@@ -28,6 +28,14 @@
    :platforms {:jvm "21"}
    :locked? false})
 
+(def ^:private explicit-jvm-destination
+  (assoc jvm-destination :locked? true))
+
+(def ^:private unconditional-product
+  {:form-tree [{:form-id :definition :kind :list :children []}]
+   :root-form-ids [:definition]
+   :parsed-values ['(def value 1)]})
+
 (def ^:private raw-product
   (let [jvm-span (span source "impl.jvm")
         portable-span (span source "impl.portable")]
@@ -159,6 +167,95 @@
     (is (= :rejected (:status inspection)))
     (is (= descriptor (:target-descriptor inspection)))
     (is (= [diagnostic] (:diagnostics inspection)))))
+
+(deftest inspection-retains-scoped-explicit-destination-for-unselected-source
+  (let [source-path "ordinary.uform"
+        expected (reader-conditionals/validate-destination!
+                  explicit-jvm-destination :reproducible)
+        inspection
+        (reader-conditionals/with-build
+         source-path [explicit-jvm-destination] :reproducible
+         #(tooling/inspect-view source-path "(def value 1)" unconditional-product))]
+    (is (= :accepted (:status inspection)))
+    (is (= expected (:target-descriptor inspection)))
+    (is (= expected (get-in inspection [:lint-input :target-descriptor])))
+    ;; Reporting the requested view is presentation data, not R2 selection authority.
+    (is (nil? (:reader-selection inspection)))
+    (is (= [:definition] (:active-form-ids inspection)))))
+
+(deftest inspection-does-not-borrow-destination-from-another-source-scope
+  (let [owner-path "owner.uform"
+        other-path "other.uform"
+        inspection
+        (reader-conditionals/with-build
+         owner-path [explicit-jvm-destination] :reproducible
+         #(tooling/inspect-view other-path "(def value 1)" unconditional-product))]
+    (is (= :accepted (:status inspection)))
+    (is (nil? (:target-descriptor inspection)))
+    (is (nil? (get-in inspection [:lint-input :target-descriptor])))
+    (is (nil? (:reader-selection inspection)))))
+
+(deftest inspection-does-not-overlay-request-destination-on-selected-products
+  (let [source-path "selected-without-reader-receipt.uform"
+        selected-products {:form-tree [{:form-id :selected :kind :list :children []}]
+                           :root-form-ids [:selected]
+                           :parsed-values ['(def selected 1)]}
+        products (assoc unconditional-product :selected-products selected-products)
+        inspection
+        (reader-conditionals/with-build
+         source-path [explicit-jvm-destination] :reproducible
+         #(tooling/inspect-view source-path "(def selected 1)" products))]
+    (is (= :accepted (:status inspection)))
+    (is (= [:selected] (mapv :form-id (:selected-form-tree inspection))))
+    (is (nil? (:reader-selection inspection)))
+    (is (nil? (:target-descriptor inspection)))
+    (is (nil? (get-in inspection [:lint-input :target-descriptor])))))
+
+(deftest inspection-prefers-reader-and-diagnostic-descriptors-over-request-scope
+  (let [request-descriptor explicit-jvm-destination
+        product-descriptor (assoc-in explicit-jvm-destination [:platforms :jvm] "22")
+        diagnostic-descriptor (assoc-in explicit-jvm-destination [:platforms :jvm] "23")
+        selected (-> selected-product
+                     (assoc :descriptor product-descriptor)
+                     (assoc-in [:reader-selection :descriptor] jvm-destination))
+        inspect-in-scope
+        (fn [path products]
+          (reader-conditionals/with-build
+           path [request-descriptor] :reproducible
+           #(tooling/inspect-view path source products)))
+        selected-inspection (inspect-in-scope "selected.uform" selected)
+        described-inspection
+        (inspect-in-scope "described.uform"
+                          (assoc unconditional-product :descriptor product-descriptor))
+        nested-described-inspection
+        (inspect-in-scope "nested-described.uform"
+                          (assoc unconditional-product :selected-products
+                                 (assoc unconditional-product :descriptor
+                                        product-descriptor)))
+        diagnostic-inspection
+        (inspect-in-scope "diagnosed.uform"
+                          {:status :rejected
+                           :diagnostics [{:id "RC-NO-MATCH"
+                                          :facts {:descriptor diagnostic-descriptor}}]})]
+    (is (= jvm-destination (:target-descriptor selected-inspection)))
+    (is (= product-descriptor (:target-descriptor described-inspection)))
+    (is (= product-descriptor (:target-descriptor nested-described-inspection)))
+    (is (= diagnostic-descriptor (:target-descriptor diagnostic-inspection)))
+    (is (= diagnostic-descriptor
+           (get-in diagnostic-inspection [:lint-input :target-descriptor])))))
+
+(deftest inspection-does-not-reuse-explicit-destination-after-request-ends
+  (let [source-path "same-path.uform"
+        scoped (reader-conditionals/with-build
+                source-path [explicit-jvm-destination] :reproducible
+                #(tooling/inspect-view source-path "(def value 1)"
+                                       unconditional-product))
+        later (tooling/inspect-view source-path "(def value 1)"
+                                    unconditional-product)]
+    (is (= explicit-jvm-destination (:target-descriptor scoped)))
+    (is (nil? (:reader-selection scoped)))
+    (is (nil? (:target-descriptor later)))
+    (is (nil? (get-in later [:lint-input :target-descriptor])))))
 
 (deftest inspection-retains-explicit-descriptor-from-no-match-diagnostic
   (let [file (java.io.File/createTempFile "uniform-reader-no-match-" ".uform")
