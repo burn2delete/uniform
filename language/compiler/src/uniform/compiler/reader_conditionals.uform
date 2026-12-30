@@ -210,82 +210,36 @@
          7
          (if (= character "8") 8 (if (= character "9") 9 nil)))))))))))
 
-(defn
- rc-version-part-digits?
- [part]
- (if
-  (if (string? part) (> (count part) 0) false)
-  (loop
-   [index 0]
-   (if
-    (= index (count part))
-    true
-    (if
-     (if
-      (= nil (rc-digit (rc-string-slice part index (+ index 1))))
-      false
-      true)
-     (recur (+ index 1))
-     false)))
-  false))
+(defn rc-version-split [version]
+  (if (string? version)
+    (loop [remaining version part "" parts []]
+      (if (= 0 (count remaining))
+        (if (= "" part) nil (conj parts part))
+        (let [character (str (first remaining))]
+          (if (= "." character)
+            (if (= "" part) nil (recur (rest remaining) "" (conj parts part)))
+            (if (= nil (rc-digit character)) nil
+              (recur (rest remaining) (str part character) parts))))))
+    nil))
 
-(defn
- rc-version-split
- [version]
- (if
-  (if (string? version) (> (count version) 0) false)
-  (loop
-   [index 0 start 0 parts []]
-   (if
-    (= index (count version))
-    (if
-     (= start index)
-     nil
-     (let
-      [part (rc-string-slice version start index)]
-      (if (rc-version-part-digits? part) (conj parts part) nil)))
-    (let
-     [character (rc-string-slice version index (+ index 1))]
-     (if
-      (= character ".")
-      (if
-       (= start index)
-       nil
-       (let
-        [part (rc-string-slice version start index)]
-        (if
-         (rc-version-part-digits? part)
-         (recur (+ index 1) (+ index 1) (conj parts part))
-         nil)))
-      (if
-       (if (= nil (rc-digit character)) false true)
-       (recur (+ index 1) start parts)
-       nil)))))
-  nil))
+; Strip leading zeros only after checking the entire nonempty component.
+; Do not convert a decimal string to a machine-width integer.
+(defn rc-version-normalize-part [part]
+  (if (= "0" (str (first part)))
+    (loop [remaining part result ""]
+      (if (= 0 (count remaining))
+        (if (= "" result) "0" result)
+        (let [digit (str (first remaining))]
+          (if (if (= "" result) (= "0" digit) false)
+            (recur (rest remaining) result)
+            (recur (rest remaining) (str result digit))))))
+    part))
 
-(defn
- rc-version-normalize-part
- [part]
- (loop
-  [index 0]
-  (if
-   (if
-    (< index (- (count part) 1))
-    (= (rc-string-slice part index (+ index 1)) "0")
-    false)
-   (recur (+ index 1))
-   (rc-string-slice part index (count part)))))
-
-(defn
- rc-version-trim-zero-tail
- [parts]
- (if
-  (if
-   (> (count parts) 1)
-   (= "0" (nth parts (- (count parts) 1)))
-   false)
-  (rc-version-trim-zero-tail (subvec parts 0 (- (count parts) 1)))
-  parts))
+(defn rc-version-trim-zero-tail [parts]
+  (loop [size (count parts)]
+    (if (if (> size 1) (= "0" (nth parts (- size 1))) false)
+      (recur (- size 1))
+      (if (= size (count parts)) parts (subvec parts 0 size)))))
 
 (defn
  rc-version-join
@@ -329,29 +283,17 @@
      "Version must be dotted nonnegative decimal components.")))
   (rc-reject "RC-VERSION" "Platform version scheme is unsupported.")))
 
-(defn
- rc-version-component-compare
- [left right]
- (if
-  (< (count left) (count right))
-  -1
-  (if
-   (> (count left) (count right))
-   1
-   (loop
-    [index 0]
-    (if
-     (= index (count left))
-     0
-     (let
-      [left-digit
-       (rc-digit (rc-string-slice left index (+ index 1)))
-       right-digit
-       (rc-digit (rc-string-slice right index (+ index 1)))]
-      (if
-       (< left-digit right-digit)
-       -1
-       (if (> left-digit right-digit) 1 (recur (+ index 1))))))))))
+(defn rc-version-component-compare [left right]
+  (if (= left right) 0
+    (if (< (count left) (count right)) -1
+      (if (> (count left) (count right)) 1
+        (loop [a left b right]
+          (if (= 0 (count a)) 0
+            (let [left-digit (rc-digit (str (first a)))
+                  right-digit (rc-digit (str (first b)))]
+              (if (< left-digit right-digit) -1
+                (if (> left-digit right-digit) 1
+                  (recur (rest a) (rest b)))))))))))
 
 (defn
  rc-version-parts-compare

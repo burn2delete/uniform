@@ -164,6 +164,20 @@
           (is (= (- expected) (order b a)))
           (is (zero? (order a (padded-version rng left)))))))))
 
+(deftest decimal-components-keep-their-entire-magnitude
+  (let [prefix (apply str (repeat 512 "9"))
+        padding (apply str (repeat 512 ".000"))
+        compare-versions (fn [a b] (selectors/invoke! 'rc-version-compare [a b :decimal]))]
+    ;; One call per trailing component used to exhaust a 1 MiB stack.
+    (let [spelling (str "020.010" (apply str (repeat 8192 ".0")))]
+      (is (= {:status :accepted :normalized "20.10" :components ["20" "10"]}
+             (selectors/invoke! 'rc-version-normalize [spelling :decimal]))))
+    (is (= {:status :accepted :normalized "0" :components ["0"]}
+           (selectors/invoke! 'rc-version-normalize [(str "000" padding) :decimal])))
+    (is (= -1 (:comparison (compare-versions (str prefix "8") (str prefix "9")))))
+    (is (= 0 (:comparison (compare-versions (str "000" prefix padding) prefix))))
+    (is (= "RC-VERSION" (:id (compare-versions prefix (str prefix ".000.")))))))
+
 (defn- fixture-value [form]
   (walk/postwalk
    (fn [node]
