@@ -1,0 +1,7 @@
+(ns reader.example.prefix
+  (:profile :hosted) (:target :jvm) (:exports [demo])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn demo #?(:jvm {:doc "Selected attributes."} :default {}) [x]
+  #?@(:jvm [(when true #?@(:jvm [x])) (-> x #?@(:jvm [identity]))]
+      :default [x]))

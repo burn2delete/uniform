@@ -1,5 +1,5 @@
 import Lean
-import Receipt
+import Implementation
 
 open Lean in
 run_cmd do
@@ -16,11 +16,42 @@ run_cmd do
     ``Uniform.ReaderConditionals.Receipt.verifyActiveC2Diagnostic_sound,
     ``Uniform.ReaderConditionals.Receipt.noMatchContext_sound,
     ``Uniform.ReaderConditionals.Receipt.missingVersionContext_sound,
-    ``Uniform.ReaderConditionals.Receipt.verifyRejectedReceipt_sound]
+    ``Uniform.ReaderConditionals.Receipt.verifyRejectedReceipt_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.candidate_mem_replaceTarget,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.representative_replacement_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_flag,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.modelCompare_some_iff,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.verifyJson_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.modelCompare_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionReplacementSequenceSound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.replacementChecks_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.splitRepresentatives_partition,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.splitExtras_have_representative,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_replacements_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.verifyJson_replacements_sound,
+    ``Uniform.ReaderConditionals.VersionRefinement.normalizePart_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.normalizePart_canonical,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareDigitsLex_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareDecimalPart_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.comparePartsPadded_normalize,
+    ``Uniform.ReaderConditionals.VersionRefinement.normalizeComponents_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareComponent_normalized,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareDecoded_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareNormalizedComponents_refines_Version,
+    ``Uniform.ReaderConditionals.VersionRefinement.decodeDigit_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.decodePart_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.decodeVersion_value,
+    ``Uniform.ReaderConditionals.VersionRefinement.parseVersionName_decimal,
+    ``Uniform.ReaderConditionals.VersionRefinement.compareDecimalVersions_refines_parser]
+  let requiredCount := required.length
+  let audited := [`Receipt, `ReplacementSound, `MatrixReceipt, `VersionRefinement, `Implementation]
+  let mut modules := 0
   let mut count := 0
   let mut used := #[]
   for name in env.header.moduleNames, data in env.header.moduleData do
-    unless name == `Receipt do continue
+    unless audited.contains name do continue
+    modules := modules + 1
     for info in data.constants do
       count := count + 1
       if info.isTheorem then required := required.erase info.name
@@ -28,6 +59,7 @@ run_cmd do
         unless allowed.contains dependency do
           throwError m!"unapproved assumption {dependency} in {info.name}"
         if !used.contains dependency then used := used.push dependency
-  unless required.isEmpty do throwError m!"missing receipt theorems {required}"
-  IO.println s!"AUDIT Receipt {count} declarations"
+  unless modules == audited.length do throwError m!"missing implementation module in {audited}"
+  unless required.isEmpty do throwError m!"missing implementation theorems {required}"
+  IO.println s!"AUDIT {modules} modules, {requiredCount} required theorems, {count} declarations"
   IO.println s!"AXIOMS {String.intercalate " " ((used.map toString).qsort (· < ·)).toList}"

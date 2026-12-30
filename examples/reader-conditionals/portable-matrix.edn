@@ -1,0 +1,15 @@
+[{:schema-version 1
+  :registry "uniform.platforms/1"
+  :target :js-ts
+  :platforms {:js-ts nil :node "20.10" :linux nil :x86-64 nil}
+  :locked? true}
+ {:schema-version 1
+  :registry "uniform.platforms/1"
+  :target :jvm
+  :platforms {:jvm "22" :linux nil :arm64 nil}
+  :locked? true}
+ {:schema-version 1
+  :registry "uniform.platforms/1"
+  :target :jvm
+  :platforms {:jvm "23" :linux nil :arm64 nil}
+  :locked? true}]

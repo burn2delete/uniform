@@ -4,6 +4,7 @@
          '[uniform.bootstrap :as bootstrap]
          '[uniform.reader.conditionals :as reader-conditionals]
          '[uniform.reader.selectors :as reader-selectors]
+         '[uniform.reader.conditionals.matrix-bridge :as matrix-bridge]
          '[uniform.reader.conditionals.proof-bridge :as proof-bridge])
 
 (defn- delete-tree! [^java.io.File file]
@@ -25,28 +26,40 @@
                         {:command command :exit-code exit-code :output output})))
       output)))
 
+(def ^:private implementation-modules
+  ["Receipt" "ReplacementSound" "MatrixReceipt" "VersionRefinement" "Implementation"])
+
+(defn- replay-kernel! [^java.io.File build-root kernel]
+  (when kernel
+    ;; Lean 4.37.1 replays the transitive environment of a single module
+    ;; in an empty kernel. Audit.lean requires every implementation import.
+    (print (run-process! [kernel "--fresh" "--verbose" "Implementation"]
+                         (.getCanonicalPath build-root) "."))))
+
 (defn- build-lean-checker! [formal-root lean-bin]
   (let [formal-root (.getCanonicalPath (io/file formal-root))
         root (.toFile (java.nio.file.Files/createTempDirectory
                        "uniform-reader-lean-"
                        (make-array java.nio.file.attribute.FileAttribute 0)))
         module-dir (io/file root "Uniform/ReaderConditionals")
-        receipt-path (io/file "proofs/reader-conditionals/Receipt.lean")
         modules ["Model" "Isolation" "Authority" "Admission" "SelectedEquality"
-                 "ProjectionCorrespondence" "RawProjectionCorrespondence" "AdmissionLaws"]
+                 "ProjectionCorrespondence" "RawProjectionCorrespondence" "AdmissionLaws"
+                 "Portability" "PortabilityLaws"]
         proof-root (io/file formal-root "reader-conditionals/proofs")
         module-root (io/file proof-root "Uniform/ReaderConditionals")
         lean-path (.getCanonicalPath root)]
     (try
       (.mkdirs module-dir)
       (doseq [module modules]
-        (run-process! [lean-bin "-o"
+        (run-process! [lean-bin "-DwarningAsError=true" "-o"
                        (.getCanonicalPath (io/file module-dir (str module ".olean")))
                        (.getCanonicalPath (io/file module-root (str module ".lean")))]
                       lean-path (.getCanonicalPath proof-root)))
-      (run-process! [lean-bin "-DwarningAsError=true" "-o"
-                     (.getCanonicalPath (io/file root "Receipt.olean"))
-                     (.getCanonicalPath receipt-path)] lean-path "proofs/reader-conditionals")
+      (doseq [module implementation-modules]
+        (run-process! [lean-bin "-DwarningAsError=true" "-o"
+                       (.getCanonicalPath (io/file root (str module ".olean")))
+                       (str module ".lean")]
+                      lean-path "proofs/reader-conditionals"))
       (print (run-process! [lean-bin "-DwarningAsError=true" "Audit.lean"]
                            lean-path "proofs/reader-conditionals"))
       root
@@ -90,7 +103,31 @@
   (let [id (:id diagnostic)]
     (and (string? id) (or (= "C2-METADATA" id) (.startsWith ^String id "RC-")))))
 
-(defn- run-check-on-build! [source-path descriptor-path backend mode lean-bin build-root expected]
+(defn- check-application-selection! [application-selection replayed]
+  ;; Both calls used the same canonical path. Compare the full active C2
+  ;; receipt, including the original spans omitted by the seed comparison.
+  (when-not (and (map? replayed)
+                 (every? #(get replayed %) [:reader-revision :registry-revision :identity
+                                            :source-artifact-id :selected-projection-id])
+                 (seq (:decisions replayed))
+                 (every? #(map? (:span %)) (:decisions replayed))
+                 (= application-selection replayed))
+    (throw (ex-info "The checked application and its reader replay disagree"
+                    {:descriptor (:descriptor replayed) :reason :application-selection}))))
+
+(defn- check-application-binding! [selection replayed]
+  (check-application-selection! selection replayed)
+  (doseq [[field changed] [[:projection (dissoc selection :selected-projection-id)]
+                           [:span (update-in selection [:decisions 0] dissoc :span)]
+                           [:branch (update-in selection [:decisions 0] dissoc :branch-id)]]]
+    (let [reason (try (check-application-selection! changed replayed) nil
+                      (catch clojure.lang.ExceptionInfo error (:reason (ex-data error))))]
+      (when-not (= :application-selection reason)
+        (throw (ex-info "The reader replay accepted an altered application receipt"
+                        {:field field :reason reason}))))))
+
+(defn- run-check-on-build!
+  [source-path descriptor-path backend mode lean-bin build-root expected & [application-selection]]
   (let [input-path (.toFile (java.nio.file.Files/createTempFile
                              "uniform-reader-receipt-" ".json"
                              (make-array java.nio.file.attribute.FileAttribute 0)))
@@ -99,44 +136,49 @@
     (try
       (let [source-path (.getCanonicalPath (io/file source-path))
             source-text (slurp source-path :encoding "UTF-8")
-            descriptors (destination/read-descriptors! descriptor-path)
+            descriptors (if (vector? descriptor-path)
+                          descriptor-path
+                          (destination/read-descriptors! descriptor-path))
             backend (keyword backend)
             mode (keyword mode)
             source-digest (str "sha256:" (digest/sha256-hex source-text))
             owners (reader-selectors/identities)
             result
             (reader-conditionals/with-build
-             source-path descriptors mode
-             (fn []
-               (let [normalized (reader-conditionals/destination)
-                    seed-result
-                    (reader-conditionals/with-fresh-receipts
-                     (fn []
-                       (try
-                         {:selected (reader-conditionals/read-views! source-path source-text)
-                          :seed-selection-receipt
-                          (reader-conditionals/receipt-for source-path source-text)}
-                         (catch clojure.lang.ExceptionInfo exception
-                           {:diagnostic (ex-data exception)
-                            :seed-selection-receipt
-                            (reader-conditionals/receipt-for source-path source-text)}))))
-                    active-result
-                    (reader-conditionals/with-fresh-receipts
-                     (fn []
-                       (try
-                         {:authenticated-active
-                          (bootstrap/compiler-c2-reader-file-artifact-current source-path)
-                          :active-selection-receipt
-                          (reader-conditionals/receipt-for source-path source-text)}
-                         (catch clojure.lang.ExceptionInfo exception
-                           {:active-diagnostic (ex-data exception)
-                            :active-selection-receipt
-                            (reader-conditionals/receipt-for source-path source-text)}))))]
-                 (merge {:descriptor normalized} seed-result active-result))))
+              source-path descriptors mode
+              (fn []
+                (let [normalized (reader-conditionals/destination)
+                      seed-result
+                      (reader-conditionals/with-fresh-receipts
+                        (fn []
+                          (try
+                            {:selected (reader-conditionals/read-views! source-path source-text)
+                             :seed-selection-receipt
+                             (reader-conditionals/receipt-for source-path source-text)}
+                            (catch clojure.lang.ExceptionInfo exception
+                              {:diagnostic (ex-data exception)
+                               :seed-selection-receipt
+                               (reader-conditionals/receipt-for source-path source-text)}))))
+                      active-result
+                      (reader-conditionals/with-fresh-receipts
+                        (fn []
+                          (try
+                            {:authenticated-active
+                             (bootstrap/compiler-c2-reader-file-artifact-current source-path)
+                             :active-selection-receipt
+                             (reader-conditionals/receipt-for source-path source-text)}
+                            (catch clojure.lang.ExceptionInfo exception
+                              {:active-diagnostic (ex-data exception)
+                               :active-selection-receipt
+                               (reader-conditionals/receipt-for source-path source-text)}))))]
+                  (merge {:descriptor normalized} seed-result active-result))))
             observed (if (:selected result) :accepted (get-in result [:diagnostic :id]))
             _ (when (and expected (not= expected observed))
                 (throw (ex-info "Fixture has the wrong reader outcome"
                                 {:path source-path :expected expected :observed observed})))
+            _application-join
+            (when application-selection
+              (check-application-binding! application-selection (:active-selection-receipt result)))
             _refusal-receipt-check
             (when (and (nil? (:selected result))
                        (or (some? (:seed-selection-receipt result))
@@ -169,8 +211,8 @@
                     active-diagnostic (:active-diagnostic result)
                     original
                     (reader-conditionals/with-build
-                     source-path descriptors mode
-                     #(reader-conditionals/read-lossless-views! source-path source-text))]
+                      source-path descriptors mode
+                      #(reader-conditionals/read-lossless-views! source-path source-text))]
                 (when-not (reader-diagnostic? diagnostic)
                   (throw (ex-info "production read failed outside the reader selection contract"
                                   {:diagnostic diagnostic})))
@@ -246,6 +288,30 @@
    ["quoted" "jvm" "jvm" :accepted]
    ["metadata" "jvm" "jvm" :accepted]
    ["nested-bindings" "jvm" "jvm" :accepted]
+   ["repeated-operands" "jvm" "jvm" :accepted]
+   ["parameter-prefix" "jvm" "jvm" :accepted]
+   ["refusal-match-scrutinee" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-catch-name" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-selected-name-parameters" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-selected-defn-attributes" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-attributed-defmacro-parameters" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-qualified-when" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-thread-initial" "jvm" "jvm" "RC-POSITION"]
+   ["refusal-default-before-unknown" "jvm" "jvm" "RC-DEFAULT"]
+   ["refusal-repeated-default" "jvm" "jvm" "RC-DEFAULT"]
+   ["refusal-duplicate-before-unknown" "jvm" "jvm" "RC-DUPLICATE"]
+   ["refusal-compound-missing-version" "jvm-unversioned" "jvm" "RC-MISSING-VERSION"]
+   ["refusal-version-component" "jvm" "jvm" "RC-VERSION"]
+   ["refusal-wildcard-component" "jvm" "jvm" "RC-VERSION"]
+   ["refusal-version-prefix" "jvm" "jvm" "RC-SELECTOR"]
+   ["refusal-nested-default" "jvm" "jvm" "RC-SELECTOR"]
+   ["refusal-duplicate-compound" "jvm" "jvm" "RC-DUPLICATE"]
+   ["refusal-unknown-compound" "jvm" "jvm" "RC-UNKNOWN"]
+   ["refusal-unknown-before-nested-default" "jvm" "jvm" "RC-UNKNOWN"]
+   ["refusal-unknown-before-conjunct-support" "jvm" "jvm" "RC-UNKNOWN"]
+   ["refusal-unknown-before-alternative-support" "jvm" "jvm" "RC-UNKNOWN"]
+   ["refusal-version-before-alternative-support" "jvm" "jvm" "RC-VERSION"]
+   ["refusal-unsupported-unvisited-alternative" "jvm" "jvm" "RC-UNSUPPORTED"]
    ["refusal-unmatched" "jvm" "jvm" "RC-NO-MATCH"]
    ["refusal-version" "jvm-unversioned" "jvm" "RC-MISSING-VERSION"]
    ["refusal-duplicate" "jvm" "jvm" "RC-DUPLICATE"]
@@ -282,20 +348,48 @@
                                         backend "reproducible" lean-bin build-root expected))
           (catch Exception failure
             (println "FAILED" source backend (.getMessage failure))
+            (when-let [output (:output (ex-data failure))]
+              (println output))
             (swap! failures conj {:source source :descriptor descriptor
                                   :backend backend :message (.getMessage failure)
                                   :diagnostic (ex-data failure)})))
         (flush))
       (when (seq @failures)
         (throw (ex-info "Reader receipt comparisons failed" {:failures @failures})))
-      (when kernel
-        (print (run-process! [kernel "--fresh" "--verbose" "Receipt"]
-                             (.getCanonicalPath ^java.io.File build-root) ".")))
+      (replay-kernel! build-root kernel)
+      (finally (delete-tree! build-root)))))
+
+(defn- run-matrix! [source-path descriptor-path formal-root lean-bin kernel]
+  (let [build-root (build-lean-checker! formal-root lean-bin)
+        input-path (io/file build-root "checked-matrix.json")]
+    (try
+      ;; Generate the observations only from the compiler invoked here. The
+      ;; CLI accepts no receipt file, saved application or checked artifact.
+      (let [verify-selection!
+            (fn [path matrix selection]
+              (when-not selection
+                (throw (ex-info "The portable application has no R2 selection" {:path path})))
+              (println "# Application reader replay" (:descriptor selection))
+              (println (run-check-on-build! path matrix (:target (first matrix)) :reproducible
+                                            lean-bin build-root :accepted selection))
+              (flush))
+            input (matrix-bridge/checked-input! source-path descriptor-path verify-selection!)]
+        (when-not (.createNewFile input-path)
+          (throw (ex-info "The private matrix input file must be fresh" {})))
+        (proof-bridge/write-selection-input! input-path input)
+        (print (run-process! [lean-bin "--run" "RunMatrix.lean"
+                              (.getCanonicalPath input-path)]
+                             (.getCanonicalPath ^java.io.File build-root)
+                             "proofs/reader-conditionals"))
+        (replay-kernel! build-root kernel))
       (finally (delete-tree! build-root)))))
 
 (defn -main [& args]
   (cond
-    (= 6 (count args)) (print (apply run-check! args))
+    (and (#{5 6} (count args)) (= "--matrix" (first args)))
+    (run-matrix! (second args) (nth args 2) (nth args 3) (nth args 4) (nth args 5 nil))
+    (and (= 6 (count args)) (not (#{"--suite" "--matrix"} (first args))))
+    (print (apply run-check! args))
     (and (#{3 4} (count args)) (= "--suite" (first args)))
     (run-suite! (second args) (nth args 2) (nth args 3 nil))
     :else
@@ -303,7 +397,9 @@
             (str "usage: clojure proofs/reader-conditionals/verify.clj "
                  "SOURCE.uform DESTINATION.edn BACKEND MODE FORMAL-SPECS-ROOT LEAN-BINARY\n"
                  "   or: clojure proofs/reader-conditionals/verify.clj --suite "
-                 "FORMAL-SPECS-ROOT LEAN-BINARY [LEANCHECKER-BINARY]")
+                 "FORMAL-SPECS-ROOT LEAN-BINARY [LEANCHECKER-BINARY]\n"
+                 "   or: clojure proofs/reader-conditionals/verify.clj --matrix "
+                 "SOURCE.uform DESTINATIONS.edn FORMAL-SPECS-ROOT LEAN-BINARY [LEANCHECKER-BINARY]")
             {:argument-count (count args)}))))
 
 (apply -main *command-line-args*)

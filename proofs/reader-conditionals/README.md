@@ -10,12 +10,12 @@ clojure -J-Xmx2g -J-Xss5m -M proofs/reader-conditionals/verify.clj --suite \
   ../uniform-specs "$(command -v lean)" "$(command -v leanchecker)"
 ```
 
-The suite builds the shared model and [Receipt.lean](Receipt.lean) once
-in a temporary directory. [Audit.lean](Audit.lean) checks the eleven required
-theorems and the transitive axioms of every declaration in the receipt
-module. Supplying the optional final argument replays the compiled module
-and its imports in a fresh kernel. The runner removes temporary inputs
-and build products on success or failure.
+The runner builds the shared model and the implementation proofs in a
+temporary directory. [Audit.lean](Audit.lean) checks the required theorems
+and the transitive axioms of every declaration in those implementation
+modules. Supplying the optional final argument replays the complete import
+tree of [Implementation.lean](Implementation.lean) in a fresh kernel. The runner removes temporary
+inputs and build products on success or failure.
 
 To validate one source under a locked descriptor or the first destination
 in a matrix, supply its source path, descriptor file, backend, build mode,
@@ -38,7 +38,10 @@ cases cover unknown, unmatched and duplicate selectors, a missing version,
 conditional authority, splice shape and position, selected maps and bindings
 and unauthorized, unknown or unsupported declared targets. They also
 cover invalid metadata, reserved keys, single-form payloads and the order
-of failures in nested selections, maps and bindings. One span follows a
+of failures in nested selections, maps and bindings. A malformed or
+unknown operand must be diagnosed before backend support, and a valid
+but unsupported alternative still fails even when the first one matches.
+One span follows a
 multibyte UTF-8 comment.
 
 1. The runner invokes `read-views!` and the current SH03 entrypoint
@@ -71,6 +74,65 @@ multibyte UTF-8 comment.
    for absence of dependency loads, macro execution and artifact publication
    at the corresponding compiler boundaries.
 
+## Decimal version comparison
+
+[VersionRefinement.lean](VersionRefinement.lean) formalizes the decimal
+algorithm in [the Uniform reader](../../language/compiler/src/uniform/compiler/reader_conditionals.uform).
+For any two strings, `compareDecimalVersions_refines_parser` proves that
+the streaming digit and dot checks, zero removal, component length and
+lexicographic comparison and implicit zero padding give the shared
+parser's result. This includes rejection on either side. The code has
+no fixed-width limit on a numeric component.
+
+The theorem compares two Lean functions. It takes the reader algorithm
+as its subject. The Uniform source and its execution by the compiler
+are outside this proof. The [selector tests](../../bootstrap/clojure/test/uniform/reader/selectors_test.clj)
+exercise the actual Uniform functions with the shared corpus and long
+inputs. The separate receipt checks below compare real compilations.
+
+## Check a portable application
+
+Run a separate comparison on the checked scalar source route. The
+[example matrix](../../examples/reader-conditionals/portable-matrix.edn)
+requests JS with Node 20.10 and includes JVM 22 and JVM 23.
+
+```sh
+clojure -J-Xmx2g -J-Xss5m -M proofs/reader-conditionals/verify.clj --matrix \
+  examples/reader-conditionals/portable.uform \
+  examples/reader-conditionals/portable-matrix.edn \
+  ../uniform-specs "$(command -v lean)" "$(command -v leanchecker)"
+```
+
+1. The [matrix bridge](../../tools/uniform/reader/conditionals/matrix_bridge.clj)
+   rotates the locked requests through the real current-source application
+   constructor. Every destination is primary once. For this example that
+   means three requests and nine checked application constructions. The
+   runner never takes a saved application or receipt as input.
+2. Recompute the primary application ID with and without its portable
+   report. Compare every report against the independently rebuilt rows,
+   including source bytes, Core and application IDs, normalized destinations
+   and selected decisions. Replay both readers on each primary request.
+   Require the application's entire reader receipt to equal the active
+   C2 replay at the same canonical path. Check refusal when the projection
+   identity, first decision's original span or selected branch ID is removed.
+3. Recheck each application individually for its public signatures. Compare
+   one checked application per target, then replace the representative for
+   each additional version. [ReplacementSound.lean](ReplacementSound.lean)
+   proves the coverage argument for the replacement loop.
+   [MatrixReceipt.lean](MatrixReceipt.lean) checks these observations against
+   the finite matrix model, including the common source and module, exact
+   target coverage, distinct normalized descriptors and API agreement.
+4. Mutate observations to check that the comparison refuses a changed
+   source hash or public contract, a missing or repeated configuration and
+   a changed comparison result. This exercise needs multiple configurations
+   and a public export.
+
+This check covers the supplied support matrix. Its input boundary includes
+the production application constructor, its Core and MIR verification,
+the compiler's signature extraction and the transport of checked records
+to Lean. The comparison does not establish support for untested destinations
+or prove the entire type checker, host implementation or generated code.
+
 ## Trust boundary
 
 The [bridge](../../tools/uniform/reader/conditionals/proof_bridge.clj)
@@ -87,5 +149,5 @@ and the byte-to-C2 parse.
 
 This is translation validation for individual compiler invocations.
 The general laws of selection and projection live in the shared model.
-Tests in Uniform separately exercise phase ordering, portable checking,
-cache isolation and generated code.
+Tests in Uniform separately exercise phase ordering, refusal before
+publication, cache isolation and generated code.

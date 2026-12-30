@@ -195,8 +195,8 @@
     (symbol? value) (json-string (str value))
     (integer? value) (str value)
     (map? value) (str "{" (str/join "," (for [[key item] value]
-                                             (str (json-string (json-key key)) ":"
-                                                  (json-value item)))) "}")
+                                          (str (json-string (json-key key)) ":"
+                                               (json-value item)))) "}")
     (set? value) (json-value (vec (sort-by pr-str value)))
     (sequential? value) (str "[" (str/join "," (map json-value value)) "]")
     :else (throw (ex-info "value is outside the translation-check JSON domain"
@@ -243,7 +243,7 @@
             :platforms (mapv json-key (sort-by json-key (:platforms spec)))})
          (sort-by (comp json-key key) (:backends registry)))})
 
-(defn- descriptor-json [descriptor registry-revision]
+(defn descriptor-json [descriptor registry-revision]
   (let [platforms (:platforms descriptor)
         locked (if (contains? descriptor :locked?)
                  (:locked? descriptor)

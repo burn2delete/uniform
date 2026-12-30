@@ -1,0 +1,1 @@
+(defmacro m {:hygienic true} #?@(:jvm [[x]]) x)
