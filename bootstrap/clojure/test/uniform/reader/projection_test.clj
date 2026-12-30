@@ -141,6 +141,14 @@
     (is (= [:key :right] (get-in map-value [:edges :metadata])))
     (is (= :accepted (:status direct)))
     (is (= [:right :target] (get-in direct [:edges :wrapper])))
+    (doseq [leaf-kind [:integer :string :keyword :boolean :ratio]]
+      (let [rejection (invoke 'rc-project (assoc base :target (node leaf-kind))
+                              [:wrapper] {:choice choice})]
+        (is (= ["C2-METADATA" :target] ((juxt :id :form-id) rejection)))))
+    (is (= :accepted
+           (:status (invoke 'rc-project
+                            (assoc base :target (assoc (node :ratio) :deferred-ratio? true))
+                            [:wrapper] {:choice choice}))))
     (is (= "C2-METADATA" (:id invalid)))
     (is (= "C2-METADATA" (:id reserved)))
     (is (= :accepted (:status spliced)))

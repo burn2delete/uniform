@@ -39,7 +39,9 @@
     *destination* (when (or (nil? *subject*) (= (source-key path) *subject*))
                     *destination*)
     (and *request* *receipt-index* (= (source-key path) (:path *request*)))
-    (get-in @*receipt-index* [(:path *request*) :descriptor])))
+    (let [descriptor (get-in @*receipt-index* [(:path *request*) :descriptor])]
+      (when (or (nil? (:target *request*)) (= (:target *request*) (:target descriptor)))
+        descriptor))))
 
 (defn with-request
   "Scope a local command to its input. Defer inference until the reader sees
@@ -47,13 +49,17 @@
   [path target thunk]
   (if-let [key (source-key path)]
     (let [requested (or target (when (= key (:path *request*)) (:target *request*)))
+          request {:path key :target requested}
           locked (when (or (nil? *subject*) (= key *subject*)) *destination*)]
       (when (and requested locked (not= requested (:target locked)))
         (diagnostics/fail! "RC-TARGET" "Requested target differs from the build destination."
                            {:source-span {:source path} :stage :target-selection
                             :facts {:requested-target requested :descriptor locked}}))
-      (binding [*request* {:path key :target requested}
-                *receipt-index* (or *receipt-index* (atom {}))]
+      ;; Only an enclosing build or the same command may lend its receipts.
+      ;; A sibling request can change targets or omit a target altogether.
+      (binding [*request* request
+                *receipt-index* (if (and *receipt-index* (or locked (= request *request*)))
+                                  *receipt-index* (atom {}))]
         (thunk)))
     (thunk)))
 
@@ -86,13 +92,33 @@
     (select! 'rc-descriptor-validate [descriptor (registry) mode])
     nil {:descriptor descriptor :mode mode})))
 
+(defn supports-release?
+  "Compare a concrete destination version with an emitter's minimum release
+   using the same decimal ordering as reader selectors."
+  [version minimum]
+  (let [result (select! 'rc-version-compare [version (str minimum) :decimal])]
+    (and (= :accepted (:status result))
+         (not (neg? (:comparison result))))))
+
 (defn with-destination
   "Run under one validated destination and restore the prior target on exit."
-  [descriptor thunk]
-  (binding [*destination* (validate-destination! descriptor :local)
-            *subject* nil *matrix* [] *request* nil
-            *receipt-index* (or *receipt-index* (atom {}))]
-    (thunk)))
+  ([descriptor thunk] (with-destination nil descriptor thunk))
+  ([source-path descriptor thunk]
+   (let [validated (validate-destination! descriptor :local)
+         requested (when source-path (requested-target-for source-path))
+         bound (when source-path (destination-for source-path))]
+     (when (or (and requested (not= requested (:target validated)))
+               (and bound (not= bound validated)))
+       (diagnostics/fail!
+        (if (not= (or requested (:target bound)) (:target validated))
+          "RC-TARGET" "RC-DESCRIPTOR")
+        "An active C2 view must use the destination of its enclosing request."
+        {:stage :target-selection :source-span {:source source-path}
+         :facts {:requested-target requested :descriptor bound :replay-descriptor validated}}))
+     (binding [*destination* validated
+               *subject* nil *matrix* [] *request* nil
+               *receipt-index* (or *receipt-index* (atom {}))]
+       (thunk)))))
 
 (defn with-build
   "The first descriptor is the requested product. The remaining descriptors
@@ -108,8 +134,8 @@
       (thunk))))
 
 (defn local-destination
-  "Only the local JVM inherits machine facts. For a JS request the current
-   checked producer targets Node 20 and does not assume a destination OS."
+  "Local JVM, native and C destinations inherit recognized machine facts.
+   The checked JS producer targets Node 20 without assuming a destination OS."
   [target]
   (let [os (System/getProperty "os.name")
         system (cond (= os "Mac OS X") :macos
@@ -118,16 +144,18 @@
         arch (case (System/getProperty "os.arch")
                ("aarch64" "arm64") :arm64
                ("amd64" "x86_64") :x86-64
-               nil)]
+               nil)
+        host (cond-> {}
+               system (assoc system (re-find #"^[0-9]+(?:\.[0-9]+)*"
+                                             (System/getProperty "os.version")))
+               arch (assoc arch nil))]
     {:schema-version 1 :registry "uniform.platforms/1" :locked? false
      :target target
      :platforms
      (case target
-       :jvm (cond-> {:jvm (re-find #"^[0-9]+(?:\.[0-9]+)*"
-                                   (System/getProperty "java.version"))}
-              system (assoc system (re-find #"^[0-9]+(?:\.[0-9]+)*"
-                                            (System/getProperty "os.version")))
-              arch (assoc arch nil))
+       :jvm (assoc host :jvm (re-find #"^[0-9]+(?:\.[0-9]+)*"
+                                      (System/getProperty "java.version")))
+       (:native :c) (assoc host target nil)
        :js-ts {:js-ts nil :node "20"}
        {target nil})}))
 
@@ -212,8 +240,11 @@
 (defn- occurrence-graph [form-tree]
   (into {}
         (map (fn [{:keys [form-id children kind abbrev value]}]
-               [form-id {:kind kind :children children :abbrev abbrev
-                         :scalar (when (#{:keyword :symbol} kind) value)}]))
+               [form-id (cond-> {:kind kind :children children :abbrev abbrev
+                                 :scalar (when (#{:keyword :symbol} kind) value)}
+                          (= :ratio kind)
+                          (assoc :deferred-ratio? (= :uniform/deferred-ratio-literal
+                                                     (:artifact value))))]))
         form-tree))
 
 (defn- selector-datum [nodes id]

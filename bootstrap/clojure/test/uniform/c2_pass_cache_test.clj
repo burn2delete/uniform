@@ -1954,6 +1954,42 @@
       (is (= "RC-MAP" (try (read-at "21") nil
                            (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
 
+(deftest current-r2-reprojects-prior-views-under-the-enclosing-request
+  (let [path (.getCanonicalPath (java.io.File. "examples/reader-conditionals/codec.uform"))
+        source (slurp path :encoding "UTF-8")
+        current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+        project (requiring-resolve 'uniform.bootstrap/active-c2-reader-view)
+        with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+        with-request (requiring-resolve 'uniform.reader.conditionals/with-request)
+        with-receipts (requiring-resolve 'uniform.reader.conditionals/with-receipts)
+        receipt-for (requiring-resolve 'uniform.reader.conditionals/receipt-for)
+        jvm (r2-jvm-destination "22")
+        prior (with-build path [jvm] :reproducible #(current path))
+        raw (:full-c2-artifact prior)
+        refusal (fn [destination]
+                  (try (project path source raw destination) nil
+                       (catch clojure.lang.ExceptionInfo e (:id (ex-data e)))))]
+    (is (= jvm (get-in prior [:reader-selection :descriptor])))
+    (with-receipts
+      (fn []
+        (doseq [target [:jvm :js-ts :jvm]]
+          (with-request path target
+            (fn []
+              (let [view (project path source prior)
+                    selected (:reader-selection view)]
+                (is (= target (get-in selected [:descriptor :target])))
+                (is (= selected (receipt-for path source)))
+                (is (= (:artifact-id raw) (:source-artifact-id selected)))
+                (is (= (if (= target :jvm) 0 1) (get-in selected [:decisions 1 :index])))
+                (when (= target :js-ts)
+                  (is (= "RC-TARGET" (refusal jvm)))
+                  (is (= selected (receipt-for path source))))))))))
+    (with-build path [jvm] :reproducible
+      (fn []
+        (is (= "RC-DESCRIPTOR" (refusal (r2-jvm-destination "21"))))
+        (is (nil? (receipt-for path source)))
+        (is (= (:artifact-id prior) (:artifact-id (project path source raw))))))))
+
 (deftest current-r2-cache-keeps-raw-c2-independent-from-selection
   (with-temporary-directory [directory]
     (let [source-path (.getCanonicalPath

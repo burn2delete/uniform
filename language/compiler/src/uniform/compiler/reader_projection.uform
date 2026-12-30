@@ -246,12 +246,19 @@
         (if (= :list kind) (> (count children) 0)
           (if (= :map kind) (rc-metadata-map-valid? nodes edges id) false))))))
 
+(defn rc-metadata-target? [nodes id]
+  (let [kind (rc-kind nodes id)]
+    (if (= :ratio kind) (= true (get (get nodes id) :deferred-ratio?))
+      (contains? #{:symbol :list :vector :map :set :abbreviation :metadata-wrapper} kind))))
+
 (defn rc-check-container [nodes edges id quoted]
   (let [children (get edges id) kind (rc-kind nodes id)]
     (if (= :metadata-wrapper kind)
       (if (= 2 (count children))
-        (let [metadata-id (first children)]
-          (if (rc-metadata-valid? nodes edges metadata-id) nil
+        (let [metadata-id (first children) target (second children)]
+          (if (rc-metadata-valid? nodes edges metadata-id)
+            (if (rc-metadata-target? nodes target) nil
+              (rc-fail "C2-METADATA" target "Select a target that can carry metadata."))
             (rc-fail "C2-METADATA" metadata-id
                      "Selected metadata must be a keyword, symbol, nonempty list, or valid metadata map.")))
         (rc-fail "C2-METADATA" id

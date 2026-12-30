@@ -56,6 +56,55 @@
 (def ^:private jvm-dispatch
   "#?(:jvm/v22 exact [:jvm/v21 _] modern [:jvm/v17 _] compatible :jvm legacy :default portable)")
 
+(deftest local-native-selection-uses-only-known-host-facts
+  (let [host (dissoc (:platforms (rc/local-destination :jvm)) :jvm)
+        expected-os (case (System/getProperty "os.name")
+                      "Linux" :linux
+                      "Mac OS X" :macos
+                      (if (str/starts-with? (System/getProperty "os.name") "Windows")
+                        :windows :unknown))
+        source "#?(:linux :linux :macos :macos :windows :windows :default :unknown)"]
+    (is (= {:js-ts nil :node "20"} (:platforms (rc/local-destination :js-ts))))
+    (doseq [target [:c :native]]
+      (let [inferred (rc/local-destination target)
+            locked (assoc inferred :locked? true :platforms {target nil})
+            local (rc/with-request path target #(rc/read-views! path source))]
+        (is (false? (:locked? inferred)))
+        (is (= (assoc host target nil) (:platforms inferred)))
+        (is (= [expected-os] (:parsed-values local)))
+        (is (= [:unknown] (selected locked source)))
+        (is (= locked (get-in (read-at locked source) [:reader-selection :descriptor])))))))
+
+(deftest local-requests-in-a-shared-scope-never-reuse-a-different-destination
+  (let [source (str "(ns reader.scope (:targets #{:jvm :js-ts})) "
+                    "#?(:jvm (def chosen :jvm) :js-ts (def chosen :js-ts))")
+        at (fn [target]
+             (rc/with-request path target
+               (fn []
+                 (let [view (rc/read-views! path source)
+                       selected (rc/selected-destination-for path)]
+                   (is (= target (:target selected)))
+                   (is (= selected (get-in view [:reader-selection :descriptor])))
+                   (is (= selected (:descriptor (rc/receipt-for path source))))
+                   (last (:parsed-values view))))))]
+    (rc/with-receipts
+      (fn []
+        (is (= '(def chosen :jvm) (at :jvm)))
+        (is (= '(def chosen :js-ts) (at :js-ts)))
+        (is (= '(def chosen :jvm) (at :jvm)))
+        (rc/with-request path :jvm
+          (fn []
+            (rc/read-views! path source)
+            (let [before (rc/receipt-for path source)]
+              (is (= '(def chosen :js-ts) (at :js-ts)))
+              (is (= before (rc/receipt-for path source))))))
+        ;; A targetless request cannot implicitly choose the preceding target.
+        (is (= "RC-TARGET"
+               (try
+                 (rc/with-request path nil #(rc/read-views! path source))
+                 nil
+                 (catch clojure.lang.ExceptionInfo e (:id (ex-data e))))))))))
+
 (deftest requested-version-table
   (doseq [[version implementation] [["11" 'legacy] ["17" 'compatible]
                                     ["20" 'compatible] ["21" 'modern]

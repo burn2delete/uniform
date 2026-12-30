@@ -10,11 +10,11 @@
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@7bcdafa. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@10fd526. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "e679332eda877e6a64e64d0c22d2d3935318ea8ed12f2e06149658ebce8dc067"
+    (is (= "eec71c2859374c1df13261542094ef27d55030fd4dafe621a46fe00f1b3d6317"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -112,7 +112,13 @@
   (walk/postwalk
    (fn [node]
      (case (:kind node)
-       :metadata-wrapper (:target node)
+       :metadata-wrapper
+       (let [annotation (:annotation node)
+             fields (cond
+                      (keyword? annotation) {annotation true}
+                      (= :map (:kind annotation)) (apply hash-map (:forms annotation))
+                      :else {:type annotation})]
+         (vary-meta (:target node) merge fields))
        :quote (list 'quote (:datum node))
        node))
    form))
@@ -131,5 +137,12 @@
           (if (= :rejected (:status expect))
             (do (is (= (:id expect) (:id outcome)))
                 (is (map? (:source-span outcome))))
-            (do (is (some? (:reader-selection outcome)))
-                (is (= [(fixture-value (:tree expect))] (:parsed-values outcome))))))))))
+            (let [expected [(fixture-value (:tree expect))]
+                  observed (:parsed-values outcome)]
+              (is (some? (:reader-selection outcome)))
+              (is (= expected observed))
+              ;; Value equality ignores metadata, including on selected operators.
+              (doseq [[wanted actual] (map vector (tree-seq coll? seq expected)
+                                                  (tree-seq coll? seq observed))
+                      :when (seq (meta wanted))]
+                (is (= (meta wanted) (meta actual)))))))))))

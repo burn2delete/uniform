@@ -545,6 +545,89 @@
    :tree {:kind :conditional :branches [{:selector :jvm :value ok}
                                        {:selector :default :value {:kind :map :forms [:dangling]}}]}
    :expect {:status :rejected :id "RC-MAP"}}
+  {:id "earlier-binding-error-before-later-unmatched-choice"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[(let [#?@(:jvm [x])] x) #?(:js-ts lost)]"
+   :tree [(let [{:kind :splice :branches [{:selector :jvm :value [x]}]}] x)
+          {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "earlier-map-error-before-later-unmatched-choice"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[{#?@(:jvm [:orphan])} #?(:js-ts lost)]"
+   :tree [{:kind :map :forms [{:kind :splice :branches [{:selector :jvm :value [:orphan]}]}]}
+          {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "nested-splice-can-insert-binding-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [#?@(:jvm [x 1]) y x])] y)"
+   :tree (let [{:kind :splice
+                :branches [{:selector :jvm
+                            :value [{:kind :splice :branches [{:selector :jvm :value [x 1]}]}
+                                    y x]}]}] y)
+   :expect {:status :accepted :tree (let [x 1 y x] y)}}
+  {:id "conditional-payload-retains-single-form-slot"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?(:jvm #?@(:jvm [a b]))]"
+   :tree [{:kind :conditional
+           :branches [{:selector :jvm
+                       :value {:kind :splice :branches [{:selector :jvm :value [a b]}]}}]}]
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "selected-metadata-value-replaces-raw-alternatives"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^{:label #?(:jvm :active :default :inactive)} f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :map
+                       :forms [:label {:kind :conditional
+                                       :branches [{:selector :jvm :value :active}
+                                                  {:selector :default :value :inactive}]}]}
+          :target f}
+   :expect {:status :accepted
+            :tree {:kind :metadata-wrapper
+                   :annotation {:kind :map :forms [:label :active]} :target f}}}
+  {:id "unselected-metadata-cannot-replace-a-reader-identity"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?(:jvm :active :default :uniform.reader/form-id) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :conditional
+                       :branches [{:selector :jvm :value :active}
+                                  {:selector :default :value :uniform.reader/form-id}]}
+          :target f}
+   :expect {:status :accepted :tree {:kind :metadata-wrapper :annotation :active :target f}}}
+  {:id "reserved-key-rejected-in-selected-metadata-map"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^{#?(:jvm :uniform.reader/form-id :default :active) 1} f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :map
+                       :forms [{:kind :conditional
+                                :branches [{:selector :jvm :value :uniform.reader/form-id}
+                                           {:selector :default :value :active}]} 1]}
+          :target f}
+   :expect {:status :rejected :id "C2-METADATA"}}
+  {:id "metadata-itself-has-one-slot"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?@(:jvm [:active]) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :splice :branches [{:selector :jvm :value [:active]}]}
+          :target f}
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "conditional-metadata-needs-a-valid-selected-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?(:jvm 17 :default :active) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :conditional
+                       :branches [{:selector :jvm :value 17}
+                                  {:selector :default :value :active}]}
+          :target f}
+   :expect {:status :rejected :id "C2-METADATA"}}
+  {:id "selected-metadata-target-must-carry-an-annotation"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^:active #?(:jvm 17 :default f)"
+   :tree {:kind :metadata-wrapper
+          :annotation :active
+          :target {:kind :conditional
+                   :branches [{:selector :jvm :value 17}
+                              {:selector :default :value f}]}}
+   :expect {:status :rejected :id "C2-METADATA"}}
   {:id "selected-metadata-operator-requires-one-binding-vector"
    :descriptor :jvm-20 :mode :reproducible
    :source "(^:m #?(:jvm let :default f) #?@(:jvm [[x 1]]) x)"

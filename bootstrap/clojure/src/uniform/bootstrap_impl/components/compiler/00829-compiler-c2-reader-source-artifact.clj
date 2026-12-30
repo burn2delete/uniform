@@ -226,14 +226,16 @@
                            'uniform.reader.conditionals/destination-for))
         descriptor (when dispatch?
                      (or descriptor
-                         (get-in c2-artifact [:reader-selection :descriptor])
-                         (destination-for source-path)))
+                         (destination-for source-path)
+                         (when-not ((requiring-resolve
+                                     'uniform.reader.conditionals/current-request?) source-path)
+                           (get-in c2-artifact [:reader-selection :descriptor]))))
         selected-products
         (if-not dispatch?
           products
           (if descriptor
             ((requiring-resolve 'uniform.reader.conditionals/with-destination)
-             descriptor #(select-products! source-path source-text products))
+             source-path descriptor #(select-products! source-path source-text products))
             (select-products! source-path source-text products)))
         selection (:reader-selection selected-products)]
     (if-not selection
