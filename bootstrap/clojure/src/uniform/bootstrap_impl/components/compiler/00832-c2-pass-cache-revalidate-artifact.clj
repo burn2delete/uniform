@@ -236,16 +236,24 @@
    Its output is never supplied to SH03 or used as selection evidence."
   [path bytes]
   (let [text (sh03-reader-strict-source-text! path path bytes)]
-    (and (.contains ^String text "#?")
-         (try
-           (some #(contains? #{:reader-conditional-open :reader-splice-open} (:kind %))
-                 (:tokens (stage1-reader-token-stream path text (stage1-reader-table)
-                                                       standard-reader-options)))
-           (catch clojure.lang.ExceptionInfo error
-             ;; Let the actual reader diagnose possible malformed dispatch.
-             (if (= :stage1-reader-execution (:diagnostic-family (ex-data error)))
-               true
-               (throw error)))))))
+    (when (.contains ^String text "#?")
+      (let [table (stage1-reader-table)
+            dispatch? (fn [source]
+                        (some #(contains? #{:reader-conditional-open :reader-splice-open} (:kind %))
+                              (:tokens (stage1-reader-token-stream path source table
+                                                                  standard-reader-options))))]
+        (try
+          (dispatch? text)
+          (catch clojure.lang.ExceptionInfo error
+            ;; A failure is not evidence of dispatch. Check only tokens
+            ;; completed before the bad token, then let the chosen SH03
+            ;; owner diagnose the original, unmodified byte snapshot.
+            (let [data (ex-data error)
+                  start (get-in data [:source-span :start :char])]
+              (if (and (= :stage1-reader-execution (:diagnostic-family data))
+                       (integer? start) (<= 0 start (count text)))
+                (dispatch? (subs text 0 start))
+                (throw error)))))))))
 
 (defn- scoped-c2-reader-result!
   "Choose an owner over one byte snapshot. Only an authenticated selection

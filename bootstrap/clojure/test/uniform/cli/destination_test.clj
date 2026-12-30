@@ -170,6 +170,11 @@
     (try
       (doseq [[source owner] [["(def x 1)" nil]
                               ["; #?@(:jvm [x])\n\"#?(:jvm x)\"" nil]
+                              ["; #?(:jvm x)\n#unsupported" nil]
+                              ["\"unfinished #?(:jvm x)" nil]
+                              ["\"#?@\" 4 #unsupported" nil]
+                              ["#?(:jvm 7 :default #unsupported)" current]
+                              ["#?@(:jvm [\"unfinished" current]
                               ["#? ; gap\n(:jvm 1 :default 2)" current]
                               ["[#?@(:jvm [1])]" current]
                               ["#?(:jvm)" current]]
