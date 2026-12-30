@@ -56,8 +56,53 @@
                         :build-host :macos}
   :jvm-unknown-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
                          :platforms {:jvm "21" :cuda nil} :locked? true}
+  :unknown-target {:schema-version 1 :registry "uniform.platforms/1" :target :cuda
+                   :platforms {:cuda nil} :locked? true}
+  :non-keyword-target {:schema-version 1 :registry "uniform.platforms/1" :target "jvm"
+                       :platforms {:jvm "21"} :locked? true}
   :unsupported-target {:schema-version 1 :registry "uniform.platforms/1" :target :wasm
                        :platforms {:wasm "1"} :locked? true}}
+
+ :registry-cases
+ [{:id "registry-closed-top-level-record"
+   :mutation [:set [:unexpected] true]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-revision"
+   :mutation [:set [:revision] ""]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-platform-map"
+   :mutation [:set [:platforms] {}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-backend-map"
+   :mutation [:set [:backends] {}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-platform-names-are-unqualified"
+   :mutation [:set [:platforms :example/os] {:dimension :os :scheme :decimal}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-default-is-not-a-platform-name"
+   :mutation [:set [:platforms :default] {:dimension :platform :scheme :decimal}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-platform-record-is-closed"
+   :mutation [:set [:platforms :jvm :label] "JVM"]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-record-is-closed"
+   :mutation [:set [:backends :jvm :description] "extra"]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-selector-must-be-registered"
+   :mutation [:include [:backends :jvm :selectors] :unregistered]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-platforms-are-subset-of-selectors"
+   :mutation [:exclude [:backends :jvm :selectors] :linux]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-includes-its-target-selector"
+   :mutation [:exclude [:backends :jvm :selectors] :jvm]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-includes-its-target-platform"
+   :mutation [:exclude [:backends :jvm :platforms] :jvm]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-platforms-exclude-other-targets"
+   :mutation [:include [:backends :jvm :platforms] :js-ts]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}]
 
  :version-cases
  [{:id "version-normalizes-trailing-zeroes" :input "20.10.0"
@@ -71,6 +116,13 @@
    :expect {:status :accepted
             :normalized "999999999999999999999999999999999999999999999999.10"}}
   {:id "version-components-compare-numerically" :left "20.9" :right "20.10"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-arbitrary-magnitude-components-compare-numerically"
+   :left "18446744073709551616.9" :right "18446744073709551616.10"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-arbitrary-magnitude-components-order-by-length"
+   :left "999999999999999999999999999999999999999999999999.0"
+   :right "1000000000000000000000000000000000000000000000000.0"
    :expect {:status :accepted :comparison -1}}
   {:id "version-trailing-zeroes-compare-equal" :left "20.10" :right "20.10.0"
    :expect {:status :accepted :comparison 0}}
@@ -103,6 +155,10 @@
    :expect {:status :rejected :id "RC-DESCRIPTOR"}}
   {:id "descriptor-rejects-unknown-platform" :descriptor :jvm-unknown-platform
    :mode :reproducible :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "descriptor-rejects-unknown-target" :descriptor :unknown-target
+   :mode :reproducible :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "descriptor-rejects-non-keyword-target" :descriptor :non-keyword-target
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
   {:id "descriptor-rejects-known-target-without-backend" :descriptor :unsupported-target
    :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}]
 
@@ -347,7 +403,74 @@
    :mode :reproducible :branches [{:selector [[:node] :linux]}
                                   {:selector :default}]
    :values [:mixed :portable]
-   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "unknown-namespaced-platform-precedes-malformed-version"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :cuda/v20.x} {:selector :default}]
+   :values [:unknown :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-namespaced-wildcard-platform-precedes-malformed-version"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:cuda/v20.x _]} {:selector :default}]
+   :values [:unknown :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "namespaced-selector-without-v-prefix-is-selector-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/release} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "exact-selector-empty-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "exact-selector-malformed-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v20.x} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "wildcard-empty-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:jvm/v _]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "wildcard-malformed-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:jvm/v20.x _]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "compound-malformed-version-is-version-error"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[:jvm/v20.x _] :linux]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "mixed-vector-precedes-malformed-wildcard-version"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[:jvm/v20.x _] [:linux]]} {:selector :default}]
+   :values [:mixed :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "nested-default-is-selector-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:default]]} {:selector :default}]
+   :values [:nested-default :fallback]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "repeated-operands-in-compound-are-preserved"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :linux]} {:selector :default}]
+   :values [:repeated-linux :fallback]
+   :expect {:status :accepted :index 0 :value :repeated-linux}}
+  {:id "duplicate-whole-compound-selector-is-rejected"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :arm64]} {:selector [:linux :arm64]}
+              {:selector :default}]
+   :values [:first :second :fallback]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "earlier-compound-beats-later-matching-simple-group"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :arm64]} {:selector :jvm}
+              {:selector :default}]
+   :values [:compound :simple :fallback]
+   :expect {:status :accepted :index 0 :value :compound}}]
 
  :permutation-properties
  [{:id "all-jvm-simple-selector-permutations"

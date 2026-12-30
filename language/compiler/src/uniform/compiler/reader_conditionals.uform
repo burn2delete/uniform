@@ -31,10 +31,31 @@
  (contains? #{:arch :hardware :runtime :os :target :platform} value))
 
 (defn
+ rc-string-index-of
+ [value target]
+ (loop
+  [remaining value index 0]
+  (if
+   (= (count remaining) 0)
+   nil
+   (if
+    (= (str (first remaining)) target)
+    index
+    (recur (rest remaining) (+ index 1))))))
+
+(defn
+ rc-keyword-slash-index
+ [value]
+ (rc-string-index-of (str value) "/"))
+
+(defn
  rc-platform-record-valid?
  [platform record]
  (if
-  (if (keyword? platform) (map? record) false)
+  (if (keyword? platform)
+    (if (= :default platform) false
+      (if (= nil (rc-keyword-slash-index platform)) (map? record) false))
+    false)
   (if
    (= (set (keys record)) #{:dimension :scheme})
    (if
@@ -60,6 +81,21 @@
      false)))
   false))
 
+(defn rc-backend-facts-valid? [backend record platforms]
+  (let [facts (get record :platforms)
+        selectors (get record :selectors)]
+    (if (contains? facts backend)
+      (loop [remaining (vec facts)]
+        (if (= 0 (count remaining))
+          true
+          (let [fact (first remaining)]
+            (if (contains? selectors fact)
+              (if (= :target (get (get platforms fact) :dimension))
+                (if (= fact backend) (recur (rest remaining)) false)
+                (recur (rest remaining)))
+              false))))
+      false)))
+
 (defn
  rc-backend-record-valid?
  [backend record platforms]
@@ -77,10 +113,7 @@
       (contains? platforms backend)
       (= :target (get (get platforms backend) :dimension))
       false)
-     (if
-      (contains? (get record :selectors) backend)
-      (contains? (get record :platforms) backend)
-      false)
+     (rc-backend-facts-valid? backend record platforms)
      false)
     false)
    false)
@@ -91,7 +124,7 @@
     (if (= (set (keys registry))
            #{:schema-version :revision :platforms :backends})
       (if (= (get registry :schema-version) 1)
-        (if (string? (get registry :revision))
+        (if (if (string? (get registry :revision)) (> (count (get registry :revision)) 0) false)
           (if (map? (get registry :platforms))
             (if (map? (get registry :backends))
               (let [platforms (get registry :platforms)
@@ -359,19 +392,6 @@
     "Version cannot be compared under this platform scheme."))))
 
 (defn
- rc-string-index-of
- [value target]
- (loop
-  [remaining value index 0]
-  (if
-   (= (count remaining) 0)
-   nil
-   (if
-    (= (str (first remaining)) target)
-    index
-    (recur (rest remaining) (+ index 1))))))
-
-(defn
  rc-string-slice
  [value start end]
  (loop
@@ -386,11 +406,6 @@
      (if (>= index start) (< index end) false)
      (str result (first remaining))
      result)))))
-
-(defn
- rc-keyword-slash-index
- [value]
- (rc-string-index-of (str value) "/"))
 
 (defn
  rc-keyword-namespace
@@ -439,7 +454,7 @@
    (rc-reject "RC-UNKNOWN" "Selector names an unregistered platform.")
    (if
     (if
-     (> (count version-name) 1)
+     (> (count version-name) 0)
      (= (rc-string-slice version-name 0 1) "v")
      false)
     (let
@@ -455,9 +470,7 @@
         :platform platform,
         :version-kind :exact,
         :version (get normalized :normalized)}}
-      (rc-reject
-       "RC-SELECTOR"
-       "Version selector syntax is malformed.")))
+      normalized))
     (rc-reject
      "RC-SELECTOR"
      "Namespaced selector must use a platform version.")))))
@@ -470,13 +483,12 @@
   (if
    (if (= nil (rc-keyword-namespace value)) false true)
    (rc-selector-version value registry)
-   (if
-    (contains? (get registry :platforms) value)
-    {:status :accepted,
-     :selector {:kind :platform, :platform value, :version-kind :any}}
-    (rc-reject
-     "RC-UNKNOWN"
-     "Selector names an unregistered platform.")))
+   (if (= :default value)
+     (rc-reject "RC-SELECTOR" "Default is only valid as the last pair selector.")
+     (if (contains? (get registry :platforms) value)
+       {:status :accepted
+        :selector {:kind :platform :platform value :version-kind :any}}
+       (rc-reject "RC-UNKNOWN" "Selector names an unregistered platform."))))
   (rc-reject
    "RC-SELECTOR"
    "Selector must be a registered platform keyword or wildcard.")))
@@ -532,71 +544,39 @@
     (recur (rest remaining))
     false))))
 
-(defn
- rc-selector-children-unique?
- [children]
- (loop
-  [index 0 seen #{}]
-  (if
-   (= index (count children))
-   true
-   (let
-    [child (nth children index)]
-    (if
-     (contains? seen child)
-     false
-     (if
-      (rc-selector-children-unique? (get child :children []))
-      (recur (+ index 1) (conj seen child))
-      false))))))
+; A duplicate is a second normalized choice at the branch level. A
+; compound's ordered operands are retained even when they repeat.
+(defn rc-parse-selector [raw registry]
+  (if (keyword? raw)
+    (rc-selector-atom raw registry)
+    (if (vector? raw)
+      (if (= (count raw) 0)
+        (rc-reject "RC-SELECTOR" "Selector vectors cannot be empty.")
+        (if (rc-wildcard-pair? raw)
+          (let [parsed (rc-selector-version (first raw) registry)]
+            (if (= :accepted (get parsed :status))
+              {:status :accepted
+               :selector (assoc (get parsed :selector)
+                                :version-kind :inclusive-minimum)}
+              parsed))
+          (let [kind (if (rc-vector-all-atomic? raw) :and
+                       (if (rc-vector-all-nested? raw) :or nil))]
+            (if (= nil kind)
+              (rc-reject "RC-SELECTOR"
+                         "Selector vectors cannot mix atoms and nested vectors.")
+              (loop [remaining raw children []]
+                (if (= 0 (count remaining))
+                  {:status :accepted :selector {:kind kind :children children}}
+                  (let [parsed (rc-parse-selector (first remaining) registry)]
+                    (if (= :accepted (get parsed :status))
+                      (recur (rest remaining) (conj children (get parsed :selector)))
+                      parsed))))))))
+      (rc-reject "RC-SELECTOR" "Selector must be a keyword or nonempty vector."))))
 
 (defn rc-selector-compile [raw-selector registry]
   (if (rc-registry-valid? registry)
-    (if (keyword? raw-selector)
-      (rc-selector-atom raw-selector registry)
-      (if (vector? raw-selector)
-        (if (= (count raw-selector) 0)
-          (rc-reject "RC-SELECTOR" "Selector vectors cannot be empty.")
-          (if (rc-wildcard-pair? raw-selector)
-            (let [parsed (rc-selector-version (first raw-selector) registry)]
-              (if (= :accepted (get parsed :status))
-                {:status :accepted
-                 :selector (assoc (get parsed :selector)
-                                  :version-kind :inclusive-minimum)}
-                parsed))
-            (if (rc-vector-all-atomic? raw-selector)
-              (loop [remaining raw-selector children []]
-                (if (= (count remaining) 0)
-                  (if (rc-selector-children-unique? children)
-                    {:status :accepted :selector {:kind :and :children children}}
-                    (rc-reject "RC-DUPLICATE"
-                               "Compound selector repeats a canonical member."))
-                  (let [raw (first remaining)
-                        parsed (if (keyword? raw)
-                                 (rc-selector-atom raw registry)
-                                 (rc-selector-compile raw registry))]
-                    (if (= :accepted (get parsed :status))
-                      (recur (rest remaining)
-                             (conj children (get parsed :selector)))
-                      parsed))))
-              (if (rc-vector-all-nested? raw-selector)
-                (loop [remaining raw-selector children []]
-                  (if (= (count remaining) 0)
-                    (if (rc-selector-children-unique? children)
-                      {:status :accepted :selector {:kind :or :children children}}
-                      (rc-reject "RC-DUPLICATE"
-                                 "Compound selector repeats a canonical alternative."))
-                    (let [parsed (rc-selector-compile (first remaining) registry)]
-                      (if (= :accepted (get parsed :status))
-                        (recur (rest remaining)
-                               (conj children (get parsed :selector)))
-                        parsed))))
-                (rc-reject "RC-SELECTOR"
-                           "Selector vectors cannot mix atoms and nested vectors.")))))
-        (rc-reject "RC-SELECTOR"
-                   "Selector must be a keyword or nonempty vector.")))
-    (rc-reject "RC-DESCRIPTOR"
-               "Platform registry is malformed or unsupported.")))
+    (rc-parse-selector raw-selector registry)
+    (rc-reject "RC-DESCRIPTOR" "Platform registry is malformed or unsupported.")))
 
 (defn
  rc-selector-platforms
@@ -912,7 +892,7 @@
               index
               "Default branch must be last.")
              (let
-              [parsed (rc-selector-compile selector registry)]
+              [parsed (rc-parse-selector selector registry)]
               (if
                (if (= :accepted (get parsed :status)) false true)
                (assoc

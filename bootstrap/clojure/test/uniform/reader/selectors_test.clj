@@ -10,11 +10,11 @@
             [uniform.reader.selectors :as selectors]))
 
 (defn- read-shared-fixtures []
-  ;; Pinned byte-for-byte snapshot of uniform-specs@10fd526. A standalone
+  ;; Pinned byte-for-byte snapshot of uniform-specs@6ea4969. A standalone
   ;; checkout runs the same cases as a coordinated build.
   (let [snapshot (slurp "contracts/reader-conditionals-cases.edn" :encoding "UTF-8")
         root (System/getProperty "uniform.specs.root")]
-    (is (= "eec71c2859374c1df13261542094ef27d55030fd4dafe621a46fe00f1b3d6317"
+    (is (= "f82c5a5bdac1eb425dab9200e40c2e6e67ad30dedb4907df3b7cefb9a6659f66"
            (digest/sha256-hex snapshot)))
     (when root
       (doseq [[shared local] [["fixtures/cases.edn" "reader-conditionals-cases.edn"]
@@ -78,35 +78,28 @@
 
 (deftest simple-selector-priority-is-independent-of-declaration-order
   (let [fixtures (read-shared-fixtures)
-        registry (edn/read-string (slurp "contracts/reader-platforms.edn" :encoding "UTF-8"))
-        wildcard (symbol "_")
-        v17 [:jvm/v17 wildcard]
-        v21 [:jvm/v21 wildcard]
-        declarations [:jvm v17 v21 :jvm/v22]
-        expected-by-descriptor
-        [[:jvm-11 :jvm :bare-platform]
-         [:jvm-17 v17 :inclusive-minimum]
-         [:jvm-20 v17 :inclusive-minimum]
-         [:jvm-21 v21 :inclusive-minimum]
-         [:jvm-22 :jvm/v22 :exact]
-         [:jvm-23 v21 :inclusive-minimum]]]
-    (is (= 24 (count (permutations declarations))))
-    (doseq [order (permutations declarations)
-            [descriptor-id expected-selector expected-strategy] expected-by-descriptor]
-      (testing (str descriptor-id " order=" order)
-        (let [branches (mapv (fn [selector] {:selector selector}) order)
-              expected-index (first (keep-indexed
-                                     (fn [index selector]
-                                       (if (= selector expected-selector) index nil))
-                                     order))
-              result (selectors/invoke!
-                      'rc-select-branches
-                      [branches (get-in fixtures [:descriptors descriptor-id]) registry])]
-          (is (= {:status :accepted
-                  :index expected-index
-                  :selector expected-selector
-                  :strategy expected-strategy}
-                 (result-view {:status nil :index nil :selector nil :strategy nil} result))))))))
+        registry (selectors/registry)
+        strategies {:legacy :bare-platform :compatible :inclusive-minimum
+                    :modern :inclusive-minimum :exact :exact}]
+    (is (= 2 (count (:permutation-properties fixtures))))
+    (doseq [{:keys [id descriptor-prefix platforms selectors expected-by-version
+                    requested-versions permutation-count]} (:permutation-properties fixtures)]
+      (let [orders (permutations selectors)]
+        (is (= 24 permutation-count (count (distinct orders))))
+        (doseq [order orders
+                version requested-versions]
+          (testing (str id " requested=" version " order=" (mapv :selector order))
+            (let [expected (get expected-by-version version)
+                  index (first (keep-indexed (fn [i row] (when (= expected (:value row)) i)) order))
+                  descriptor (assoc descriptor-prefix :platforms (assoc platforms :jvm version))
+                  result (selectors/invoke! 'rc-select-branches [(vec order) descriptor registry])]
+              (is (= {:status :accepted
+                      :index index
+                      :value expected
+                      :selector (:selector (nth order index))
+                      :strategy (get strategies expected)}
+                     (result-view {:status nil :index nil :value nil :selector nil :strategy nil}
+                                  result))))))))))
 
 (defn- fixture-value [form]
   (walk/postwalk
@@ -146,3 +139,49 @@
                                                   (tree-seq coll? seq observed))
                       :when (seq (meta wanted))]
                 (is (= (meta wanted) (meta actual)))))))))))
+
+(defn- mutate-registry [registry [operation path value]]
+  (case operation
+    :set (assoc-in registry path value)
+    :include (update-in registry path conj value)
+    :exclude (update-in registry path disj value)))
+
+(deftest closed-registry-rejects-inconsistent-support-sets
+  (let [registry (selectors/registry)
+        fixtures (read-shared-fixtures)
+        check #(selectors/invoke! 'rc-registry-validate [%])]
+    (is (seq (:registry-cases fixtures)))
+    (doseq [case (:registry-cases fixtures)]
+      (testing (:id case)
+        (let [mutated (mutate-registry registry (:mutation case))]
+          (check-case! case (check mutated))
+          (check-case! case (selectors/invoke!
+                             'rc-descriptor-validate
+                             [(get-in fixtures [:descriptors :jvm-20]) mutated :reproducible])))))
+    (let [extended (-> registry
+                       (assoc :revision "uniform.platforms/test")
+                       (assoc-in [:platforms :extra-os] {:dimension :os :scheme :decimal})
+                       (update-in [:backends :jvm :selectors] conj :extra-os)
+                       (update-in [:backends :jvm :platforms] conj :extra-os))]
+      (is (= :accepted (:status (check extended))))
+      (is (= :accepted
+             (:status (selectors/invoke! 'rc-selector-compile [:extra-os extended])))))))
+
+(deftest compound-operand-order-and-diagnostic-classes
+  (let [registry (selectors/registry)
+        parse #(selectors/invoke! 'rc-selector-compile [% registry])
+        both (parse '[:jvm/v21 :jvm/v21.0])
+        either (parse '[[:linux] [:linux]])]
+    (doseq [[operator result] [[:and both] [:or either]]]
+      (let [children (get-in result [:selector :children])]
+        (is (= :accepted (:status result)))
+        (is (= operator (get-in result [:selector :kind])))
+        (is (= 2 (count children)))
+        (is (= (first children) (second children)))))
+    (doseq [[selector code] [['[:jvm/v20.x _] "RC-VERSION"]
+                             ['[[:jvm/v20.x _] :linux] "RC-VERSION"]
+                             [:jvm/v "RC-VERSION"]
+                             [:jvm/major "RC-SELECTOR"]
+                             [:unknown/v20.x "RC-UNKNOWN"]
+                             [[:default :linux] "RC-SELECTOR"]]]
+      (is (= code (:id (parse selector))) (pr-str selector)))))
