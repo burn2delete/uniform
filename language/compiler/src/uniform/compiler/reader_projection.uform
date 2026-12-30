@@ -67,6 +67,13 @@
 (defn rc-protected? [key]
   (contains? #{:profile :profiles :target :targets :providers :capabilities :safety} key))
 
+; Splice children join the alternatives in source order. The visitor
+; reverses the resulting sequence exactly once when pushing its stack.
+(defn rc-append-alternatives [out children]
+  (loop [result out i 0]
+    (if (= i (count children)) result
+      (recur (conj result (get children i)) (+ i 1)))))
+
 ; Inspect all alternatives capable of introducing a declaration, even
 ; an inactive or spliced one. Expression bodies are opaque here.
 (defn rc-alternatives [nodes id]
@@ -76,11 +83,11 @@
         (let [body (get pairs i)]
           (recur
             (if (= :reader-splice (rc-kind nodes id))
-              (rc-push-reverse out (rc-kids nodes body))
+              (rc-append-alternatives out (rc-kids nodes body))
               (conj out body))
             (+ i 2)))))))
 
-(defn rc-forbidden-head? [nodes id header?]
+(defn rc-forbidden-head? [nodes id]
   (loop [stack [id]]
     (if (= [] stack) false
       (let [n (- (count stack) 1) ref (get stack n)
@@ -89,10 +96,10 @@
           (recur (conj tail (second (rc-kids nodes ref))))
           (if (rc-dispatch? (rc-kind nodes ref))
             (recur (rc-push-reverse tail (rc-alternatives nodes ref)))
-            (if (if header? (rc-protected? key) (= 'ns key))
+            (if (if (rc-protected? key) true (= 'ns key))
               true (recur tail))))))))
 
-(defn rc-hidden-authority [nodes roots header?]
+(defn rc-hidden-authority [nodes roots]
   (loop [stack (rc-push-reverse [] roots)]
     (if (= [] stack) nil
       (let [n (- (count stack) 1) id (get stack n)
@@ -102,7 +109,7 @@
           (if (= kind :metadata-wrapper)
             (recur (conj tail (second (rc-kids nodes id))))
             (if (= kind :list)
-              (if (rc-forbidden-head? nodes (first (rc-kids nodes id)) header?)
+              (if (rc-forbidden-head? nodes (first (rc-kids nodes id)))
                 id (recur tail))
               (recur tail))))))))
 
@@ -153,7 +160,7 @@
           (let [clause (get fields i) key (rc-head nodes clause)
                 illegal (if (rc-protected? key)
                           (rc-first-dispatch nodes clause)
-                          (rc-hidden-authority nodes [clause] true))]
+                          (rc-hidden-authority nodes [clause]))]
             (if (= nil illegal)
               (if (contains? #{:target :targets} key)
                 (let [members (rc-target-clause nodes clause)]
@@ -163,19 +170,20 @@
                     (rc-target-error clause)))
                 (recur (+ i 1) declaration targets))
               (rc-authority-error illegal)))))
-      (rc-authority-error ns-id))))
+      (rc-authority-error (if (> (count fields) 1) (get fields 1) ns-id)))))
 
 (defn rc-authority [nodes roots requested-target]
   (let [id (first roots)
         header (= 'ns (rc-head nodes id))
-        illegal (rc-hidden-authority nodes
-                  (if header (subvec roots 1 (count roots)) roots) false)]
-    (if (= nil illegal)
-      (if header
-        (rc-header-authority nodes id requested-target)
-        (let [target (if (= nil requested-target) :jvm requested-target)]
-          {:status :accepted :target target :targets (set [target])}))
-      (rc-authority-error illegal))))
+        authority (if header
+                    (rc-header-authority nodes id requested-target)
+                    (let [target (if (= nil requested-target) :jvm requested-target)]
+                      {:status :accepted :target target :targets (set [target])}))]
+    (if (= :accepted (get authority :status))
+      (let [body (if header (subvec roots 1 (count roots)) roots)
+            illegal (rc-hidden-authority nodes body)]
+        (if (= nil illegal) authority (rc-authority-error illegal)))
+      authority)))
 
 ; Only selected occurrences can determine the signature prefix. An optional
 ; function name or attribute map shifts the parameter vector by one slot.

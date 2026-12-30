@@ -277,6 +277,51 @@
       (is (map? (:source-span error)) form)))
   (is (some? (refusal (jvm "21") "#?(:jvm valid :default [not-closed)"))))
 
+(deftest authority-diagnostics-follow-the-original-declaration-order
+  (doseq [[source code offender]
+          [["#?@(:jvm [(ns first) (ns second)])" "RC-AUTHORITY" "(ns first)"]
+           ["#?@(:js-ts [(ns first) (ns second)] :default [(ns fallback)])"
+            "RC-AUTHORITY" "(ns first)"]
+           ["(ns m (:target :jvm) #?@(:jvm [] :default [(ns hidden) (:safety :safe)]))"
+            "RC-AUTHORITY" "(ns hidden)"]
+           ["(ns m (:target :jvm) #?(:jvm (:requires) :default (ns hidden)))"
+            "RC-AUTHORITY" "(ns hidden)"]
+           ["(ns m (:target :jvm) (#?(:jvm :requires :default ns) x))"
+            "RC-AUTHORITY" "(#?(:jvm :requires :default ns) x)"]
+           ["(ns m (:target :jvm) #?@(:jvm [] :default [(:safety :safe) (:capabilities #{})]))"
+            "RC-AUTHORITY" "(:safety :safe)"]
+           ["(ns m (:target :jvm)) #?@(:js-ts [#?(:jvm 0 :default (:providers [])) (ns later)] :default [])"
+            "RC-AUTHORITY" "(:providers [])"]
+           ["(ns m (:target :jvm)) #?(:jvm 7 :default (:capabilities #{}))"
+            "RC-AUTHORITY" "(:capabilities #{})"]
+           ["#?@(:jvm [(:target :jvm) (ns second)])" "RC-AUTHORITY" "(:target :jvm)"]
+           ["(ns m (:targets #{}) (:safety #?(:jvm :safe))) #?(:jvm 1)"
+            "RC-TARGET" "(:targets #{})"]
+           ["(ns #?(:jvm hidden) (:safety #?(:jvm :safe))) #?(:js-ts (ns later))"
+            "RC-AUTHORITY" "#?(:jvm hidden)"]
+           ["(ns m (:target :js-ts)) #?(:jvm 0 :default (ns later))"
+            "RC-TARGET" "(:target :js-ts)"]
+           ["(ns m (:capabilities #{#?@(:jvm [])})) #?(:jvm 1 :default (ns later))"
+            "RC-AUTHORITY" "#?@(:jvm [])"]
+           ["(ns m (:target :jvm) (:target :js-ts) (:safety #?(:jvm :safe))) #?(:jvm 0)"
+            "RC-TARGET" "(:target :js-ts)"]]]
+    (let [error (refusal (jvm "22") source)
+          span (:source-span error)]
+      (is (= code (:id error)) source)
+      (is (= offender (when-let [start (get-in span [:start :char])]
+                        (subs source start (get-in span [:end :char])))) source)))
+  ;; Headerless expressions may use the request. A namespace without a
+  ;; target clause has the ordinary JVM default. Neither grants capability.
+  (let [source "(ns m) #?(:jvm 7 :default 8)"
+        product (read-at (jvm "22") source)
+        denied (refusal js source)]
+    (is (= '[(ns m) 7] (:parsed-values product)))
+    (is (= #{:jvm} (get-in product [:reader-selection :declared-targets])))
+    (is (= "RC-TARGET" (:id denied)))
+    (is (= [8] (selected js "#?(:jvm 7 :default 8)")))
+    (is (= '[(quote (:target :js-ts)) (f (:safety value))]
+           (selected (jvm "22") "#?(:jvm '(:target :js-ts)) (f (:safety value))")))))
+
 (deftest authority-cannot-be-introduced-or-changed
   (doseq [form ["(ns #?(:jvm injected) (:target :jvm))"
                 "(ns example (:target #?(:jvm :jvm)))"
