@@ -3937,11 +3937,17 @@
     (is (checks {:kind :full :reason :non-pull-request}))))
 
 (deftest checked-reader-builds-have-node-and-run-on-reader-changes
-  (let [command (fn [selection]
-                  (some (fn [[id _ args]]
-                          (when (= "checked-reader-build" id) (set args)))
-                        (ci/commands-for-selection "checked-core-runtime" selection)))]
+  (let [checks (fn [selection]
+                 (let [commands (into {} (map (fn [[id _ args]] [id (set args)]))
+                                      (ci/commands-for-selection "checked-core-runtime" selection))]
+                   (and (contains? (commands "checked-reader-build") "uniform.reader.checked-build-test")
+                        (contains? (commands "runtime-reader-build") "uniform.reader.runtime-artifacts-test"))))]
     (doseq [path ["bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+                  "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
+                  "bootstrap/clojure/src/uniform/cli/destination.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00666-stage2-runtime-derived-packet-owner.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00668-p15-s23-closed-runtime-packet-authentic-owner.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00757-p15-s23-closed-runtime-target-record.clj"
                   "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
                   "language/compiler/src/uniform/compiler/reader_projection.uform"
                   "contracts/reader-platforms.edn"
@@ -3950,9 +3956,9 @@
                                                   :old-mode "100644" :new-mode "100644"}])]]
       (is (every? (set (ci/selection-output-lines selection))
                   ["checked-core-runtime=true" "checked-js-owner-required=true"]) path)
-      (is (contains? (command selection) "uniform.reader.checked-build-test") path))
-    (is (command nil))
-    (is (command {:kind :full :reason :non-pull-request}))))
+      (is (checks selection) path))
+    (is (checks nil))
+    (is (checks {:kind :full :reason :non-pull-request}))))
 
 (deftest public-js-smoke-executes-on-the-node-equipped-job
   (let [selection-for (fn [path]

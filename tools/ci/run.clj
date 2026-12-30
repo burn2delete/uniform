@@ -55,7 +55,12 @@
     "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
     "bootstrap/clojure/src/uniform/compiler/portability.clj"
     "bootstrap/clojure/src/uniform/backend/js_checked_mir.clj"
+    "bootstrap/clojure/src/uniform/cli/destination.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00666-stage2-runtime-derived-packet-owner.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00668-p15-s23-closed-runtime-packet-authentic-owner.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00757-p15-s23-closed-runtime-target-record.clj"
     "bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+    "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
     "contracts/reader-platforms.edn"
     "language/compiler/src/uniform/compiler/reader_conditionals.uform"
     "language/compiler/src/uniform/compiler/reader_projection.uform"
@@ -1416,7 +1421,10 @@
         (checked-reader-required? selection)
         (conj ["checked-reader-build" 2100
                (command "2g" "-M:dev-test" "--progress"
-                        "--namespace" "uniform.reader.checked-build-test")])
+                        "--namespace" "uniform.reader.checked-build-test")]
+              ["runtime-reader-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.runtime-artifacts-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"
