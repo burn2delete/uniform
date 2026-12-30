@@ -60,8 +60,8 @@
 
 (defn module-file-artifact
   [path]
-  (module-source-artifact path (slurp path)))
+  (module-source-artifact path (read-uniform-source-text path)))
 
 (defn core-file-artifact
   [path]
-  (core-source-artifact path (slurp path)))
+  (core-source-artifact path (read-uniform-source-text path)))

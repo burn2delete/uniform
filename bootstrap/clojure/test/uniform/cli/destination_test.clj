@@ -15,6 +15,21 @@
 (def ^:private node "examples/reader-conditionals/node.edn")
 (def ^:private jvm "examples/reader-conditionals/jvm.edn")
 
+(deftest local-file-commands-reject-conditional-source-with-another-extension
+  (let [file (java.io.File/createTempFile "reader-conditionals-" ".clj")
+        path (.getCanonicalPath file)
+        resolve-operation #(ns-resolve 'uniform.bootstrap %)]
+    (try
+      (spit file (slurp "examples/reader-conditionals/version.uform" :encoding "UTF-8")
+            :encoding "UTF-8")
+      (doseq [command ["run-compiled" "module" "macro" "core" "typed"]]
+        (let [out (java.io.StringWriter.)
+              id (binding [*out* out]
+                   (failure #(dispatch/dispatch! resolve-operation [command path])))]
+          (is (= "L1-SOURCE-EXTENSION" id) command)
+          (is (empty? (str out)) command)))
+      (finally (.delete file)))))
+
 (deftest option-is-orthogonal-to-existing-command-shapes
   (let [args ["compile" example "--destination" node "--target" "js" "-o" "target/reader-js"]
         {:keys [arguments path]} (destination/split-options! args)]
@@ -36,6 +51,8 @@
                 ["target-policy" example "--destination" jvm]
                 ["build" example "--destination" jvm]
                 ["compiler-c6-lowering" example "--destination" node]
+                ["inspect" ".uform"] ["fmt" "folder/.uform"]
+                ["run-compiled" ".uform" "--destination" jvm]
                 ["fmt" example "extra"] ["inspect"]]]
     (is (= "RC-DESCRIPTOR"
            (failure #(destination/with-options! args identity))) (pr-str args)))

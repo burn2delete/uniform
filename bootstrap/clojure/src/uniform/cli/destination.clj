@@ -2,7 +2,8 @@
   "Parse the R2 destination option without loading the compiler. The production
    reader validates the descriptor only at command admission."
   (:require [clojure.edn :as edn]
-            [clojure.string :as str])
+            [clojure.string :as str]
+            [uniform.source-unit :as source-unit])
   (:import [java.io PushbackReader]
            [java.nio.charset StandardCharsets]
            [java.nio.file Files Paths]))
@@ -109,7 +110,7 @@
                         (or (#{"read" "check" "run-compiled"} command)
                             (locked-tooling-commands command))))
                (not (and (= 2 (count arguments)) (string? source)
-                         (str/ends-with? source ".uform"))))
+                         (source-unit/uniform-source? source))))
       (refuse! "RC-DESCRIPTOR" "Supply one .uform source and an optional --destination file."
                {:command command}))
     (cond

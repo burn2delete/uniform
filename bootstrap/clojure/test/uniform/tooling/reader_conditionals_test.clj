@@ -197,15 +197,16 @@
     (is (= descriptor (get-in (ex-data error) [:facts :descriptor])))))
 
 (deftest tooling-rejects-non-uform-paths-before-reading
-  (let [inspection (tooling/inspect-file! "does-not-exist.txt")
-        error (try
-                (tooling/format-file "does-not-exist.txt")
-                nil
-                (catch clojure.lang.ExceptionInfo error error))]
-    (is (= :rejected (:status inspection)))
-    (is (= "RC-TOOLING-PATH" (get-in inspection [:diagnostics 0 :id])))
-    (is (= "RC-TOOLING-PATH" (get-in inspection [:editor-data :diagnostics 0 :code])))
-    (is (= "RC-TOOLING-PATH" (:id (ex-data error))))))
+  (doseq [path ["does-not-exist.txt" "folder/.uform" ".uform" "legacy.qst"]]
+    (let [inspection (tooling/inspect-file! path)
+          error (try
+                  (tooling/format-file path)
+                  nil
+                  (catch clojure.lang.ExceptionInfo error error))]
+      (is (= :rejected (:status inspection)))
+      (is (= "RC-TOOLING-PATH" (get-in inspection [:diagnostics 0 :id])))
+      (is (= "RC-TOOLING-PATH" (get-in inspection [:editor-data :diagnostics 0 :code])))
+      (is (= "RC-TOOLING-PATH" (:id (ex-data error)))))))
 
 (deftest inspection-marks-unconditional-forms-active-and-reports-file-errors
   (let [inspection (tooling/inspect-view "plain.uform" "(def value 1)"

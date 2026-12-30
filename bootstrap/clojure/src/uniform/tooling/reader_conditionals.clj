@@ -7,7 +7,8 @@
   (:require [clojure.string :as str]
             [uniform.digest :as digest]
             [uniform.module-analysis.definitions :as definitions]
-            [uniform.reader.conditionals :as reader-conditionals])
+            [uniform.reader.conditionals :as reader-conditionals]
+            [uniform.source-unit :as source-unit])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files Path Paths]))
 
@@ -23,7 +24,7 @@
                     StandardCharsets/UTF_8))
 
 (defn- ensure-uniform-source-path! [source-path]
-  (when-not (str/ends-with? (str source-path) ".uform")
+  (when-not (source-unit/uniform-source? source-path)
     (throw (ex-info "Reader tooling accepts Uniform .uform source files."
                     {:id "RC-TOOLING-PATH"
                      :source-path (str source-path)})))

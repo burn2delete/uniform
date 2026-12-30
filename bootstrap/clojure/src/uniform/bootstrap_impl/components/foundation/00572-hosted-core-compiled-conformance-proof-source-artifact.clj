@@ -152,7 +152,7 @@
 
 (defn run-compiled-file
   [path]
-  (run-compiled-source path (slurp path)))
+  (run-compiled-source path (read-uniform-source-text path)))
 
 (defn hosted-core-app-proof-source-artifact
   [source-path source-text]
