@@ -15,10 +15,7 @@
 
 (def ^:private path "examples/reader-conditionals/version.uform")
 (def ^:private manual
-  (str "(ns reader.example.version\n"
-       "  (:profile :hosted)\n  (:target :jvm)\n  (:exports [main])\n"
-       "  (:effects #{:io/write})\n  (:capabilities #{:io/stdout})\n  (:safety :safe))\n\n"
-       "(defn main []\n  (let [version \"exact\"]\n    (println version)))\n"))
+  (slurp "examples/reader-conditionals/manual/version.uform" :encoding "UTF-8"))
 
 (defn- build [source descriptor]
   (let [compile! (fn []

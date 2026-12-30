@@ -1,0 +1,10 @@
+(ns reader.example.hosted-c
+  (:profile :hosted)
+  (:target :c)
+  (:exports [main])
+  (:effects #{:io/write})
+  (:capabilities #{:io/stdout})
+  (:safety :safe))
+
+(defn main []
+  (println "hosted-c"))
