@@ -65,6 +65,25 @@
      :reader-source-path reader-source-path :invocation invocation}
     (syntax-stage-build-operations))))
 
+(defn- compiler-current-file-input
+  "Snapshot once. A destination option cannot turn ordinary R1 syntax
+   into a receipt or select an alternate source policy for its parents."
+  [path]
+  (let [c2 (compiler-c2-reader-file-artifact path)
+        text (c2-reader-artifact-source-text path c2)
+        selection (:reader-selection c2)]
+    (when selection
+      (reader-application/check-selection!
+       path selection (reader-conditionals/receipt-for path text)
+       (:target (reader-conditionals/selected-destination-for path))))
+    {:c2 c2 :text text :selection selection}))
+
+(defn- compiler-current-file-syntax
+  [path text c2 invocation]
+  (compiler-c3-syntax-source-artifact
+   path text (reader-project-context-for-source path) c2
+   sh03-reader-internal-product-authority nil invocation))
+
 (defn compiler-c3-syntax-file-artifact
   [path]
   (let [current-reader-request?
@@ -72,11 +91,8 @@
         c2-artifact (compiler-c2-reader-file-artifact path)
         source-text (c2-reader-artifact-source-text path c2-artifact)]
     (if current-reader-request?
-      (compiler-c3-syntax-source-artifact
-       path source-text (reader-project-context-for-source path) c2-artifact
-       sh03-reader-internal-product-authority nil
-       {:reader-source-path sh03-reader-source-relative-path
-        :authenticated-envelope-options {:source :development-current}})
+      (compiler-current-file-syntax
+       path source-text c2-artifact (stage2-runtime-current-reader-invocation))
       (compiler-c3-syntax-source-artifact
        path source-text (reader-project-context-for-source path) c2-artifact
        sh03-reader-internal-product-authority))))
