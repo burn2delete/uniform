@@ -10,6 +10,33 @@
 (def ^:private target-order
   {:jvm 0 :js-ts 1 :native 2 :silicon-i64 3 :wasm 4 :c 5})
 
+(defn- complete-scalar-table?
+  "The scalar C11 product has one root per declaration. Refuse a dropped
+   clause, an extra public function or a second record shadowing an export
+   before indexing the checked function table by name."
+  [core mir]
+  (let [order (:function-order mir)
+        roots (:root-node-ids core)
+        declarations (:functions core)
+        functions (:functions mir)
+        exports (set (:exports mir))]
+    (and (vector? order) (every? symbol? order)
+         (= order (:declaration-order core))
+         (= (count order) (count (set order)))
+         (map? declarations)
+         (= (set order) (set (keys declarations)) (set (keys functions)))
+         (vector? roots) (every? some? roots)
+         (= (count roots) (count (set roots)))
+         (= roots (mapv declarations order))
+         (every? (fn [name]
+                   (let [function (get functions name)
+                         public? (contains? exports name)]
+                     (and (= name (:name function))
+                          (= (get declarations name) (:fn-id function))
+                          (= public? (:exported? function))
+                          (= (if public? :public :private) (:visibility function)))))
+                 order))))
+
 (defn- application-signatures
   [target application]
   (let [core (:checked-core application)
@@ -52,7 +79,8 @@
 
       (not (and (vector? exports) (every? symbol? exports)
                 (= (count exports) (count (distinct exports)))
-                (map? functions)))
+                (map? functions)
+                (complete-scalar-table? core mir)))
       {:error :malformed-mir-export-table}
 
       :else
@@ -114,8 +142,8 @@
   [declared-targets applications-by-target]
   (let [targets (when (and (set? declared-targets) (seq declared-targets)
                            (every? keyword? declared-targets))
-                           (vec (sort-by (juxt #(get target-order % 100) str)
-                                         declared-targets)))]
+                  (vec (sort-by (juxt #(get target-order % 100) str)
+                                declared-targets)))]
     (cond
       (nil? targets)
       (rejected "portable comparison requires a non-empty set of target keywords"

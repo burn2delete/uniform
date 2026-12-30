@@ -355,6 +355,14 @@
           (recur (vec (rest remaining))) false)))
     false))
 
+(defn rc-api-parameter-types? [types]
+  (if (vector? types)
+    (loop [i 0]
+      (if (= i (count types)) true
+        (if (= nil (get types i)) false
+          (recur (+ i 1)))))
+    false))
+
 (defn rc-api-signature-valid? [signature]
   (if (map? signature)
     (let [name (get signature :name)
@@ -362,7 +370,7 @@
           result-type (get signature :result-type)
           arity (get signature :arity)]
       (if (symbol? name)
-        (if (vector? parameter-types)
+        (if (rc-api-parameter-types? parameter-types)
           (if (contains? signature :result-type)
             (if (= nil result-type) false
               (if (integer? arity)
@@ -378,47 +386,49 @@
         false))
     false))
 
-(defn rc-api-signatures-valid? [exports]
-  (loop [i 0 names #{}]
-    (if (= i (count exports)) true
-      (let [signature (get exports i) name (get signature :name)]
+(defn rc-api-table [exports]
+  (loop [i 0 table {}]
+    (if (= i (count exports)) table
+      (let [signature (get exports i)]
         (if (rc-api-signature-valid? signature)
-          (if (contains? names name) false
-            (recur (+ i 1) (conj names name)))
-          false)))))
+          (let [key [(get signature :name) (get signature :arity)]]
+            (if (contains? table key) nil
+              (recur (+ i 1) (assoc table key signature))))
+          nil)))))
 
-(defn rc-api-valid? [application targets]
+(defn rc-checked-api-table [application targets]
   (if (map? application)
     (let [target (get application :target)
           exports (get application :exports)]
       (if (keyword? target)
-        (if (contains? targets target) false
+        (if (contains? targets target) nil
           (if (vector? exports)
-            (rc-api-signatures-valid? exports) false))
-        false))
-    false))
+            (rc-api-table exports) nil))
+        nil))
+    nil))
 
 (defn rc-compare-apis [target-apis]
   (if (vector? target-apis)
     (if (> (count target-apis) 0)
-      (loop [i 0 targets #{} reference nil]
+      (loop [i 0 targets #{} reference nil baseline nil]
         (if (= i (count target-apis))
           {:status :accepted :signatures reference}
           (let [application (get target-apis i)
                 target (get application :target)
-                exports (get application :exports)]
-            (if (rc-api-valid? application targets)
+                exports (get application :exports)
+                table (rc-checked-api-table application targets)]
+            (if (= nil table)
+              {:status :rejected :id "RC-PORTABILITY"
+               :message "Each exported name and arity needs one complete type, effect, throw and capability signature."
+               :facts {:target-index i :target target}}
               (if (= i 0)
-                (recur (+ i 1) (conj targets target) exports)
-                (if (= reference exports)
-                  (recur (+ i 1) (conj targets target) reference)
+                (recur (+ i 1) (conj targets target) exports table)
+                (if (= baseline table)
+                  (recur (+ i 1) (conj targets target) reference baseline)
                   {:status :rejected :id "RC-PORTABILITY"
                    :message "Exported names, argument and result types, arities, effects, and capabilities must match across portable targets."
                    :facts {:target target :reference-signatures reference
-                           :observed-signatures exports}}))
-              {:status :rejected :id "RC-PORTABILITY"
-               :message "Every checked target must have unique named exports with complete typed effect and capability signatures."
-               :facts {:target-index i :target target}}))))
+                           :observed-signatures exports}}))))))
       {:status :rejected :id "RC-PORTABILITY"
        :message "Portable API comparison requires checked applications for at least one target."
        :facts {:observed target-apis}})

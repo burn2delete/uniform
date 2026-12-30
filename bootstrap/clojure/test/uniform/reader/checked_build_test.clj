@@ -182,6 +182,32 @@
           (is (= 2 (count (set (map :application-id rows)))))
           (is (= 2 (count (set (map :checked-core-id rows))))))))))
 
+(deftest portable-scalar-construction-cannot-certify-only-one-clause
+  ;; The reader may select multiple clauses. The present scalar constructor
+  ;; supports one fixed arity and must never publish a partial signature.
+  (in-temporary-root
+    (fn [dir]
+      (let [source (io/file dir "clauses.uform")
+            path (.getCanonicalPath source)
+            policy {:target :jvm :profile :hosted :effects #{:error/raise}
+                    :capabilities #{} :safety :safe}
+            header (str "(ns reader.example.overloads (:profile :hosted) (:targets #{:jvm})\n"
+                        "  (:effects #{:error/raise}) (:capabilities #{})\n"
+                        "  (:safety :safe) (:exports [score]))\n")]
+        (doseq [[expected program]
+                [["C5-UNRESOLVED" "#?(:jvm (defn score ([^I64 x] (+ x x)) ([^I64 x ^I64 y] (+ x y))))"]
+                 ["C5-UNRESOLVED" "(defn score ([^I64 x] (+ x x)) #?@(:jvm [([^I64 x ^I64 y] (+ x y))]))"]
+                 ["C5-AMBIGUOUS" "(defn score [^I64 x] (+ x x))\n#?(:jvm (defn score [^I64 x ^I64 y] (+ x y)))"]]]
+          (spit source (str header program "\n") :encoding "UTF-8")
+          (let [failure (refused
+                         #(application/with-destinations
+                            path (destinations "jvm")
+                            (fn [] (application/current-source-to-verified-mir path policy))))]
+            (is (= expected (:id failure)) program)
+            (is (= :name-resolution (:stage failure)))
+            (is (map? (:source-span failure)))
+            (is (nil? (:portable-api failure)))))))))
+
 (def ^:private differing-exports
   (str "(ns reader.example.incompatible\n"
        "  (:profile :hosted) (:targets #{:jvm :js-ts})\n"

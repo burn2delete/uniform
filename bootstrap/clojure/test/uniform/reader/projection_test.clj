@@ -17,6 +17,35 @@
    {:engine :reader-projection-test :compiler-artifact-plan? true}
    @plan function (vec args)))
 
+(deftest portable-comparison-checks-every-arity-without-relying-on-row-order
+  (let [unary {:name 'encode :arity 1 :parameter-types [:uniform/i64]
+               :result-type :uniform/i64 :latent-effects #{} :throws #{} :capabilities #{}}
+        binary (assoc unary :arity 2 :parameter-types [:uniform/i64 :uniform/bool]
+                      :latent-effects #{:error/raise} :throws #{:error/numeric})
+        other (assoc unary :name 'decode)
+        signatures [unary binary other]
+        compare-rows (fn [reference observed]
+                       (invoke 'rc-compare-apis
+                               [{:target :jvm :exports reference}
+                                {:target :js-ts :exports observed}]))]
+    (doseq [candidate [[unary binary other] [other binary unary] [binary unary other]]]
+      (is (= {:status :accepted :signatures signatures}
+             (compare-rows signatures candidate))))
+    (doseq [missing [[unary other] [binary other] [unary binary]]]
+      (is (= "RC-PORTABILITY" (:id (compare-rows signatures missing))))
+      (is (= "RC-PORTABILITY" (:id (compare-rows missing signatures)))))
+    (doseq [changed [(assoc binary :name 'renamed)
+                     (assoc binary :parameter-types [:uniform/bool :uniform/i64])
+                     (assoc binary :result-type :uniform/bool)
+                     (assoc binary :latent-effects #{})
+                     (assoc binary :throws #{})
+                     (assoc binary :capabilities #{:io/stdout})]]
+      (is (= "RC-PORTABILITY" (:id (compare-rows signatures [unary changed other])))))
+    (doseq [invalid [[unary unary] [unary (assoc unary :result-type :uniform/bool)]
+                     [(assoc binary :arity 1)]
+                     [(assoc unary :parameter-types [nil])]]]
+      (is (= "RC-PORTABILITY" (:id (compare-rows invalid invalid)))))))
+
 (deftest reader-registry-is-closed
   (let [{:keys [revision platforms backends]}
         (edn/read-string (slurp "contracts/reader-platforms.edn" :encoding "UTF-8"))

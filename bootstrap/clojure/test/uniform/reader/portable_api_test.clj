@@ -8,17 +8,19 @@
 (defn- app [target function-name parameter-types result-type effects capabilities]
   (let [core-id (str "sha256:core-" (name target))
         module-id 'demo.portable
-        function {:artifact :uniform/mir-function :name function-name
+        function {:artifact :uniform/mir-function :name function-name :fn-id "root-0"
                   :params (mapv #(str "p" %) (range (count parameter-types)))
                   :param-types parameter-types :returns result-type
                   :latent-effects effects :throws #{} :capabilities capabilities
                   :visibility :public :exported? true}
         core {:artifact :uniform/checked-core :artifact-id core-id
               :source-target target :exports [function-name]
+              :root-node-ids ["root-0"] :declaration-order [function-name]
+              :functions {function-name "root-0"}
               :source-core-input {:module module-id}}
         mir {:artifact :uniform/mir-module :module-id module-id
              :source-core core-id :source-target target :exports [function-name]
-             :functions {function-name function}}]
+             :function-order [function-name] :functions {function-name function}}]
     {:artifact :uniform/compiler-application :schema-version 1 :status :accepted
      :artifact-id (str "sha256:application-" (name target))
      :source {:content-hash "sha256:shared-source"}
@@ -63,6 +65,31 @@
     (is (= :rejected (:status missing-target)))
     (is (= "RC-PORTABILITY" (get-in missing-target [:diagnostic :id])))))
 
+(deftest scalar-comparison-never-drops-a-declaration-or-a-public-function
+  (let [base (app :jvm 'encode [:uniform/i64] :uniform/i64 #{} #{})
+        extra (assoc (get-in base [:mir-module :functions 'encode])
+                     :fn-id "root-1" :params [] :param-types [])
+        both (-> base
+                 (update-in [:checked-core :root-node-ids] conj "root-1")
+                 (update-in [:checked-core :declaration-order] conj 'other)
+                 (assoc-in [:checked-core :functions 'other] "root-1")
+                 (update-in [:mir-module :function-order] conj 'other)
+                 (assoc-in [:mir-module :functions 'other] (assoc extra :name 'other)))
+        compare-one #(portability/compare-portable-checked-applications #{:jvm} {:jvm %})]
+    (is (= :accepted
+           (:status (compare-one (update-in both [:mir-module :functions 'other]
+                                            assoc :exported? false :visibility :private)))))
+    (doseq [[reason candidate]
+            {:undeclared-public both
+             :ambiguous-name (assoc-in both [:mir-module :functions 'other] extra)
+             :hidden-arity (assoc-in base [:mir-module :functions 'alias] extra)
+             :lost-clause (update-in base [:mir-module :function-order] conj 'encode)
+             :substituted-root (assoc-in base [:mir-module :functions 'encode :fn-id] "root-1")
+             :missing-root (assoc-in base [:checked-core :root-node-ids] [])
+             :orphan-root (update-in base [:checked-core :root-node-ids] conj "root-1")
+             :unknown-parameter (assoc-in base [:mir-module :functions 'encode :param-types] [nil])}]
+      (is (= "RC-PORTABILITY" (get-in (compare-one candidate) [:diagnostic :id])) reason))))
+
 (deftest same-target-versions-compare-against-the-original-module
   ;; Unit-test the matrix join using controlled inputs. The compiler's
   ;; constructor itself never accepts a caller-supplied checked product.
@@ -81,7 +108,7 @@
                          (reader/with-build path [jvm21 jvm22] :reproducible
                            #(try
                               (application/portable-evidence! path primary
-                                (fn [_ _ _] second-app))
+                                                              (fn [_ _ _] second-app))
                               (catch clojure.lang.ExceptionInfo e (ex-data e)))))]
     (is (= [jvm21 jvm22] (mapv :descriptor (:configurations (compare-matrix other)))))
     (doseq [[reason changed]
