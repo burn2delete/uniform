@@ -1309,6 +1309,7 @@
                          "--namespace" "uniform.syntax.pipeline-test"
                          "--namespace" "uniform.syntax.owner-calls-test"
                          "--namespace" "uniform.bootstrap-compatibility.c3-test"
+                         "--namespace" "uniform.reader.inspection-test"
                          "--namespace" "uniform.self-hosting.sh04-fresh-c2-construction-test"
                          "--namespace" "uniform.self-hosting.sh04-form-index-test"
                          "--namespace" "uniform.self-hosting.sh04-literal-index-test")]])
