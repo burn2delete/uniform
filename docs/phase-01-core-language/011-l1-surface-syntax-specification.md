@@ -15,11 +15,13 @@ L1 owns surface syntax only. It does not define core semantics for every form; `
 
 A Uniform source file contains zero or more top-level forms. A normal compilation unit begins with an `ns` form.
 
-The co-canonical source extensions are `.qst` and `.uform`. Both are
-first-class source kinds. Source-unit provenance preserves the actual supplied
-path and extension, while stable source identity uses the declared project-root
-id and the source path relative to that root. Other source extensions are
-rejected before reading forms.
+The [source-unit policy](../../bootstrap/clojure/src/uniform/source_unit.clj)
+accepts `.uform` files. It checks the final extension case-sensitively.
+Historical evidence that paired `.qst` and `.uform` predates the
+[extension change](https://github.com/burn2delete/uniform/commit/9053910425d1c58d9deda1b903efbe13b7359c22).
+Source-unit provenance preserves the supplied path and extension.
+Stable source identity uses the declared project-root id and the source
+path relative to that root.
 
 ```clojure
 (ns example.http
@@ -151,6 +153,22 @@ L1 reserves these reader abbreviations:
 Reader abbreviations lower to ordinary syntax objects with explicit forms and source spans. For example, `'x` is represented as `(quote x)` with provenance for both the abbreviation and expanded form.
 
 Syntax quote is macro-oriented syntax. Its exact namespace qualification and hygiene behavior is owned by `L4`, but the reader must preserve enough structure for it.
+
+### R2 conditional dispatch
+
+The [R2 profile](../reader-conditionals.md) reserves `#?(selector form ...)`
+for one selected form and `#?@(selector sequence ...)` for zero or more
+insertions into an ordered sequence. Recognize `#?@` before `#?`.
+The dispatch is reader syntax. It cannot execute a predicate, create a
+binding or grant capabilities. Keep every source branch. After checking
+syntax and unconditional authority, project the selected occurrences
+before quotation, dependency resolution or macro expansion.
+
+Each versioned atom uses `:platform/vN`. An inclusive minimum is the
+single atom `[:platform/vN _]`. A nonempty vector of atoms requires all
+of them. A nonempty vector of groups requires one group to match. The
+[shared grammar](https://github.com/burn2delete/uniform-specs/blob/f80e72c7d6933479bca1b8885383c64f2be9c654/reader-conditionals/README.md)
+defines grouping, normalization, selection order, validation and errors.
 
 ## Metadata
 
@@ -291,7 +309,7 @@ Syntax-valid but semantically illegal forms are not reader errors. They continue
 - `L1-NS-SHAPE`: namespace clause has invalid syntax shape.
 - `L1-READER-EXTENSION`: reader extension is unknown, disallowed, or requires ungranted build effect.
 - `L1-SOURCE-ENCODING`: source bytes cannot be decoded according to project policy.
-- `L1-SOURCE-EXTENSION`: source path does not use the co-canonical `.qst` or `.uform` extension policy.
+- `L1-SOURCE-EXTENSION`: the source filename needs a nonempty stem and the `.uform` extension.
 
 Each diagnostic includes source span, raw text excerpt when safe, reader state, and remediation.
 When the compiler C2 reader contains `L1-NS-SHAPE`, it reports the public

@@ -71,6 +71,17 @@ clojure -M:uniform hosted-core-app bootstrap/clojure/fixtures/accepted/core-app.
 The complete stage, profile, compiler, backend, runtime, domain and release
 command inventory is retained in the [reference archive](README-reference-archive.md).
 
+## Select a destination at compile time
+
+Use [reader conditionals](docs/reader-conditionals.md) to select one
+form with `#?` or splice a sequence with `#?@`. Try a locked JVM 22 build
+and inspect the original and selected occurrences.
+
+```sh
+clojure -M:uniform run examples/reader-conditionals/version.uform --destination examples/reader-conditionals/jvm.edn
+clojure -M:uniform inspect examples/reader-conditionals/version.uform --destination examples/reader-conditionals/jvm.edn
+```
+
 ## Compile a checked JavaScript module
 
 The public compiler supports hosted/safe scalar modules with I64 and Bool,
@@ -105,8 +116,10 @@ Use `clojure -M:uniform help` for the current command forms.
 The CLI reads policy from the actual source. It requires no API expression,
 policy map or intermediate IR. Node syntax validation occurs during
 compilation; importing and calling exports demonstrates runtime behavior.
-Explicit `--lowering runtime-derived` retains the legacy route and its genuine
-results or refusals. Other lowering requests receive structured refusals.
+Explicit `--lowering runtime-derived` retains the pinned packet route for
+ordinary source. [R2 conditionals](docs/reader-conditionals.md#checked-builds)
+use the current authenticated development packet and a Node 20 destination
+on this route. Other lowering requests receive structured refusals.
 
 See [Checked scalar JavaScript modules](docs/compiler-checked-js-modules.md)
 for source launch, both aliases, ABI errors, and independent execution. The

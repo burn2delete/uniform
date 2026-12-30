@@ -17,6 +17,12 @@ Resolution occurs after macro expansion and before type/effect checking.
 
 ## Requirements
 
+- Under [R2](../reader-conditionals.md), discover dependencies, aliases,
+  imports and bindings from the selected module. Keep inactive occurrences
+  available to source tools. A portable result requires independent checked
+  products and equal public signatures for the complete destination matrix.
+  Success in name resolution alone cannot establish portability.
+
 - Every symbol in executable or declarative position must resolve to a binding
   identity or produce a diagnostic.
 - Binding identity must include namespace, package, profile, target when
@@ -190,6 +196,12 @@ Resolution diagnostics use `C5` identifiers:
 
 Diagnostics must include symbol, syntax id, source span, namespace, profile,
 target, candidate bindings when applicable, dependency edge, and remediation.
+
+For an R2 reference transferred from an authenticated source occurrence,
+report its original span and keep the C4 owner's span for module routing
+and the generated-origin check. Resolve repeated symbols by their occurrence
+paths in the selected tree. Generated references without a verified transfer
+retain their call-site spans.
 
 ## Rejected Designs
 

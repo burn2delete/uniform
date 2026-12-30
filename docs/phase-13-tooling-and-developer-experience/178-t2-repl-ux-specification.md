@@ -36,6 +36,10 @@ that can be replayed for debugging when effects permit replay.
 
 ## Requirements
 
+- An [R2 session](../reader-conditionals.md) MUST select forms for the
+  session destination before expansion. A selection failure supplies no
+  forms for evaluation. Changing destinations invalidates selected results
+  and requires a fresh check of the affected definitions.
 - A REPL session MUST declare profile and target before effectful evaluation.
 - Capability grants MUST be explicit and visible.
 - Evaluation MUST run reader, macro, type, effect, profile, and safety checks before execution.

@@ -17,6 +17,15 @@ profile validate, or call host services beyond declared source input.
 
 ## Requirements
 
+- Under [R2](../reader-conditionals.md), retain all alternatives and
+  trivia in the complete C2 graph. Validate syntax throughout and verify
+  unconditional authority before selecting for the requested destination.
+- Preserve source occurrence IDs across removal and insertion. A promoted
+  root retains its original byte and scalar interval. Check the complete
+  reader product before deriving the active view on both misses and hits.
+  Bind selected products to source, owners, registry, descriptor and ordered
+  decisions. Recompute the view when any of these inputs changes.
+
 - Source decoding must be deterministic for a declared encoding and project
   policy.
 - Every token and form must carry file identity, byte offsets, line and column

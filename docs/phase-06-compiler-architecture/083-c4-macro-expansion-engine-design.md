@@ -17,6 +17,10 @@ recorded, and replayable.
 
 ## Requirements
 
+- An [R2](../reader-conditionals.md) expansion consumes only the selected
+  syntax stream. Inactive macro definitions and uses have no entry in the
+  environment, expansion trace or generated origins.
+
 - Macro input and output must be syntax objects.
 - Expansion must be deterministic for the same source, macro versions, package
   graph, build grants, target manifest, and replay inputs.
