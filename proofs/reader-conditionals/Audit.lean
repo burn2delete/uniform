@@ -22,7 +22,10 @@ run_cmd do
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_flag,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.modelCompare_some_iff,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.verifyJson_accepted,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.verifyJson_sound,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionMatrixCheck_indexed,
+    ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.verifyJson_indexed_sound,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.modelCompare_sound,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.productionReplacementSequenceSound,
     ``Uniform.ReaderConditionals.MatrixCorrespondence.Runner.replacementChecks_sound,
@@ -44,10 +47,20 @@ run_cmd do
     ``Uniform.ReaderConditionals.VersionRefinement.decodeVersion_value,
     ``Uniform.ReaderConditionals.VersionRefinement.parseVersionName_decimal,
     ``Uniform.ReaderConditionals.VersionRefinement.compareDecimalVersions_refines_parser,
+    ``Uniform.ReaderConditionals.ApiIndex.buildIndex_represents,
+    ``Uniform.ReaderConditionals.ApiIndex.buildIndex_rejects_duplicate_keys,
+    ``Uniform.ReaderConditionals.ApiIndex.buildIndex_implies_publicApiWellFormed,
+    ``Uniform.ReaderConditionals.ApiIndex.indexedTablesEquivalent_implies_publicApiEquivalent,
+    ``Uniform.ReaderConditionals.ApiIndex.buildIndex_exists_iff_publicApiWellFormed,
+    ``Uniform.ReaderConditionals.ApiIndex.indexedTablesEquivalent_iff_publicApiEquivalent,
+    ``Uniform.ReaderConditionals.ApiIndex.compareIndexedExports_iff,
+    ``Uniform.ReaderConditionals.ApiIndex.indexed_set_order_is_publicly_equivalent,
+    ``Uniform.ReaderConditionals.ApiIndex.duplicate_name_arity_index_is_rejected,
     ``Uniform.ReaderConditionals.VersionReceipt.accepted_sound,
     ``Uniform.ReaderConditionals.VersionReceipt.rejection_iff]
   let requiredCount := required.length
-  let audited := [`Receipt, `ReplacementSound, `MatrixReceipt, `VersionRefinement, `VersionReceipt, `Implementation]
+  let audited := [`Receipt, `ReplacementSound, `ApiIndex, `MatrixReceipt,
+    `VersionRefinement, `VersionReceipt, `Implementation]
   let mut modules := 0
   let mut count := 0
   let mut used := #[]

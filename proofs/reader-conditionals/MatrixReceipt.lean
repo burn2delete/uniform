@@ -1,12 +1,14 @@
 import Lean.Data.Json
 import Receipt
 import ReplacementSound
+import ApiIndex
 import Uniform.ReaderConditionals.Portability
 import Uniform.ReaderConditionals.PortabilityLaws
 
 open Lean
 open Uniform.ReaderConditionals
 open Uniform.ReaderConditionals.Portability
+open Uniform.ReaderConditionals.ApiIndex
 open Uniform.ReaderConditionals.Receipt
 
 namespace Uniform.ReaderConditionals.MatrixCorrespondence.Runner
@@ -121,11 +123,18 @@ def observationsMatch (observations : List ComparisonObservation)
       observation.passed && decide (observation.exports = exports) && observationsMatch os es
   | _, _ => false
 
+/-- Replay the implementation's name/arity indexing step over each
+    independently extracted table, including additional versions. -/
+def indexedRowsMatch (input : MatrixInput) : Bool :=
+  input.matrix.configurations.all (fun row =>
+    compareIndexedExports input.result.exports row.exports)
+
 def productionChecks (input : MatrixInput) : List Bool :=
   let (representatives, extras) := splitRepresentatives input.matrix.configurations
   let targets := input.matrix.declaredTargets
   [destinationsMatch input.destinations input.matrix.configurations,
    input.result.passed,
+   indexedRowsMatch input,
    decide (modelCompare targets representatives = some input.result.exports),
    replacementChecks targets representatives extras input.result.exports,
    decide (modelCompare targets input.matrix.configurations = some input.result.exports),
@@ -177,6 +186,11 @@ def mutationAbi (input : MatrixInput) : MatrixInput :=
   let configurations := modifyListAt input.matrix.configurations 1 alteredApi
   { input with matrix := { input.matrix with configurations := configurations } }
 
+def mutationDuplicateArity (input : MatrixInput) : MatrixInput :=
+  let configurations := modifyListAt input.matrix.configurations 1 (fun row =>
+    { row with exports := row.exports ++ row.exports.take 1 })
+  { input with matrix := { input.matrix with configurations := configurations } }
+
 def mutationMissingConfiguration (input : MatrixInput) : MatrixInput :=
   { input with
     matrix := { input.matrix with configurations := input.matrix.configurations.dropLast } }
@@ -197,6 +211,8 @@ def mutationComparisonObservation (input : MatrixInput) : MatrixInput :=
 def mutationResults (input : MatrixInput) : List (String × Bool) :=
   [("sourceHash", !productionMatrixCheck (mutationSource input)),
    ("publicApi", !productionMatrixCheck (mutationAbi input)),
+   ("duplicateArity", !indexedRowsMatch (mutationDuplicateArity input) &&
+     !productionMatrixCheck (mutationDuplicateArity input)),
    ("missingConfiguration", !productionMatrixCheck (mutationMissingConfiguration input)),
    ("duplicateConfiguration", !productionMatrixCheck (mutationDuplicatedConfiguration input)),
    ("comparisonObservation", !productionMatrixCheck (mutationComparisonObservation input))]
@@ -219,9 +235,9 @@ theorem productionMatrixCheck_sound (input : MatrixInput)
   exact (modelCompare_some_iff input.matrix.declaredTargets
     input.matrix.configurations input.result.exports).mp fullModel
 
-theorem verifyJson_sound (json : Json) (input : MatrixInput)
+theorem verifyJson_accepted (json : Json) (input : MatrixInput)
     (verified : verifyJson json = .ok input) :
-    comparePortableMatrix input.matrix = .accepted input.result.exports := by
+    productionMatrixCheck input = true := by
   unfold verifyJson at verified
   cases hParsed : parseMatrixInput json with
   | error error => simp [hParsed] at verified
@@ -231,7 +247,31 @@ theorem verifyJson_sound (json : Json) (input : MatrixInput)
       | true =>
           simp [hParsed, hCheck] at verified
           cases verified
-          exact productionMatrixCheck_sound input hCheck
+          exact hCheck
+
+theorem verifyJson_sound (json : Json) (input : MatrixInput)
+    (verified : verifyJson json = .ok input) :
+    comparePortableMatrix input.matrix = .accepted input.result.exports := by
+  exact productionMatrixCheck_sound input (verifyJson_accepted json input verified)
+
+theorem productionMatrixCheck_indexed (input : MatrixInput)
+    (accepted : productionMatrixCheck input = true) :
+    ∀ row ∈ input.matrix.configurations,
+      compareIndexedExports input.result.exports row.exports = true := by
+  have indexed := productionMatrixCheck_flag input (indexedRowsMatch input)
+    (by simp [productionChecks]) accepted
+  exact List.all_eq_true.mp indexed
+
+theorem verifyJson_indexed_sound (json : Json) (input : MatrixInput)
+    (verified : verifyJson json = .ok input) :
+    ∀ row ∈ input.matrix.configurations,
+      compareIndexedExports input.result.exports row.exports = true ∧
+      publicApiWellFormed input.result.exports ∧ publicApiWellFormed row.exports ∧
+      publicApiEquivalent input.result.exports row.exports := by
+  have accepted := verifyJson_accepted json input verified
+  intro row member
+  have indexed := productionMatrixCheck_indexed input accepted row member
+  exact ⟨indexed, (compareIndexedExports_iff _ _).mp indexed⟩
 
 theorem modelCompare_sound (targets : List Platform)
     (configurations : List CheckedConfiguration) (exports : List PublicSignature)
@@ -407,15 +447,6 @@ theorem verifyJson_replacements_sound (json : Json) (input : MatrixInput)
       observationsMatch input.comparisons
         (List.replicate ((splitRepresentatives input.matrix.configurations).2.length + 1)
           input.result.exports) = true := by
-  unfold verifyJson at verified
-  cases hParsed : parseMatrixInput json with
-  | error error => simp [hParsed] at verified
-  | ok parsed =>
-      cases hCheck : productionMatrixCheck parsed with
-      | false => simp [hParsed, hCheck] at verified
-      | true =>
-          simp [hParsed, hCheck] at verified
-          cases verified
-          exact productionMatrixCheck_replacements_sound input hCheck
+  exact productionMatrixCheck_replacements_sound input (verifyJson_accepted json input verified)
 
 end Uniform.ReaderConditionals.MatrixCorrespondence.Runner

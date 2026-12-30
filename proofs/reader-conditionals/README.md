@@ -14,8 +14,8 @@ The runner builds the shared model and the implementation proofs in a
 temporary directory. [Audit.lean](Audit.lean) checks the required theorems
 and the transitive axioms of every declaration in those implementation
 modules. Supplying the optional final argument replays the complete import
-tree of [Implementation.lean](Implementation.lean) in a fresh kernel. The runner removes temporary
-inputs and build products on success or failure.
+tree of [Implementation.lean](Implementation.lean) in a fresh kernel. The
+runner removes temporary inputs and build products on success or failure.
 
 To validate one source under a locked descriptor or the first destination
 in a matrix, supply its source path, descriptor file, backend, build mode,
@@ -43,6 +43,13 @@ unknown operand must be diagnosed before backend support, and a valid
 but unsupported alternative still fails even when the first one matches.
 One span follows a
 multibyte UTF-8 comment.
+
+In [quoted-occurrences.uform](../../examples/reader-conditionals/quoted-occurrences.uform)
+both configurations must pass C2 with two distinct original occurrences.
+On the JVM the selected values are equal. The [macro test](../../bootstrap/clojure/test/uniform/reader/conditionals_test.clj)
+checks that conversion to quoted data then reports both locations under
+D-16. On JS both values are different and expansion succeeds. The C2
+proof stops before the datum equality check.
 
 1. The runner invokes `read-views!` and the current SH03 entrypoint
    `compiler-c2-reader-file-artifact-current` on the same source under
@@ -128,16 +135,26 @@ clojure -J-Xmx2g -J-Xss5m -M proofs/reader-conditionals/verify.clj --matrix \
    [MatrixReceipt.lean](MatrixReceipt.lean) checks these observations against
    the finite matrix model, including the common source and module, exact
    target coverage, distinct normalized descriptors and API agreement.
-4. Mutate observations to check that the comparison refuses a changed
-   source hash or public contract, a missing or repeated configuration and
-   a changed comparison result. This exercise needs multiple configurations
-   and a public export.
+4. For every configuration, [ApiIndex.lean](ApiIndex.lean) builds the
+   name and arity index used by
+   [`rc-api-table`](../../language/compiler/src/uniform/compiler/reader_projection.uform).
+   The theorem `compareIndexedExports_iff` relates successful comparison to
+   two well-formed, equivalent public APIs. The result accounts for all
+   arities, ordered parameter types and unordered effects, throws and
+   capabilities. `verifyJson_indexed_sound` applies the result to the rows
+   in each accepted receipt.
+5. Mutate observations to check that the comparison refuses a changed
+   source hash or public contract, a duplicate name and arity, a missing or
+   repeated configuration and a changed comparison result. This exercise
+   needs multiple configurations and a public export.
 
 This check covers the supplied support matrix. Its input boundary includes
 the production application constructor, its Core and MIR verification,
 the compiler's signature extraction and the transport of checked records
-to Lean. The comparison does not establish support for untested destinations
-or prove the entire type checker, host implementation or generated code.
+to Lean. The index proof starts with decoded signatures and represents a
+finite map by a list of distinct keys. It establishes the comparison rule
+for these records. Execution of the Uniform compiler, its type checker,
+the host implementation and generated code remain outside this proof.
 
 ## Trust boundary
 

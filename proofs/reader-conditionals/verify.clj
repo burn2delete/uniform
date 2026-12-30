@@ -28,7 +28,8 @@
       output)))
 
 (def ^:private implementation-modules
-  ["Receipt" "ReplacementSound" "MatrixReceipt" "VersionRefinement" "VersionReceipt" "Implementation"])
+  ["Receipt" "ReplacementSound" "ApiIndex" "MatrixReceipt"
+   "VersionRefinement" "VersionReceipt" "Implementation"])
 
 (defn- replay-kernel! [^java.io.File build-root kernel]
   (when kernel
@@ -287,6 +288,8 @@
    ["codec" "jvm" "jvm" :accepted]
    ["codec" "node" "js-ts" :accepted]
    ["quoted" "jvm" "jvm" :accepted]
+   ["quoted-occurrences" "jvm" "jvm" :accepted]
+   ["quoted-occurrences" "node" "js-ts" :accepted]
    ["metadata" "jvm" "jvm" :accepted]
    ["nested-bindings" "jvm" "jvm" :accepted]
    ["repeated-operands" "jvm" "jvm" :accepted]
