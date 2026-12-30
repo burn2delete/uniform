@@ -60,6 +60,22 @@
                    :platforms {:cuda nil} :locked? true}
   :non-keyword-target {:schema-version 1 :registry "uniform.platforms/1" :target "jvm"
                        :platforms {:jvm "21"} :locked? true}
+  :version-as-target {:schema-version 1 :registry "uniform.platforms/1" :target :jvm/v21
+                      :platforms {:jvm "21"} :locked? true}
+  :version-as-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "21" :linux/v5 nil} :locked? true}
+  :nonkeyword-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "21" "linux" nil} :locked? true}
+  :nonstring-version {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                      :platforms {:jvm 21} :locked? true}
+  :missing-destination-fact {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                             :platforms {:linux nil} :locked? true}
+  :non-target-dimension {:schema-version 1 :registry "uniform.platforms/1" :target :linux
+                         :platforms {:linux nil} :locked? true}
+  :registry-before-lock {:schema-version 1 :registry "uniform.platforms/2" :target :jvm
+                         :platforms {:jvm nil} :locked? false}
+  :unrelated-backend-fact {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                           :platforms {:jvm nil :js-ts nil} :locked? true}
   :unsupported-target {:schema-version 1 :registry "uniform.platforms/1" :target :wasm
                        :platforms {:wasm "1"} :locked? true}}
 
@@ -159,6 +175,22 @@
    :mode :reproducible :expect {:status :rejected :id "RC-UNKNOWN"}}
   {:id "descriptor-rejects-non-keyword-target" :descriptor :non-keyword-target
    :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-version-as-target" :descriptor :version-as-target
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-version-as-platform" :descriptor :version-as-platform
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-nonkeyword-platform" :descriptor :nonkeyword-platform
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-nonstring-version" :descriptor :nonstring-version
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-missing-destination-fact" :descriptor :missing-destination-fact
+   :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}
+  {:id "descriptor-rejects-non-target-dimension" :descriptor :non-target-dimension
+   :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}
+  {:id "descriptor-rejects-registry-before-lock" :descriptor :registry-before-lock
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-unrelated-backend-fact" :descriptor :unrelated-backend-fact
+   :mode :reproducible :expect {:status :rejected :id "RC-UNSUPPORTED"}}
   {:id "descriptor-rejects-known-target-without-backend" :descriptor :unsupported-target
    :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}]
 

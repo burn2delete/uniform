@@ -48,14 +48,24 @@
  [value]
  (rc-string-index-of (str value) "/"))
 
+(defn rc-platform-key? [value]
+  (if (keyword? value)
+    (let [spelling (str value)]
+      (if (> (count spelling) 1)
+        (loop [remaining (rest spelling)]
+          (if (= 0 (count remaining)) true
+            (if (contains? #{":" "/" " " "\t" "\n" "\r"} (str (first remaining)))
+              false
+              (recur (rest remaining)))))
+        false))
+    false))
+
 (defn
  rc-platform-record-valid?
  [platform record]
  (if
-  (if (keyword? platform)
-    (if (= :default platform) false
-      (if (= nil (rc-keyword-slash-index platform)) (map? record) false))
-    false)
+  (if (rc-platform-key? platform)
+    (if (= :default platform) false (map? record)) false)
   (if
    (= (set (keys record)) #{:dimension :scheme})
    (if
@@ -647,10 +657,10 @@
        version
        (get platform-values platform)]
       (if
-       (if (keyword? platform) false true)
+       (if (rc-platform-key? platform) false true)
        (rc-reject
         "RC-DESCRIPTOR"
-        "Descriptor platform keys must be keywords.")
+        "Descriptor platform keys must be unqualified keywords. Put versions in the values.")
        (if
         (= nil record)
         (rc-reject
@@ -711,89 +721,41 @@
                  :platform
                  platform)))))))))))))))))
 
-(defn
- rc-descriptor-validate
- [descriptor registry mode]
- (if
-  (if (rc-registry-valid? registry) false true)
-  (rc-reject
-   "RC-DESCRIPTOR"
-   "Platform registry is malformed or unsupported.")
-  (if
-   (if (map? descriptor) false true)
-   (rc-reject "RC-DESCRIPTOR" "Destination descriptor must be a map.")
-   (if
-    (if
-     (=
-      (set (keys descriptor))
-      #{:registry :schema-version :locked? :target :platforms})
-     false
-     true)
-    (rc-reject
-     "RC-DESCRIPTOR"
-     "Destination descriptor fields are incomplete or unknown.")
-    (if
-     (if (contains? #{:reproducible :local} mode) false true)
-     (rc-reject
-      "RC-DESCRIPTOR"
-      "Descriptor mode must be local or reproducible.")
-     (if
-      (if
-       (= false (get descriptor :locked?))
-       (= mode :reproducible)
-       false)
-      (rc-reject
-       "RC-UNLOCKED"
-       "Reproducible builds require a locked destination descriptor.")
-      (if
-       (if (boolean? (get descriptor :locked?)) false true)
-       (rc-reject
-        "RC-DESCRIPTOR"
-        "Descriptor lock state must be Boolean.")
-       (if
-        (if (= (get descriptor :schema-version) 1) false true)
-        (rc-reject
-         "RC-DESCRIPTOR"
-         "Descriptor schema version is unsupported.")
-        (if
-         (if
-          (= (get descriptor :registry) (get registry :revision))
-          false
-          true)
-         (rc-reject
-          "RC-DESCRIPTOR"
-          "Descriptor registry revision does not match.")
-         (let
-          [target
-           (get descriptor :target)
-           platforms
-           (get registry :platforms)
-           backends
-           (get registry :backends)]
-          (if
-           (if (keyword? target) false true)
-           (rc-reject
-            "RC-DESCRIPTOR"
-            "Descriptor target must be a platform keyword.")
-           (if
-            (if (contains? platforms target) false true)
-            (rc-reject
-             "RC-UNKNOWN"
-             "Descriptor target is not registered.")
-            (if
-             (if (contains? backends target) false true)
-             (rc-reject
-              "RC-TARGET"
-              "Descriptor target has no registered reader backend.")
-             (if
-              (if (map? (get descriptor :platforms)) false true)
-              (rc-reject
-               "RC-DESCRIPTOR"
-               "Descriptor platforms must be a map.")
-              (rc-descriptor-platforms-validate
-               descriptor
-               registry
-               target)))))))))))))))
+(defn rc-descriptor-target [descriptor registry]
+  (let [target (get descriptor :target)]
+    (if (rc-platform-key? target)
+      (if (contains? (get registry :platforms) target)
+        (if (contains? (get registry :backends) target)
+          (if (map? (get descriptor :platforms))
+            (rc-descriptor-platforms-validate descriptor registry target)
+            (rc-reject "RC-DESCRIPTOR" "Descriptor platforms must be a map."))
+          (rc-reject "RC-TARGET" "Descriptor target has no registered reader backend."))
+        (rc-reject "RC-UNKNOWN" "Descriptor target is not registered."))
+      (rc-reject "RC-DESCRIPTOR"
+        "Descriptor target must be an unqualified keyword. Put its version in :platforms."))))
+
+(defn rc-descriptor-lock [descriptor registry mode]
+  (let [locked (get descriptor :locked?)]
+    (if (contains? #{:reproducible :local} mode)
+      (if (boolean? locked)
+        (if (if (= mode :reproducible) (= false locked) false)
+          (rc-reject "RC-UNLOCKED" "Reproducible builds require a locked destination descriptor.")
+          (rc-descriptor-target descriptor registry))
+        (rc-reject "RC-DESCRIPTOR" "Descriptor lock state must be Boolean."))
+      (rc-reject "RC-DESCRIPTOR" "Descriptor mode must be local or reproducible."))))
+
+(defn rc-descriptor-validate [descriptor registry mode]
+  (if (rc-registry-valid? registry)
+    (if (map? descriptor)
+      (if (= (set (keys descriptor)) #{:registry :schema-version :locked? :target :platforms})
+        (if (= (get descriptor :schema-version) 1)
+          (if (= (get descriptor :registry) (get registry :revision))
+            (rc-descriptor-lock descriptor registry mode)
+            (rc-reject "RC-DESCRIPTOR" "Descriptor registry revision does not match."))
+          (rc-reject "RC-DESCRIPTOR" "Descriptor schema version is unsupported."))
+        (rc-reject "RC-DESCRIPTOR" "Destination descriptor fields are incomplete or unknown."))
+      (rc-reject "RC-DESCRIPTOR" "Destination descriptor must be a map."))
+    (rc-reject "RC-DESCRIPTOR" "Platform registry is malformed or unsupported.")))
 
 (defn
  rc-selector-supported?
