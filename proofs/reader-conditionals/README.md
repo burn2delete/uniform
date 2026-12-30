@@ -139,10 +139,13 @@ clojure -J-Xmx2g -J-Xss5m -M proofs/reader-conditionals/verify.clj --matrix \
    name and arity index used by
    [`rc-api-table`](../../language/compiler/src/uniform/compiler/reader_projection.uform).
    The theorem `compareIndexedExports_iff` relates successful comparison to
-   two well-formed, equivalent public APIs. The result accounts for all
-   arities, ordered parameter types and unordered effects, throws and
-   capabilities. `verifyJson_indexed_sound` applies the result to the rows
-   in each accepted receipt.
+   two well-formed, equivalent public APIs. It compares every supplied
+   name and arity, preserves parameter order and treats effects, throws
+   and capabilities as sets. `verifyJson_indexed_sound` applies the result
+   to the decoded rows in each accepted receipt. The model permits several
+   arities per name. The [checked scalar compiler](../../docs/reader-conditionals.md#checked-builds)
+   currently accepts one fixed arity per function and rejects multi-arity
+   definitions before it can issue a receipt.
 5. Mutate observations to check that the comparison refuses a changed
    source hash or public contract, a duplicate name and arity, a missing or
    repeated configuration and a changed comparison result. This exercise
