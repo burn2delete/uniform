@@ -78,6 +78,27 @@
            (selectors/invoke! 'rc-select-branches
                               [branches (get descriptors (:descriptor case)) registry])))))))
 
+(deftest whole-source-choices-validate-every-selector-before-demand
+  (let [descriptor (edn/read-string (slurp "examples/reader-conditionals/jvm.edn"))
+        registry (selectors/registry)
+        prepare (fn [entries] (selectors/invoke! 'rc-prepare-choices [entries descriptor registry]))
+        entries [[30 [{:selector :js-ts}]]
+                 [33 [{:selector '[:linux/v2 _] :span {:start-byte 101}} {:selector :default}]]
+                 [35 [{:selector :jvm :value :bare} {:selector :jvm/v22 :value :exact}]]]
+        choices (prepare entries)]
+    (is (= :accepted (:status choices)))
+    (is (= "RC-NO-MATCH" (get-in choices [:choices 30 :id])))
+    (is (= "RC-MISSING-VERSION" (get-in choices [:choices 33 :id])))
+    (is (= :exact (get-in choices [:choices 35 :branch :value])))
+    (doseq [[id branches] entries]
+      (is (= (selectors/invoke! 'rc-select-branches [branches descriptor registry])
+             (get-in choices [:choices id]))))
+    (let [bad (prepare (conj entries [37 [{:selector :jvm}
+                                          {:selector :unknown-platform :span {:start-byte 197}}]]))]
+      (is (= {:status :rejected :id "RC-UNKNOWN" :form-id 37 :index 1 :source-span {:start-byte 197}}
+             (select-keys bad [:status :id :form-id :index :source-span])))
+      (is (not (contains? bad :choices))))))
+
 (defn- permutations [items]
   (if (empty? items)
     [[]]

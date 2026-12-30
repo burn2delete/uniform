@@ -314,16 +314,13 @@
                 :facts {:target target :declared-targets (:targets authority)}})))
         descriptor (or *destination* (validate-destination!
                                       (local-destination (:target authority)) :local))
-        _ (doseq [[id branches] pairs]
-            (branch-result! (select! 'rc-validate-branches [branches descriptor platforms])
-                            branches (:span (nodes id)) descriptor))
-        ;; These are pure decision results, never branch payloads. Only an
-        ;; occurrence reached by the Uniform walk can demand a decision or
-        ;; propagate a missing-version or no-match diagnostic.
-        choices (into {} (map (fn [[id branches]]
-                                [id (select! 'rc-select-branches [branches descriptor platforms])]))
-                      pairs)
-        result (project! 'rc-project [graph roots choices])
+        ;; Validate every selector. Only reached occurrences may demand
+        ;; a decision or propagate a missing-version or no-match diagnostic.
+        prepared (select! 'rc-prepare-choices [pairs descriptor platforms])
+        _ (when-not (= :accepted (:status prepared))
+            (let [id (:form-id prepared)]
+              (branch-result! prepared (get (into {} pairs) id) (:span (nodes id)) descriptor)))
+        result (project! 'rc-project [graph roots (:choices prepared)])
         bad-id (:form-id result)]
     (when-not (= :accepted (:status result))
       (branch-result! result (get (into {} pairs) bad-id)

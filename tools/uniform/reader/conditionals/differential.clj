@@ -63,11 +63,15 @@
 (defn- compare-case! [reference registry seed index [descriptor branches]]
   (let [args [branches descriptor registry]
         expected (observation (apply reference args))
-        actual (observation (selectors/invoke! 'rc-select-branches args))]
-    (when-not (= expected actual)
+        actual (observation (selectors/invoke! 'rc-select-branches args))
+        prepared (selectors/invoke! 'rc-prepare-choices [[[:candidate branches]] descriptor registry])
+        batched (if (= :accepted (:status prepared))
+                  (get-in prepared [:choices :candidate])
+                  (when (= :candidate (:form-id prepared)) prepared))]
+    (when-not (= expected actual (observation batched))
       (throw (ex-info "Stage2 and reference selection disagree"
                       {:seed seed :index index :descriptor descriptor :branches branches
-                       :expected expected :actual actual})))
+                       :expected expected :actual actual :batched (observation batched)})))
     (or (:id expected) :selected)))
 
 (defn -main [& args]

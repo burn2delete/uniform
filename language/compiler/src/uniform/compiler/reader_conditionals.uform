@@ -10,7 +10,8 @@
    rc-selector-match
    rc-descriptor-validate
    rc-validate-branches
-   rc-select-branches])
+   rc-select-branches
+   rc-prepare-choices])
  (:effects #{})
  (:capabilities #{})
  (:safety :safe))
@@ -776,122 +777,82 @@
      (first remaining))))))
 
 (defn
- rc-validate-branches
- [branches descriptor registry]
+ rc-branch-selector
+ [branch index size registry]
  (if
-  (if (vector? branches) false true)
-  (rc-reject
-   "RC-PAIRS"
-   "Conditional branches must be a vector of branch records.")
+  (map? branch)
+  (if
+   (contains? branch :selector)
+   (let [selector (get branch :selector)]
+    (if
+     (= selector :default)
+     (if
+      (= (+ index 1) size)
+      {:status :accepted, :selector {:kind :default}}
+      (rc-reject-at "RC-DEFAULT" index "Default branch must be last."))
+     (let [parsed (rc-parse-selector selector registry)]
+      (if
+       (= :accepted (get parsed :status))
+       parsed
+       (assoc parsed :index index :source-span (get branch :span))))))
+   (rc-reject-at "RC-PAIRS" index "Branch record has no selector."))
+  (rc-reject-at "RC-PAIRS" index "Branch record must be a map.")))
+
+(defn
+ rc-pair-shape
+ [branches]
+ (if
+  (vector? branches)
   (if
    (= (count branches) 0)
-   (rc-reject
-    "RC-PAIRS"
-    "Conditional must contain at least one branch.")
+   (rc-reject "RC-PAIRS" "Conditional must contain at least one branch.")
+   nil)
+  (rc-reject "RC-PAIRS" "Conditional branches must be a vector of branch records.")))
+
+(defn
+ rc-validate-pairs
+ [branches descriptor registry]
+ (loop
+  [index 0 seen #{} result []]
+  (if
+   (= index (count branches))
+   {:status :accepted,
+    :branches result,
+    :descriptor descriptor,
+    :registry-revision (get registry :revision)}
    (let
-    [validated-descriptor
-     (rc-descriptor-validate descriptor registry :local)]
+    [branch (nth branches index)
+     parsed (rc-branch-selector branch index (count branches) registry)]
     (if
-     (if (= :accepted (get validated-descriptor :status)) false true)
-     validated-descriptor
+     (= :accepted (get parsed :status))
      (let
-      [target (get (get validated-descriptor :descriptor) :target)]
-      (loop
-       [index 0 seen #{} result [] default-seen? false]
+      [canonical (get parsed :selector)
+       unsupported (if (= :default (get canonical :kind))
+                    nil
+                    (rc-selector-supported? canonical registry (get descriptor :target)))]
+      (if
+       (= nil unsupported)
        (if
-        (= index (count branches))
-        {:status :accepted,
-         :branches result,
-         :descriptor (get validated-descriptor :descriptor),
-         :registry-revision (get registry :revision)}
-        (let
-         [branch
-          (nth branches index)
-          selector
-          (if (map? branch) (get branch :selector) nil)]
-         (if
-          (if (map? branch) false true)
-          (rc-reject-at
-           "RC-PAIRS"
-           index
-           "Branch record must be a map.")
-          (if
-           (if (contains? branch :selector) false true)
-           (rc-reject-at
-            "RC-PAIRS"
-            index
-            "Branch record has no selector.")
-           (if
-            (= selector :default)
-            (if
-             default-seen?
-             (rc-reject-at
-              "RC-DEFAULT"
-              index
-              "Conditional has more than one default.")
-             (if
-              (= index (- (count branches) 1))
-              (recur
-               (+ index 1)
-               seen
-               (conj
-                result
-                (assoc
-                 branch
-                 :index
-                 index
-                 :canonical-selector
-                 {:kind :default}))
-               true)
-              (rc-reject-at
-               "RC-DEFAULT"
-               index
-               "Default branch must be last.")))
-            (if
-             default-seen?
-             (rc-reject-at
-              "RC-DEFAULT"
-              index
-              "Default branch must be last.")
-             (let
-              [parsed (rc-parse-selector selector registry)]
-              (if
-               (if (= :accepted (get parsed :status)) false true)
-               (assoc
-                parsed
-                :index
-                index
-                :source-span
-                (get branch :span))
-               (let
-                [canonical
-                 (get parsed :selector)
-                 unsupported
-                 (rc-selector-supported? canonical registry target)]
-                (if
-                 (if (= nil unsupported) false true)
-                 (rc-reject-at
-                  "RC-UNSUPPORTED"
-                  index
-                  "Destination backend does not support this selector.")
-                 (if
-                  (contains? seen canonical)
-                  (rc-reject-at
-                   "RC-DUPLICATE"
-                   index
-                   "Conditional repeats a normalized selector.")
-                  (recur
-                   (+ index 1)
-                   (conj seen canonical)
-                   (conj
-                    result
-                    (assoc
-                     branch
-                     :index
-                     index
-                     :canonical-selector
-                     canonical))
-                   false)))))))))))))))))))
+        (contains? seen canonical)
+        (rc-reject-at "RC-DUPLICATE" index "Conditional repeats a normalized selector.")
+        (recur (+ index 1)
+               (conj seen canonical)
+               (conj result (assoc branch :index index :canonical-selector canonical))))
+       (rc-reject-at "RC-UNSUPPORTED" index "Destination backend does not support this selector.")))
+     parsed)))))
+
+(defn
+ rc-validate-branches
+ [branches descriptor registry]
+ (let [invalid (rc-pair-shape branches)]
+  (if
+   (= nil invalid)
+   (let [validated (rc-descriptor-validate descriptor registry :local)]
+    (if
+     (= :accepted (get validated :status))
+     (rc-validate-pairs branches (get validated :descriptor) registry)
+     validated))
+   invalid)))
 
 (defn
  rc-atom-match
@@ -1272,62 +1233,90 @@
         (recur (rest remaining))))))))))
 
 (defn
- rc-select-branches
- [branches descriptor registry]
- (let
-  [validated (rc-validate-branches branches descriptor registry)]
-  (if
-   (if (= :accepted (get validated :status)) false true)
-   validated
-   (let
-    [descriptor
-     (get validated :descriptor)
-     validated-branches
-     (get validated :branches)
-     ordered
-     (rc-selection-order validated-branches)
-     result
-     (rc-select-ordered (get ordered :items) descriptor registry)
-     selected
-     (get result :selected)
-     default
-     (get ordered :default)]
-    (if
-     (if (= :accepted (get result :status)) false true)
-     (let
-      [index (get result :index)
-       failing-branch (if (integer? index) (get validated-branches index) nil)]
-      (if
-       (map? failing-branch)
-       (assoc result
-              :selector (get failing-branch :selector)
-              :canonical-selector (get failing-branch :canonical-selector)
-              :branch failing-branch
-              :descriptor descriptor
-              :registry-revision (get registry :revision))
-       (assoc result
-              :descriptor descriptor
-              :registry-revision (get registry :revision))))
+ rc-select-validated
+ [validated registry]
+ (if
+  (if (= :accepted (get validated :status)) false true)
+  validated
+  (let
+   [descriptor
+    (get validated :descriptor)
+    validated-branches
+    (get validated :branches)
+    ordered
+    (rc-selection-order validated-branches)
+    result
+    (rc-select-ordered (get ordered :items) descriptor registry)
+    selected
+    (get result :selected)
+    default
+    (get ordered :default)]
+   (if
+    (if (= :accepted (get result :status)) false true)
+    (let
+     [index (get result :index)
+      failing-branch (if (integer? index) (get validated-branches index) nil)]
      (if
-      (if (= nil selected) false true)
+      (map? failing-branch)
+      (assoc result
+             :selector (get failing-branch :selector)
+             :canonical-selector (get failing-branch :canonical-selector)
+             :branch failing-branch
+             :descriptor descriptor
+             :registry-revision (get registry :revision))
+      (assoc result
+             :descriptor descriptor
+             :registry-revision (get registry :revision))))
+    (if
+     (if (= nil selected) false true)
+     {:status :accepted,
+      :index (get selected :index),
+      :selector (get selected :selector),
+      :canonical-selector (get selected :canonical-selector),
+      :branch selected,
+      :match (get selected :match),
+      :descriptor descriptor,
+      :registry-revision (get registry :revision)}
+     (if
+      (if (= nil default) false true)
       {:status :accepted,
-       :index (get selected :index),
-       :selector (get selected :selector),
-       :canonical-selector (get selected :canonical-selector),
-       :branch selected,
-       :match (get selected :match),
+       :index (get default :index),
+       :selector :default,
+       :canonical-selector {:kind :default},
+       :branch default,
+       :match {:strategy :default, :platforms []},
        :descriptor descriptor,
        :registry-revision (get registry :revision)}
+      (rc-reject
+       "RC-NO-MATCH"
+       "No conditional branch matches the destination.")))))))
+
+(defn
+ rc-select-branches
+ [branches descriptor registry]
+ (rc-select-validated (rc-validate-branches branches descriptor registry) registry))
+
+(defn
+ rc-prepare-choices
+ [pairs descriptor registry]
+ (let [validated (rc-descriptor-validate descriptor registry :local)]
+  (if
+   (= :accepted (get validated :status))
+   (loop
+    [offset 0 choices {}]
+    (if
+     (= offset (count pairs))
+     {:status :accepted, :choices choices}
+     (let
+      [entry (nth pairs offset)
+       id (nth entry 0)
+       branches (nth entry 1)
+       invalid (rc-pair-shape branches)
+       group (if (= nil invalid)
+              (rc-validate-pairs branches (get validated :descriptor) registry)
+              invalid)]
       (if
-       (if (= nil default) false true)
-       {:status :accepted,
-        :index (get default :index),
-        :selector :default,
-        :canonical-selector {:kind :default},
-        :branch default,
-        :match {:strategy :default, :platforms []},
-        :descriptor descriptor,
-        :registry-revision (get registry :revision)}
-       (rc-reject
-        "RC-NO-MATCH"
-        "No conditional branch matches the destination."))))))))
+       (= :accepted (get group :status))
+       (recur (+ offset 1) (assoc choices id (rc-select-validated group registry)))
+       (assoc group :form-id id)))))
+   validated)))

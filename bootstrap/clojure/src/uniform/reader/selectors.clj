@@ -17,7 +17,8 @@
                'rc-selector-compile 2
                'rc-descriptor-validate 3
                'rc-validate-branches 3
-               'rc-select-branches 3}})
+               'rc-select-branches 3
+               'rc-prepare-choices 3}})
 
 (def ^:private projection-owner
   {:key :projection
