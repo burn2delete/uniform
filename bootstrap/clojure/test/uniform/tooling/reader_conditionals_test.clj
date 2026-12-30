@@ -353,3 +353,24 @@
         result (tooling/inspect-view "a.uform" "\r\n#?@" {:diagnostics [diagnostic]})]
     (is (= {:start {:line 0 :character 0} :end {:line 1 :character 2}}
            (get-in result [:editor-data :diagnostics 0 :range])))))
+
+(deftest lossless-views-do-not-authorize-semantic-tooling
+  (let [path "unresolved.uform"
+        text (str "(ns demo (:targets #{:jvm :js-ts}) (:exports [message]))\n"
+                  "#?(:jvm (def message 1) :default (def message 2))\n"
+                  "#?@(:jvm [(def extra 3)] :default [])")
+        raw (reader-conditionals/read-lossless-views! path text)
+        tokens (tooling/semantic-tokens text raw)
+        inspected (tooling/inspect-view path text raw)]
+    (is (= :unresolved (:status inspected)))
+    (is (empty? (:diagnostics inspected)))
+    (is (= (:form-tree raw) (:all-form-tree inspected)))
+    (is (= (repeat 4 :unresolved) (map :state (:conditional-branches inspected))))
+    (is (= tokens (:semantic-tokens inspected)))
+    (is (= [:operator] (mapv :type (filter #(= "#{" (:text %)) tokens))))
+    (is (not-any? #(= "#" (:text %)) tokens))
+    (is (every? #{[:reader-unresolved] [:conditional-selector]} (map :modifiers tokens)))
+    (is (nil? (:documentation-input inspected)))
+    (is (every? empty? [(:active-form-ids inspected) (:inactive-form-ids inspected)
+                        (:selected-form-tree inspected) (:repl-forms inspected)
+                        (:exports inspected) (get-in inspected [:lint-input :semantic-roots])]))))

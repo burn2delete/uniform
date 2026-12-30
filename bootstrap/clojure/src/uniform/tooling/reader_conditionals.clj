@@ -92,9 +92,19 @@
     (when (and (integer? start) (integer? end) (<= 0 start end (.length source)))
       [start end])))
 
+(defn- inspection-status [products]
+  (cond
+    (= :rejected (:status products)) :rejected
+    (= :unresolved (:status products)) :unresolved
+    (and (nil? (:reader-selection products))
+         (some #(contains? #{:reader-conditional :reader-splice} (:kind %))
+               (form-tree (raw-product products)))) :unresolved
+    :else :accepted))
+
 (defn- branch-ranges [source product]
   (let [raw (raw-product product)
         index (form-index raw)
+        resolved? (= :accepted (inspection-status product))
         receipt (:reader-selection product)
         decisions (into {} (map (juxt :form-id identity) (:decisions receipt)))
         ranges (transient [])
@@ -123,10 +133,11 @@
                              :branch-index branch-index
                              :selector (get-in index [selector-id :value])
                              :state (cond
-                                      (= :rejected (:status product)) :unresolved
+                                      (not resolved?) :unresolved
                                       (contains? selected-ids payload-id) :active
                                       :else :inactive)}))))))
-    {:branches (persistent! ranges)
+    {:resolved? resolved?
+     :branches (persistent! ranges)
      :selectors (persistent! selector-ranges)}))
 
 (defn- token-state [offset branches selectors]
@@ -252,10 +263,10 @@
   "Return editor semantic tokens over every source branch.
 
   Each token includes its original source range and one of :reader-active,
-  :reader-inactive, or :conditional-selector. Positions use LSP UTF-16
+  :reader-inactive, :reader-unresolved or :conditional-selector. Positions use LSP UTF-16
   line/character coordinates."
   [source-text products]
-  (let [{:keys [branches selectors]} (branch-ranges source-text products)
+  (let [{:keys [branches selectors resolved?]} (branch-ranges source-text products)
         position-at (locate-position source-text)]
     (mapv (fn [{:keys [start end type]}]
             (let [state (token-state start branches selectors)
@@ -268,9 +279,7 @@
                :modifiers (case state
                             :inactive [:reader-inactive]
                             :selector [:conditional-selector]
-                            (if (= :rejected (:status products))
-                              [:reader-unresolved]
-                              [:reader-active]))
+                            (if resolved? [:reader-active] [:reader-unresolved]))
                :text token
                :source-range {:start start :end end}}))
           (scan-token-ranges source-text))))
@@ -340,13 +349,13 @@
   "Project a reader view into source, editor, lint, dependency, docs and REPL views."
   [source-path source-text products]
   (let [raw (raw-product products)
-        rejected? (= :rejected (:status products))
-        products (if rejected?
-                   (assoc (select-keys products [:status :diagnostics :reader-diagnostics
-                                                 :descriptor])
-                          :unselected-products raw)
-                   products)
-        selected (when-not rejected?
+        status (inspection-status products)
+        resolved? (= :accepted status)
+        products (if resolved?
+                   products
+                   (assoc (select-keys products [:diagnostics :reader-diagnostics :descriptor])
+                          :status status :unselected-products raw))
+        selected (when resolved?
                    (or (:selected-products products)
                        (when (:form-tree products) products)
                        raw))
@@ -368,7 +377,7 @@
         selected-ids (set (:selected-occurrences receipt))
         all-ids (mapv :form-id (form-tree raw))
         active-ids (cond
-                     rejected? []
+                     (not resolved?) []
                      receipt (vec (filter selected-ids all-ids))
                      :else all-ids)
         inactive-ids (if receipt
@@ -381,7 +390,7 @@
                                          (get-in % [:data :facts :descriptor]))
                                     diagnostics)
         descriptor (or (:descriptor receipt) (:descriptor products) diagnostic-descriptor)]
-    {:status (if rejected? :rejected :accepted)
+    {:status status
      :source-path (str source-path)
      :source-text source-text
      :target-descriptor descriptor
@@ -404,7 +413,7 @@
      :namespace (or (:namespace module-summary) (:namespace summary)
                     (:module module-summary))
      :documentation-input (when (and (symbol? (:namespace summary))
-                                     (not rejected?)
+                                     resolved?
                                      (empty? diagnostics))
                             (documentation-input source-text selected summary receipt))
      :repl-forms (:repl-forms summary)
