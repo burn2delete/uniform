@@ -502,7 +502,7 @@
 (defn- checked-reader-required? [selection]
   (let [paths (selection-paths selection)]
     (or (nil? selection)
-        (and (= :full (:kind selection)) (empty? paths))
+        (= :full (:kind selection))
         (some checked-reader-paths paths)
         (some #(str/starts-with? % "examples/reader-conditionals/") paths))))
 

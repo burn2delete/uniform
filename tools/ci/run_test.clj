@@ -3357,12 +3357,14 @@
         (ci/stage-selection
          [(change "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
           (change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
+          (change "bootstrap/clojure/test/uniform/reader/checked_build_test.clj")
           (change "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj")])
         overhead-seconds (* 5 60)]
     (is (= (zipmap ["static" "contracts" "bootstrap" "macro" "checked-core-runtime"] (repeat 1))
            (frequencies (map #(get % "mode") rows))))
     (is (every? #(and (integer? %) (pos? %)) (vals minutes-by-mode)))
     (doseq [[mode selection] [["macro" {:kind :full}]
+                              ["checked-core-runtime" {:kind :full :paths []}]
                               ["checked-core-runtime" all-checked-consumers]
                               ["checked-core-runtime" (assoc all-checked-consumers :kind :full)]]
             :let [watchdogs (mapv second (ci/commands-for-selection mode selection))
@@ -3973,6 +3975,29 @@
       (is (checks selection) path))
     (is (checks nil))
     (is (checks {:kind :full :reason :non-pull-request}))))
+
+(deftest checked-reader-builds-run-for-every-full-selection
+  (let [reader-builds #{"checked-reader-build" "runtime-reader-build" "runtime-reader-js-build"}
+        selected (fn [selection]
+                   (set/intersection reader-builds
+                                     (set (map first (ci/commands-for-selection
+                                                     "checked-core-runtime" selection)))))
+        change (fn [path]
+                 (ci/stage-selection [{:path path :status "M"
+                                       :old-mode "100644" :new-mode "100644"}]))]
+    (doseq [path ["tools/ci/run.clj" "contracts/ci-policy.edn" "deps.edn"]
+            :let [selection (change path)]]
+      (is (= :full (:kind selection)) path)
+      (is (= [path] (:paths selection)) path)
+      (is (= reader-builds (selected selection)) path)
+      (is (every? (set (ci/selection-output-lines selection))
+                  ["checked-core-runtime=true" "checked-js-owner-required=true"]) path))
+    (is (= reader-builds (selected (ci/stage-selection []))))
+    (is (empty? (selected {:kind :docs-only :paths ["README.md"]})))
+    (doseq [path ["tools/ci/lint.clj" "language/compiler/src/uniform/checked_core.uform"]
+            :let [selection (change path)]]
+      (is (= :selected (:kind selection)) path)
+      (is (empty? (selected selection)) path))))
 
 (deftest public-js-smoke-executes-on-the-node-equipped-job
   (let [selection-for (fn [path]
