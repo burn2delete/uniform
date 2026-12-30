@@ -1,3 +1,6 @@
+(declare p15-s23-application-source-snapshot!
+         compiler-c5-resolution-source-artifact)
+
 (def p15-s23-stage2-module-boundary
   {:revision-status :development-unadmitted :compiled-by :clojure-stage0-seed
    :execution :clojure-stage2-interpreter :routing-owner :clojure-stage0-seed
@@ -212,3 +215,178 @@
                    (p15-s23-stage2-module-bundle (:emitter bundle) path text inputs))]
     (when-not (= expected bundle) (p15-s23-stage2-module-fail! :module-bundle-reconstruction-mismatch {}))
     bundle)))
+
+(defn p15-s23-stage2-module-bundle-from-selected-sources
+  "Build the development Stage2 module bundle from R2-selected source files.
+
+  `provider-path-for` is called only for Uniform namespaces present in
+  selected :requires clauses. Foreign :imports remain authenticated C5
+  interop edges and do not request Uniform module sources. Required source is
+  snapshotted through the existing
+  source owner and reverified by C5 and Stage2 module construction. This is
+  the unadmitted seed module route, not checked scalar import support."
+  [emitter root-path destination provider-path-for reader-invocation]
+  (when-not (and (string? root-path)
+                 (map? destination)
+                 (= :jvm (:target destination))
+                 (fn? provider-path-for)
+                 (map? reader-invocation)
+                 (string? (:reader-source-path reader-invocation)))
+    (p15-s23-stage2-module-fail! :selected-source-request-required
+                                 {:source-path root-path
+                                  :target (:target destination)}))
+  ((requiring-resolve 'uniform.reader.conditionals/with-destination)
+   destination
+   (fn []
+     (let [loaded (atom {})
+           loading (atom #{})
+           provider-paths (atom {})
+           target (:target destination)
+           read-module
+           (fn [source-path expected-namespace]
+             (let [snapshot (p15-s23-application-source-snapshot! source-path)
+                   path (:path snapshot)
+                   text (:text snapshot)
+                   forms (mapv :form (read-source-form-records path text))
+                   module (parse-module path forms)
+                   namespace (:module module)]
+               (when (and expected-namespace (not= expected-namespace namespace))
+                 (p15-s23-stage2-module-fail!
+                  :provider-namespace-mismatch
+                  {:source-path path :expected-namespace expected-namespace
+                   :actual-namespace namespace}))
+               (when-not (= target (:target module))
+                 (p15-s23-stage2-module-fail!
+                  :selected-provider-target-mismatch
+                  {:source-path path :namespace namespace
+                   :requested-target target :provider-target (:target module)}))
+               {:path path :text text :module module}))
+           load-module
+           (fn load-module [source-path expected-namespace]
+             (let [{:keys [path text module]} (read-module source-path expected-namespace)
+                   namespace (:module module)]
+               (if-let [previous (get @loaded namespace)]
+                 (do
+                   (when-not (= path (get-in previous [:provenance :source-path]))
+                     (p15-s23-stage2-module-fail!
+                      :provider-namespace-path-conflict
+                      {:namespace namespace
+                       :first-path (get-in previous [:provenance :source-path])
+                       :next-path path}))
+                   previous)
+                 (do
+                   (when (contains? @loading namespace)
+                     (p15-s23-stage2-module-fail! :selected-module-cycle
+                                                 {:namespace namespace :source-path path}))
+                   (swap! loading conj namespace)
+                   (try
+                   (let [dependencies (vec (distinct (map :module (:requires module))))
+                           dependency-artifacts
+                           (mapv (fn [dependency]
+                                   (let [provider-path
+                                         (if (contains? @provider-paths dependency)
+                                           (get @provider-paths dependency)
+                                           (let [resolved (provider-path-for
+                                                           {:module dependency :target target
+                                                            :requester namespace})]
+                                             (swap! provider-paths assoc dependency resolved)
+                                             resolved))]
+                                     (when-not (and (string? provider-path) (seq provider-path))
+                                       (p15-s23-stage2-module-fail!
+                                        :selected-provider-path-required
+                                        {:source-path path :namespace namespace
+                                         :dependency dependency :target target}))
+                                     (load-module provider-path dependency)))
+                                 dependencies)
+                           module-inputs {:artifact :uniform/sh06-module-inputs
+                                          :schema-version 1
+                                          :module-artifacts dependency-artifacts}
+                           artifact (compiler-c5-resolution-source-artifact
+                                     path text module-inputs
+                                     (:reader-source-path reader-invocation)
+                                     reader-invocation)
+                           authenticated-module
+                           (get-in artifact
+                                   [:uniform-resolution-boundary
+                                    :authenticated-resolution-request :module])
+                           selected-dependencies
+                           (mapv #(select-keys % [:module :kind :alias])
+                                 (concat (:requires module) (:imports module)))
+                           authenticated-dependencies
+                           (mapv (fn [edge]
+                                   {:module (:to edge)
+                                    :alias (get-in edge [:semantic-span :alias])})
+                                 (get-in artifact [:dependency-graph :edges]))
+                           selected-dependency-edges
+                           (mapv #(select-keys % [:module :alias]) selected-dependencies)]
+                       (when-not (and (= :accepted (:status artifact))
+                                      (= (select-keys module [:module :profile :target])
+                                         {:module (:namespace authenticated-module)
+                                          :profile (:profile authenticated-module)
+                                          :target (:target authenticated-module)})
+                                      (= selected-dependency-edges authenticated-dependencies))
+                         (p15-s23-stage2-module-fail!
+                          :selected-c5-module-mismatch
+                          {:source-path path :namespace namespace
+                           :selected-dependencies selected-dependencies
+                           :authenticated-dependencies authenticated-dependencies
+                           :artifact-status (:status artifact)}))
+                       (swap! loaded assoc namespace artifact)
+                       artifact)
+                     (finally (swap! loading disj namespace)))))))
+           plans (atom {})
+           planning (atom #{})
+           plan-for
+           (fn plan-for [artifact]
+             (let [id (:artifact-id artifact)]
+               (if-let [plan (get @plans id)]
+                 plan
+                 (do
+                   (when (contains? @planning id)
+                     (p15-s23-stage2-module-fail! :selected-module-cycle
+                                                 {:module-id id}))
+                   (swap! planning conj id)
+                   (try
+                     (let [closure (p15-s23-stage2-module-closure artifact)
+                           dependency-plans (mapv plan-for (rest closure))
+                           source (p15-s23-stage2-module-source artifact reader-invocation)
+                           plan (if (seq dependency-plans)
+                                  (let [bundle
+                                        (p15-s23-stage2-module-bundle
+                                         emitter (:source-path source) (:source-text source)
+                                         {:caller-resolution-artifact artifact
+                                          :dependency-plans dependency-plans}
+                                         reader-invocation)]
+                                    (:plan
+                                     (p15-s23-stage2-module-one!
+                                      (filterv #(= id (:module-id %)) (:modules bundle))
+                                      :selected-module-plan)))
+                                  (p15-s23-stage2-compiler-artifact-plan-raw
+                                   emitter (:source-path source) (:source-text source)
+                                   nil (:map-order source)))]
+                       (swap! plans assoc id plan)
+                       plan)
+                     (finally (swap! planning disj id)))))))
+           root-artifact (load-module root-path nil)
+           artifacts (p15-s23-stage2-module-closure root-artifact)
+           dependency-plans (mapv plan-for (subvec artifacts 1))
+           root-source (p15-s23-stage2-module-source root-artifact reader-invocation)]
+       (when-not (= (count dependency-plans) (dec (count artifacts)))
+         (p15-s23-stage2-module-fail! :selected-provider-plan-coverage
+                                      {:artifact-count (count artifacts)
+                                       :plan-count (count dependency-plans)}))
+       (p15-s23-stage2-module-bundle
+        emitter (:source-path root-source) (:source-text root-source)
+        {:caller-resolution-artifact root-artifact
+         :dependency-plans dependency-plans}
+        reader-invocation)))))
+
+(defn p15-s23-stage2-module-validate-selected-bundle!
+  "Reconstruct a selected Stage2 bundle under the same R2 destination."
+  [bundle destination reader-invocation]
+  (when-not (and (map? destination) (= :jvm (:target destination)))
+    (p15-s23-stage2-module-fail! :selected-source-request-required
+                                 {:target (:target destination)}))
+  ((requiring-resolve 'uniform.reader.conditionals/with-destination)
+   destination
+   #(p15-s23-stage2-module-validate-bundle! bundle reader-invocation)))

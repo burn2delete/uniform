@@ -69,8 +69,10 @@
       (fail :map-source-form-bijection nil))
     (letfn [(children [record]
               (let [ids (:children record)
-                    occurrences (if sh03? (reader-ordered-children record index fail)
-                                    (:ordered-occurrences record))]
+                    occurrences (if (or sh03?
+                                       (not (vector? (:ordered-occurrences record))))
+                                  (reader-ordered-children record index fail)
+                                  (:ordered-occurrences record))]
                 (when-not (and (vector? ids) (= (count ids) (count (set ids)))
                                (vector? occurrences) (= (count occurrences) (count ids))
                                (every? #(= (:form-id record) (:parent-form-id (get index %))) ids))

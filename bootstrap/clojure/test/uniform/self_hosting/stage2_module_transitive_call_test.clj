@@ -1,6 +1,9 @@
 (ns uniform.self-hosting.stage2-module-transitive-call-test
   (:require [clojure.java.io :as io]
+            [clojure.edn :as edn]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is]]
+            [uniform.reader.conditionals :as reader-conditionals]
             [uniform.bootstrap :as bootstrap]))
 
 ;; L2 lexical evaluation/L3 acyclic imported origins/BOOT2 finite seed subset.
@@ -11,19 +14,39 @@
     (if (.isFile (io/file root "deps.edn"))
       (.getPath (io/file root (str "bootstrap/clojure/fixtures/self-hosting/sh-08/" family "/" name extension)))
       (recur (.getParentFile root)))))
+(defn- project-file [relative]
+  (loop [root (.getParentFile (io/file (.toURI (io/resource "uniform/self_hosting/stage2_module_transitive_call_test.clj"))))]
+    (if (.isFile (io/file root "deps.edn"))
+      (.getPath (io/file root relative))
+      (recur (.getParentFile root)))))
 (defn- diagnostic [operation]
   (try (operation) nil (catch clojure.lang.ExceptionInfo error (ex-data error))))
 (defn- reason [operation] (get-in (diagnostic operation) [:facts :reason]))
+(defn- invoke [bundle entry reader-invocation]
+  (let [value (atom nil)
+        output (with-out-str
+                 (reset! value (bootstrap/p15-s23-stage2-module-execute-function
+                                runtime bundle entry [] reader-invocation)))]
+    {:value @value :output output}))
 (defn- id [n] (format "sha256:%064x" n))
 (defn- artifact [n children]
   {:artifact-id (id n) :uniform-resolution-boundary {:module-inputs {:module-artifacts children}}})
 
 (deftest stage2-module-transitive-fixture-parity
-  (doseq [[family name] [["modules" "module-chain-root"] ["modules" "module-chain-middle"]
-                         ["modules" "module-chain-leaf"] ["rejected" "module-chain-private-import"]]]
-    (let [g (fixture family name ".uform") q (fixture family name ".qst")]
-      (is (= (slurp g) (slurp q)))
-      (is (= (bootstrap/read-forms g (slurp g)) (bootstrap/read-forms q (slurp q)))))))
+  ;; The .uform-only rename removed the duplicate .qst files. Pin their
+  ;; original bytes at 94b6cef039b3adcee61e08e80349a812a54a9106, then compare
+  ;; both source labels in memory without admitting a legacy file extension.
+  (doseq [[family name archived-sha256]
+          [["modules" "module-chain-root" "492ab47a3828d9f91d8cb0c7211fba5728bf3bf5e6e5ecf522ea50e4f2c38d04"]
+           ["modules" "module-chain-middle" "3164324c268ccc7e40febac27e71c43ec572190880360664a10c3b73fe9bdd57"]
+           ["modules" "module-chain-leaf" "d002e8ca77294ddcd45e60c25dc58c63e11dd86b462877a353daf9926372ee72"]
+           ["rejected" "module-chain-private-import" "bdb19a2d86e3ba760060c64aae74c740097940ed95388f7dd2728437f890b406"]]]
+    (let [path (fixture family name ".uform")
+          text (slurp path :encoding "UTF-8")
+          forms (bootstrap/read-forms path text)]
+      (is (= archived-sha256 (bootstrap/sha256-hex text)) name)
+      (is (seq forms) name)
+      (is (= forms (bootstrap/read-forms (fixture family name ".qst") text)) name))))
 
 (deftest stage2-module-transitive-closure-development-kernel
   (let [c (artifact 3 []) b (artifact 2 [c]) a (artifact 1 [b c])
@@ -361,3 +384,108 @@
                 [:pinned (:artifact-id c) nil]] @source-calls))
         (is (= :development-unadmitted (get-in bundle [:boundary :revision-status])))
         (is (not (contains? bundle :reader-invocation)))))))
+
+(deftest stage2-module-r2-selected-conditional-dependencies
+  (let [root-path (project-file "examples/reader-conditionals/dependencies/main.uform")
+        provider-path (project-file "examples/reader-conditionals/dependencies/jvm-provider.uform")
+        provider 'reader.example.dependencies.jvm-provider
+        foreign-import 'example.jdk
+        inactive-provider 'reader.example.dependencies.missing-node-provider
+        inactive-foreign-import 'reader.example.dependencies.missing-node-import
+        descriptor (edn/read-string
+                    (slurp (project-file "examples/reader-conditionals/jvm.edn")))
+        invocation (assoc (bootstrap/stage2-runtime-current-reader-invocation)
+                          :macro-source-mode :development-current)
+        emitter (:emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! root-path :jvm))
+        requested (atom [])
+        resolve-provider (fn [{:keys [module target]}]
+                           (swap! requested conj [module target])
+                           (get {provider provider-path} module))
+        bundle (bootstrap/p15-s23-stage2-module-bundle-from-selected-sources
+                emitter root-path descriptor resolve-provider invocation)
+        root (first (filter #(= (:root-module-id bundle) (:module-id %)) (:modules bundle)))
+        root-c5 (:resolution-artifact root)
+        selected-c2 (get-in root-c5
+                            [:sh05-macro-artifact :uniform-macro-boundary
+                             :authenticated-sh04-artifact :c2-reader-artifact])
+        selected-ns (first (:parsed-semantic-values selected-c2))
+        selected-require-clauses (filterv #(and (seq? %) (= :requires (first %)))
+                                          (drop 2 selected-ns))
+        selected-import-clauses (filterv #(and (seq? %) (= :imports (first %)))
+                                         (drop 2 selected-ns))
+        selected-dependency-edges (get-in root-c5 [:dependency-graph :edges])
+        selected-imports (get-in root-c5 [:import-export-table :imports])
+        selected-foreign-edge (first (filter #(= foreign-import (:to %))
+                                             selected-dependency-edges))
+        root-plan (:plan root)
+        root-plan-selection (:reader-selection root-plan)
+        root-module-index (first (keep-indexed
+                                  (fn [index entry]
+                                    (when (= (:root-module-id bundle) (:module-id entry)) index))
+                                  (:modules bundle)))
+        by-namespace (into {} (map (fn [entry]
+                                    [(get-in entry [:plan :module :module]) entry])
+                                  (:modules bundle)))
+        result (reader-conditionals/with-destination
+                descriptor #(invoke bundle 'main invocation))]
+    (is (= [[provider :jvm]] @requested))
+    (is (= :uniform/stage0-c2-reader-active-view (:kind selected-c2)))
+    (is (= :r2 (:reader-revision root-plan-selection)))
+    (is (= descriptor (:descriptor root-plan-selection)))
+    (is (= selected-ns (:form (first (:parsed-records selected-c2)))))
+    (is (= [provider]
+           (mapv (comp first first rest) selected-require-clauses)))
+    (is (= [foreign-import]
+           (mapv (comp first first rest) selected-import-clauses)))
+    (is (= [provider foreign-import] (mapv :to selected-dependency-edges)))
+    (is (= [:namespace :foreign] (mapv :kind selected-dependency-edges)))
+    (is (= {:to foreign-import :kind :foreign :boundary :interop :alias 'system}
+           (assoc (select-keys selected-foreign-edge [:to :kind :boundary])
+                  :alias (get-in selected-foreign-edge [:semantic-span :alias]))))
+    (is (not (contains? (set (map :to selected-dependency-edges)) inactive-provider)))
+    (is (not (contains? (set (map :to selected-dependency-edges)) inactive-foreign-import)))
+    (is (= ['provider 'system]
+           (mapv #(get-in % [:semantic-span :alias]) selected-dependency-edges)))
+    (is (= [provider foreign-import] (mapv :to selected-imports)))
+    (is (= [:namespace :foreign] (mapv :kind selected-imports)))
+    (is (not (contains? (set (map :to selected-imports)) inactive-provider)))
+    (is (not (contains? (set (map :to selected-imports)) inactive-foreign-import)))
+    (is (= #{'reader.example.dependencies.main provider}
+           (set (keys by-namespace))))
+    (is (= ['provider/answer] (mapv :symbol (:routes bundle))))
+    (is (= [:from-jvm-provider] (:value result)))
+    (is (= "active-jvm-provider\n" (:output result)))
+    (is (= (:bundle-id bundle) (bootstrap/reader-canonical-hash (:identity-input bundle))))
+    (is (identical? bundle (bootstrap/p15-s23-stage2-module-validate-selected-bundle!
+                            bundle descriptor invocation)))
+    (let [selection-path [:modules root-module-index :resolution-artifact
+                          :sh05-macro-artifact :uniform-macro-boundary
+                          :authenticated-sh04-artifact :c2-reader-artifact
+                          :reader-selection]
+          forged (update-in bundle selection-path
+                            update :identity #(str % "-forged"))]
+      (is (map? (diagnostic
+                 #(bootstrap/p15-s23-stage2-module-validate-selected-bundle!
+                   forged descriptor invocation)))))
+    (is (= :selected-provider-path-required
+           (reason #(bootstrap/p15-s23-stage2-module-bundle-from-selected-sources
+                     emitter root-path descriptor (fn [_] nil) invocation))))
+    (let [temporary (java.io.File/createTempFile "uniform-stage2-selected-provider-" ".uform")]
+      (try
+        (spit temporary (str/replace-first
+                         (slurp provider-path)
+                         "active-jvm-provider" "changed-selected-provider"))
+        (let [changed-requested (atom [])
+              changed (bootstrap/p15-s23-stage2-module-bundle-from-selected-sources
+                       emitter root-path descriptor
+                       (fn [{:keys [module target]}]
+                         (swap! changed-requested conj [module target])
+                     (when (= module provider) (.getCanonicalPath temporary)))
+                       invocation)
+              changed-result (reader-conditionals/with-destination
+                              descriptor #(invoke changed 'main invocation))]
+          (is (= [[provider :jvm]] @changed-requested))
+          (is (not= (:bundle-id bundle) (:bundle-id changed)))
+          (is (= [:from-jvm-provider] (:value changed-result)))
+          (is (= "changed-selected-provider\n" (:output changed-result))))
+        (finally (.delete temporary))))))

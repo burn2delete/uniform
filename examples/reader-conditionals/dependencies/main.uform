@@ -1,0 +1,12 @@
+(ns reader.example.dependencies.main
+  (:profile :hosted) (:target :jvm)
+  #?@(:jvm [(:requires [reader.example.dependencies.jvm-provider :as provider])
+            (:imports [example.jdk :as system :profile :hosted :boundary :interop])]
+      :js-ts [(:requires [reader.example.dependencies.missing-node-provider :as unavailable])
+              (:imports [reader.example.dependencies.missing-node-import :as unavailable-import])])
+  (:exports [main])
+  (:effects #{:io/write}) (:capabilities #{:io/stdout}) (:safety :safe))
+
+(defn main []
+  #?(:jvm [(provider/answer)]
+     :js-ts [(unavailable/answer) (unavailable-import/answer)]))
