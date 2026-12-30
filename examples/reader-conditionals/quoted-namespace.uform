@@ -1,0 +1,8 @@
+(ns reader.example.quoted-namespace
+  (:profile :hosted) (:target :jvm) (:exports [data])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn data []
+  ['(ns data (:target :jvm))
+   (quote (ns #?(:jvm jvm-data :default other) (:safety :safe)))
+   #?(:jvm '(ns marker) :default '(ns portable))])

@@ -1,0 +1,6 @@
+(ns reader.example.destructured-bindings
+  (:profile :hosted) (:target :jvm) (:exports [answer])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn answer [data]
+  (let [#?@(:jvm [[x] [1] {n :n} data] :default [x 0 n 0])] [x n]))

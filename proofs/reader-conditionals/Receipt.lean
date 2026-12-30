@@ -509,6 +509,50 @@ theorem verifyAcceptedInput_sound (input : Input)
           authorityReceiptMatches_sound actual admission.authority accepted.1,
           verifyReceipt_sound input.receipt input.rawForms admission.trace decisions accepted.2⟩
 
+theorem acceptedInputModel_admitted
+    (input : Input) (admission : AdmissionResult) (decisions : List DecisionReceipt)
+    (model : acceptedInputModel input = .ok (admission, decisions)) :
+    Admission.checkModule input.registry input.descriptor input.backend input.mode
+      input.rawForms = .ok admission := by
+  cases checked : Admission.checkModule input.registry input.descriptor input.backend input.mode
+      input.rawForms with
+  | error d => simp [acceptedInputModel, checked] at model
+  | ok result =>
+    cases rows : expectedDecisions input.rawForms result.trace with
+    | error d => simp [acceptedInputModel, checked, rows, Except.map] at model
+    | ok values =>
+      simp [acceptedInputModel, checked, rows, Except.map] at model
+      rw [model.1]
+
+/-- A verified receipt is tied to an admitted request, independently of how
+    many dispatches the selected program visits. -/
+theorem verified_receipt_has_valid_destination
+    (input : Input) (verified : verifyAcceptedInput input = true) :
+    validateDescriptor input.registry input.backend input.mode input.descriptor = .ok () := by
+  obtain ⟨admission, decisions, _, model, _⟩ := verifyAcceptedInput_sound input verified
+  exact accepted_module_has_valid_descriptor input.registry input.descriptor input.backend
+    input.mode input.rawForms admission (acceptedInputModel_admitted input admission decisions model)
+
+/-- The recorded target set and portability flag agree with admission, and
+    the same raw namespace and protected occurrences survive manual selection. -/
+theorem verified_receipt_preserves_manual_authority
+    (input : Input) (manual : Isolation.CompiledModule)
+    (verified : verifyAcceptedInput input = true)
+    (compiled : Isolation.compileManuallyProjected input.registry input.descriptor
+      input.backend input.mode input.rawForms = .ok manual) :
+    ∃ admission actual,
+      Admission.checkModule input.registry input.descriptor input.backend input.mode
+        input.rawForms = .ok admission ∧
+      input.actualAuthority = some actual ∧
+      authorityReceiptMatchesProp actual admission.authority ∧
+      admission.authority.projection = manual.authority := by
+  obtain ⟨admission, decisions, actual, model, present, grant, _⟩ :=
+    verifyAcceptedInput_sound input verified
+  have admitted := acceptedInputModel_admitted input admission decisions model
+  exact ⟨admission, actual, admitted, present, grant,
+    admitted_manual_authority_agrees input.registry input.descriptor input.backend input.mode
+      input.rawForms admission manual admitted compiled⟩
+
 /-- If the separately projected compiler accepts the same raw occurrences,
     any verified production receipt contains exactly its forms and roots.
     The request's target is authorized by the original header. -/
@@ -524,17 +568,7 @@ theorem verified_receipt_matches_manual_compilation
       input.descriptor.target ∈ actual.declaredTargets := by
   obtain ⟨admission, decisions, actual, model, existsAuth, grant, receipt⟩ :=
     verifyAcceptedInput_sound input verified
-  have accepted : Admission.checkModule input.registry input.descriptor input.backend input.mode
-      input.rawForms = .ok admission := by
-    cases checked : Admission.checkModule input.registry input.descriptor input.backend input.mode
-        input.rawForms with
-    | error d => simp [acceptedInputModel, checked] at model
-    | ok result =>
-      cases rows : expectedDecisions input.rawForms result.trace with
-      | error d => simp [acceptedInputModel, checked, rows, Except.map] at model
-      | ok values =>
-        simp [acceptedInputModel, checked, rows, Except.map] at model
-        rw [model.1]
+  have accepted := acceptedInputModel_admitted input admission decisions model
   obtain ⟨selected, member, _, forms⟩ :=
     admitted_manual_compilation_agrees input.registry input.descriptor input.backend
       input.mode input.rawForms admission manual accepted compiled
@@ -747,6 +781,8 @@ def verifyJson (json : Json) : Except String
           let .ok manual := Isolation.compileManuallyProjected input.registry input.descriptor
               input.backend input.mode input.rawForms
             | throw "manual projection or compilation rejected accepted source"
+          if admission.authority.projection != manual.authority then
+            throw "manual and recursive selection disagree on the protected source occurrences"
           if !selectedFormsEq input.receipt.actualForms manual.forms then
             throw "selected production syntax differs from manual compilation"
           if mutationsRejected input.receipt input.rawForms admission.trace decisions then

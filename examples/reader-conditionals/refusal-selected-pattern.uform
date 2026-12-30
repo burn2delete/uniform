@@ -1,0 +1,1 @@
+(loop #?(:jvm [#?(:jvm :bad) 1]) #?(:js-ts lost))
