@@ -34,6 +34,45 @@
     (try (f (.toFile dir))
          (finally (js/delete-tree! dir)))))
 
+(deftest current-reader-checks-the-selected-namespace-after-raw-reader-errors
+  (in-temporary-root
+   (fn [dir]
+     (let [cache (.getCanonicalPath dir)
+           jvm (destinations "jvm")
+           observe
+           (fn [name text]
+             (let [source (.getCanonicalPath (io/file dir (str name ".uform")))]
+               (spit source text :encoding "UTF-8")
+               (try
+                 (application/with-destinations
+                  source jvm
+                  #(bootstrap/compiler-c2-reader-file-artifact-current-cached source cache))
+                 (catch clojure.lang.ExceptionInfo error (ex-data error)))))]
+       (doseq [[name text diagnostic]
+               [["ordinary-comment" "(ns 42) ; #?(:jvm 0)" "C2-NS-SHAPE"]
+                ["ordinary-string" "(ns 42) \"#?@(:jvm [])\"" "C2-NS-SHAPE"]
+                ["nonliteral" "(ns 42) #?(:jvm 1 :default #?([:jvm (probe)] 2))" "RC-SELECTOR"]
+                ["identity" "(ns 42) #?(flag 1)" "RC-AUTHORITY"]
+                ["hidden" "(ns m (#?(:jvm :requires :default ns) [dep]))" "RC-AUTHORITY"]
+                ["selected" "(ns m (:exports #?(:jvm 42 :default [x])))" "L1-NS-SHAPE"]
+                ["malformed" "(ns m (:exports 42)) #?(:jvm 7)" "L1-NS-SHAPE"]]]
+         (testing name
+           (doseq [_ (range 2)]
+             (let [result (observe name text)]
+               (is (= diagnostic (:id result)))
+               (is (nil? (:c2-reader-artifact result)))))))
+       (let [source "(ns m (#?(:jvm :requires :default :imports) [example.dep :as dep]))"
+             cold (observe "deps" source)
+             warm (observe "deps" source)
+             selected (:c2-reader-artifact warm)]
+         (is (= :stored (get-in cold [:cache-evidence :status])))
+         (is (= :hit (get-in warm [:cache-evidence :status])))
+         (is (= (:artifact-id selected) (get-in cold [:c2-reader-artifact :artifact-id])))
+         (is (= '[(ns m (:requires [example.dep :as dep]))]
+                (mapv :form (bootstrap/c2-reader-artifact-top-level-records selected))))
+         (is (some #(= :reader-conditional (:kind %))
+                   (get-in warm [:raw-c2-reader-artifact :form-tree]))))))))
+
 (defn- emit! [source matrix output]
   (let [build #(application/current-source-to-js-module
                 source {:output-path (str output) :target :js-ts

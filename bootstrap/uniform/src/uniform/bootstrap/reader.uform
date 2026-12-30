@@ -4258,6 +4258,7 @@
         extension-policy (native-map-datum reader-policy :extension-policy)]
     (loop [position 0
            next-form-index 0
+           conditional-source? false
            frames (native-rest-list [])
            records (native-traversal-items [])
            roots (native-traversal-items [])
@@ -4287,9 +4288,16 @@
                {:open-form-id (native-map-datum frame :form-id)
                 :form-id (native-map-datum frame :form-id)
                 :token-id (native-map-datum frame :open-token)}))
-            (let [validation (sh03-validate-namespace-shape
-                              (native-first-datum [records]) (native-first-datum [roots])
-                              (native-first-datum [root-values]))]
+            ; The complete R2 tree is a raw product. Its header may carry
+            ; conditional clauses or an invalid identity. Check raw pairs
+            ; and authority first, then validate the selected namespace at
+            ; the active C2 handoff. R1 checks its only header here.
+            (let [validation
+                  (if conditional-source?
+                    (native-first-map [{:status :accepted :deferred? true}])
+                    (sh03-validate-namespace-shape
+                     (native-first-datum [records]) (native-first-datum [roots])
+                     (native-first-datum [root-values])))]
               (if (scalar-id-member? [:accepted] (native-map-datum validation :status))
                 (native-first-map
                  [{:status :accepted
@@ -4306,12 +4314,14 @@
             (if (scalar-id-member? [:list-open :vector-open :map-open :set-open] kind)
               (recur next-position
                      (exact-integer-add next-form-index 1)
+                     conditional-source?
                      (native-list-prepend-vector
                       frames [(sh03-open-collection-frame token cursor-data form-index-data parent-id)])
                      (conj records nil) roots root-values)
               (if (scalar-id-member? [:reader-conditional :reader-splice] kind)
                 (recur next-position
                        (exact-integer-add next-form-index 1)
+                       true
                        (native-list-prepend-vector
                         frames [(sh03-open-wrapper-frame token cursor-data form-index-data parent-id)])
                        (conj records nil) roots root-values)
@@ -4319,6 +4329,7 @@
                 (if (sh03-abbreviation-placement-valid? frames-data (native-map-datum token :abbreviation))
                   (recur next-position
                          (exact-integer-add next-form-index 1)
+                         conditional-source?
                          (native-list-prepend-vector
                           frames [(sh03-open-wrapper-frame token cursor-data form-index-data parent-id)])
                          (conj records nil) roots root-values)
@@ -4338,6 +4349,7 @@
                                     [(sh03-append-map frame (native-first-datum [{:extension-policy extension-policy}]))])
                                    frame)]
                       (recur next-position (exact-integer-add next-form-index 1)
+                             conditional-source?
                              (native-list-prepend-vector frames [tagged])
                              (conj records nil) roots root-values))
                     (sh03-frame-rejection
@@ -4369,6 +4381,7 @@
                                       result (native-first-datum [attached])]
                                   (if (scalar-id-member? [:accepted] (native-map-datum result :status))
                                     (recur next-position next-form-index
+                                           conditional-source?
                                            (sh03-attachment-frames result)
                                            (native-traversal-items (native-map-datum result :records))
                                            (native-traversal-items (native-map-datum result :roots))
@@ -4419,6 +4432,7 @@
                           result (native-first-datum [attached])]
                       (if (scalar-id-member? [:accepted] (native-map-datum result :status))
                         (recur next-position (exact-integer-add next-form-index 1)
+                               conditional-source?
                                (sh03-attachment-frames result)
                                (native-traversal-items (native-map-datum result :records))
                                (native-traversal-items (native-map-datum result :roots))
@@ -4462,8 +4476,7 @@
       (loop [position 0]
         (if (= position size)
           true
-          (if (scalar-id-member? [:vector :reader-conditional :reader-splice]
-                                (native-map-datum (native-vector-datum args position) :kind))
+          (if (scalar-id-member? [:vector] (native-map-datum (native-vector-datum args position) :kind))
             (recur (exact-integer-add position 1))
             false))))))
 
@@ -4483,17 +4496,6 @@
                 false)))))
       false)))
 
-(defn sh03-namespace-clause-dispatch-args? [^CompilerDatum args]
-  (let [size (native-collection-count args)]
-    (loop [position 0]
-      (if (= position size)
-        false
-        (if (scalar-id-member?
-             [:reader-conditional :reader-splice]
-             (native-map-datum (native-vector-datum args position) :kind))
-          true
-          (recur (exact-integer-add position 1)))))))
-
 (defn sh03-namespace-shape-rejection
   [^CompilerDatum record ^Keyword reason ^Map facts]
   (let [record-data (native-first-datum [record])]
@@ -4507,44 +4509,39 @@
 
 (defn sh03-validate-namespace-clause [^CompilerDatum record]
   (let [value (native-map-datum record :value)]
-    (if (scalar-id-member? [:reader-conditional :reader-splice]
-                           (native-map-datum value :kind))
-      (native-first-map [{:status :accepted :deferred? true}])
-      (if (scalar-id-member? [:list] (native-map-datum value :kind))
-        (let [items (native-map-datum value :items)]
-          (if (native-nonempty? items)
-            (let [key-value (native-first-datum items)]
-              (if (scalar-id-member? [:keyword] (native-map-datum key-value :kind))
-                (let [key-codepoints (native-map-datum key-value :name-codepoints)
-                      category (sh03-namespace-clause-category key-codepoints)
-                      args (native-traversal-items (native-rest-list items))]
-                  (if (= (native-value-kind category) :nil)
+    (if (scalar-id-member? [:list] (native-map-datum value :kind))
+      (let [items (native-map-datum value :items)]
+        (if (native-nonempty? items)
+          (let [key-value (native-first-datum items)]
+            (if (scalar-id-member? [:keyword] (native-map-datum key-value :kind))
+              (let [key-codepoints (native-map-datum key-value :name-codepoints)
+                    category (sh03-namespace-clause-category key-codepoints)
+                    args (native-traversal-items (native-rest-list items))]
+                (if (= (native-value-kind category) :nil)
+                  (sh03-namespace-shape-rejection
+                   record :namespace-clause-key-unknown
+                   {:clause-key-codepoints key-codepoints
+                    :expected :allowed-l1-namespace-clause-key})
+                  (if (sh03-namespace-clause-shape-valid? category (native-first-datum [args]))
+                    (native-first-map [{:status :accepted}])
                     (sh03-namespace-shape-rejection
-                     record :namespace-clause-key-unknown
+                     record :namespace-clause-value-shape
                      {:clause-key-codepoints key-codepoints
-                      :expected :allowed-l1-namespace-clause-key})
-                    (if (sh03-namespace-clause-shape-valid? category (native-first-datum [args]))
-                      (native-first-map [{:status :accepted}])
-                      (if (sh03-namespace-clause-dispatch-args? args)
-                        (native-first-map [{:status :accepted :deferred? true}])
-                        (sh03-namespace-shape-rejection
-                         record :namespace-clause-value-shape
-                         {:clause-key-codepoints key-codepoints
-                          :clause-category category
-                          :observed-argument-count (native-collection-count args)
-                          :expected :l1-namespace-clause-shape})))))
-                (sh03-namespace-shape-rejection
-                 record :namespace-clause-keyword-required
-                 {:observed-key-kind (native-map-datum key-value :kind)
-                  :expected :keyword-clause-key})))
-            (sh03-namespace-shape-rejection
-             record :namespace-clause-keyword-required
-             {:observed-argument-count 0
-              :expected :keyword-clause-key})))
-        (sh03-namespace-shape-rejection
-         record :namespace-clause-list-required
-         {:observed-clause-kind (native-map-datum value :kind)
-          :expected :list-clause})))))
+                      :clause-category category
+                      :observed-argument-count (native-collection-count args)
+                      :expected :l1-namespace-clause-shape}))))
+              (sh03-namespace-shape-rejection
+               record :namespace-clause-keyword-required
+               {:observed-key-kind (native-map-datum key-value :kind)
+                :expected :keyword-clause-key})))
+          (sh03-namespace-shape-rejection
+           record :namespace-clause-keyword-required
+           {:observed-argument-count 0
+            :expected :keyword-clause-key})))
+      (sh03-namespace-shape-rejection
+       record :namespace-clause-list-required
+       {:observed-clause-kind (native-map-datum value :kind)
+        :expected :list-clause}))))
 
 (defn sh03-form-record-index [^CompilerDatum forms]
   (loop [end (native-collection-count forms) entries (native-rest-list [])]
@@ -4603,9 +4600,7 @@
                root-record :namespace-name-required
                {:expected :symbolic-namespace-name})
               (let [name-kind (native-map-datum (native-vector-datum root-items 1) :kind)]
-                (if (scalar-id-member?
-                     [:symbol :reader-conditional :reader-splice]
-                     name-kind)
+                (if (scalar-id-member? [:symbol] name-kind)
                   (sh03-validate-namespace-clauses
                    (native-first-datum [form-index])
                    (native-first-datum [(native-traversal-items (native-rest-list (native-rest-list child-form-ids)))]))
