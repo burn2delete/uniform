@@ -396,6 +396,22 @@
     (is (some #(and (string? %) (str/includes? % "(unresolved (never))"))
               (tree-seq coll? seq syntax)))))
 
+(deftest reject-invalid-requests-even-without-a-dispatch
+  (let [valid (jvm "22")]
+    (doseq [[descriptor code] [[(assoc valid :locked? false) "RC-UNLOCKED"]
+                               [(assoc valid :registry "uniform.platforms/0") "RC-DESCRIPTOR"]
+                               [(update valid :platforms dissoc :jvm) "RC-TARGET"]]
+            matrix [[descriptor] [js descriptor]]
+            source ["" "(ns ordinary (:target :jvm))"]]
+      (let [opened (atom false)
+            result (try
+                     (rc/with-build path matrix :reproducible
+                       #(do (reset! opened true) (rc/read-views! path source)))
+                     (catch clojure.lang.ExceptionInfo error (ex-data error)))]
+        (is (= code (:id result)) (pr-str [source matrix]))
+        (is (false? @opened))
+        (is (nil? (rc/destination)))))))
+
 (deftest descriptor-alone-never-grants-plural-authority
   (let [descriptor (jvm "22")
         r1 "(ns ordinary (:profile :hosted) (:targets #{:jvm :js-ts}))"
