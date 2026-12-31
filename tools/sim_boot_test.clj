@@ -47,6 +47,32 @@
       (is (not= (:projectionSha256 a) (:projectionSha256 changed)))
       (is (str/includes? (:silicon changed) " 521 ")))))
 
+(deftest protected-memory-preserves-the-boot-abi
+  ;; Match the independently recorded first simulated boot. No repair port,
+  ;; metadata handle, additional word or effect belongs in the projection.
+  (let [image (boot/build path board)]
+    (is (= "7131bc1ba14a02e8700f19b5d36a35122ec43cc3e1dd041ee0674b6341ef0ad0"
+           (b/sha256-hex (:silicon image))))
+    (is (= '[[pc I64] [octet I64] [ready Bool] [pending Bool]
+             [epoch I64] [generation I64] [eventEpoch I64] [eventGeneration I64]]
+           (:inputs image)))
+    (is (= {:allocation "static" :inputWords 8 :savedWords 2 :bytes 160
+            :maxTests 6 :reentrant false :unsafe []}
+           (:frame image))))
+  (doseq [[k value id] [[:ecc :single "P7-ABI"]
+                        [:providers (conj (:providers board) :scrubber) "P7-MMIO"]
+                        [:effects (conj (:effects board) :memory/repair) "P7-AUTHORITY"]
+                        [:capabilities (conj (:capabilities board) :hardware/ecc) "P7-AUTHORITY"]]]
+    (testing (str k)
+      (rejected id #(boot/build path (assoc board k value)))))
+  (doseq [[before after] [["^Bool ready" "^Bool ready ^Bool corrected"]
+                          ["(cpu/retry)" "(gc/repair)"]
+                          ["(cpu/halt)" "(if ready (cpu/halt) (gc/read-mask))"]]]
+    (testing after
+      (is (str/includes? source before))
+      (with-file (str/replace source before after)
+        (fn [p] (rejected "P7-ABI" #(boot/build p board)))))))
+
 (deftest checks-every-arm
   (doseq [[before after id]
           [["(:safety :safe)" "(:safety :unsafe)" "P7-AUTHORITY"]
