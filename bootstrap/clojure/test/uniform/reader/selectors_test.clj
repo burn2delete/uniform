@@ -264,6 +264,36 @@
       (is (= :accepted
              (:status (selectors/invoke! 'rc-selector-compile [:extra-os extended])))))))
 
+(deftest board-selection-requires-explicit-backend-support
+  ;; Exercise all six dimensions without assigning the production backend a board.
+  (let [registry (selectors/registry)
+        extended (-> registry
+                     (assoc :revision "uniform.platforms/test")
+                     (update-in [:backends :js-ts :selectors] conj :uniform-board)
+                     (update-in [:backends :js-ts :platforms] conj :uniform-board))
+        facts {:js-ts nil :node "20" :linux nil :arm64 nil :uniform "1"}
+        branches [{:selector '[:js-ts :node :linux :arm64 :uniform [:uniform-board/v2.10 _]]}
+                  {:selector :default}]
+        destination (fn [r platforms]
+                      {:schema-version 1 :registry (:revision r) :target :js-ts
+                       :platforms platforms :locked? true})
+        board #(assoc facts :uniform-board %)]
+    (is (= "RC-UNSUPPORTED"
+           (:id (selectors/invoke! 'rc-descriptor-validate
+                                   [(destination registry (board "2.10")) registry :reproducible]))))
+    (is (= "RC-UNSUPPORTED"
+           (:id (selectors/invoke! 'rc-select-branches [branches (destination registry facts) registry]))))
+    (is (= "RC-MISSING-VERSION"
+           (:id (selectors/invoke! 'rc-select-branches
+                                   [branches (destination extended (board nil)) extended]))))
+    (doseq [[platforms expected] [[(board "2.10.0") 0] [(board "2.9") 1] [facts 1]
+                                  [(dissoc (board "3") :uniform) 1]]]
+      (let [descriptor (destination extended platforms)
+            single (selectors/invoke! 'rc-select-branches [branches descriptor extended])
+            batch (selectors/invoke! 'rc-prepare-choices [[[:site branches]] descriptor extended])]
+        (is (= expected (:index single)) (pr-str platforms))
+        (is (= single (get-in batch [:choices :site])))))))
+
 (deftest compound-operand-order-and-diagnostic-classes
   (let [registry (selectors/registry)
         parse #(selectors/invoke! 'rc-selector-compile [% registry])

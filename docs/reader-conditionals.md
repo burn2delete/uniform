@@ -58,6 +58,12 @@ identities. A backend lists the selectors it understands and the facts it
 permits in a destination. Registered names do not automatically gain a
 compiler or runtime. The source still has to authorize the target.
 
+Version 1 reserves `:uniform-board` for hardware. No current backend
+accepts that fact or selector. The [registry tests](../bootstrap/clojure/test/uniform/reader/selectors_test.clj)
+exercise all six dimensions together by extending both support sets in
+memory. The shipped registry still rejects a board request with
+`RC-UNSUPPORTED`. The shared M1 program keeps one Checked Core payload.
+
 An explicit destination is a UTF-8 EDN file containing a single locked map
 or a nonempty vector of locked maps. The first map requests the product.
 The other entries describe additional configurations to check.
