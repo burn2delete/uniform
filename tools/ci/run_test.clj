@@ -3981,7 +3981,7 @@
         selected (fn [selection]
                    (set/intersection reader-builds
                                      (set (map first (ci/commands-for-selection
-                                                     "checked-core-runtime" selection)))))
+                                                      "checked-core-runtime" selection)))))
         change (fn [path]
                  (ci/stage-selection [{:path path :status "M"
                                        :old-mode "100644" :new-mode "100644"}]))]
