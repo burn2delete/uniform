@@ -32,7 +32,7 @@
        (identical? c2-deferred-semantic-literals (:c2-deferred-semantic-literals ops))
        (identical? c2-reader-artifact-id (:c2-reader-artifact-id ops))))
 
-(defn c3-c2-reader-integrity-report
+(defn- c3-c2-reader-integrity-report-raw
   [c2-artifact]
   (if (or *c3-reader-integrity-leaf-call?* (not (map? c2-artifact)))
     (c3-reader-integrity-call
@@ -59,6 +59,50 @@
                                     live)]
                          (conj kept [(java.lang.ref.WeakReference. c2-artifact) ops report])))))
             report)))))
+
+(defn c3-c2-reader-integrity-report
+  [c2-artifact]
+  (let [full-c2-artifact (:full-c2-artifact c2-artifact)]
+    (if-not (and (map? full-c2-artifact)
+                 (map? (:reader-selection c2-artifact)))
+      (c3-c2-reader-integrity-report-raw c2-artifact)
+      (let [raw-report (c3-c2-reader-integrity-report-raw full-c2-artifact)
+            source-path (get-in full-c2-artifact [:source-unit-record :path])
+            selection (:reader-selection c2-artifact)
+            selection-report
+            (try
+              (let [source-text (c2-reader-artifact-source-text
+                                source-path full-c2-artifact)
+                    with-fresh-receipts
+                    (requiring-resolve
+                     'uniform.reader.conditionals/with-fresh-receipts)
+                    expected
+                    (with-fresh-receipts
+                     #(active-c2-reader-view
+                       source-path source-text full-c2-artifact
+                       (:descriptor selection)))
+                    selected-fields
+                    [:kind :artifact-id :reader-selection :unselected-products
+                     :selected-products :form-tree :top-level-form-ids
+                     :parsed-records :parsed-semantic-values
+                     :syntax-seed-stream :reader-source-map
+                     :source-overrides :module]]
+                {:authentic?
+                 (and (= (:artifact-id expected) (:artifact-id c2-artifact))
+                      (= (select-keys expected selected-fields)
+                         (select-keys c2-artifact selected-fields)))})
+              (catch Exception ex
+                {:authentic? false
+                 :failure (select-keys (ex-data ex) [:id :stage])}))
+            authentic? (and (:authentic? raw-report)
+                            (:authentic? selection-report))]
+        (assoc raw-report
+               :reader-selection-authentic? (:authentic? selection-report)
+               :reader-selection-failure (:failure selection-report)
+               :authentic? (boolean authentic?)
+               :failures (cond-> (:failures raw-report)
+                           (not (:authentic? selection-report))
+                           (conj :reader-selection-authentic?)))))))
 
 (defn c3-validate-c2-reader-artifact!
   [source-path c2-artifact]

@@ -1,0 +1,1 @@
+(#?(:jvm if :default f) #?@(:js-ts [true]) 1 2)

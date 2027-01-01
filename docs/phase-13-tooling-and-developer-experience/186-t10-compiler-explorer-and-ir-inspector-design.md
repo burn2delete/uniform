@@ -37,6 +37,10 @@ Each stage links back to source spans and upstream stage ids.
 
 ## Requirements
 
+- An [R2 inspection](../reader-conditionals.md) MUST distinguish the
+  full reader tree from the active tree. Preserve the normalized destination
+  and selection decisions with their original occurrence links across
+  syntax, expansion and name resolution.
 - Inspector output MUST include compiler version, project hash, profile, target, and stage id.
 - Stage views MUST preserve source span links.
 - Type, effect, capability, ownership, and safety facts MUST be shown when available.

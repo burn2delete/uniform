@@ -1,0 +1,3 @@
+(ns reader.example.header
+  (:target :jvm)
+  #?@(:jvm [] :default [(:safety :safe) (:capabilities #{})]))

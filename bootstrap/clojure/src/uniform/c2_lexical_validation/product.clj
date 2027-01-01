@@ -29,6 +29,17 @@
     ;; original search, including opaque lookups and interposed callbacks.
     (and (not too-short?) (some #(str/includes? (:raw token) %) roots))))
 
+(defn- direct-splice? [forms tokens form-id]
+  (let [form (get forms form-id)
+        token (get tokens (:open-token form))
+        argument (get forms (first (:children form)))]
+    (and (= :reader-splice (:kind form))
+         (= :reader-splice-open (:kind token))
+         (= "#?@" (:raw token))
+         (= 1 (count (:children form)))
+         (= :list (:collection-kind argument))
+         (= form-id (:parent-form-id argument)))))
+
 (defn lexical-product-validation
   [{:keys [utf8-slice span-encloses? spans-source-ordered? form-graph-metrics]}
    source-text token-stream form-tree root-form-ids]
@@ -142,8 +153,16 @@
                                 (= (second expected-open) (:kind open))
                                 (= expected-close (:raw close)) (= :close (:kind close))))
                          true)) form-tree))
-        maps-even-logical-children? (every? #(if (= :map (:collection-kind %))
-                                                (even? (count (:children %))) true) form-tree)
+        ;; Keep the raw count as a fact. Only a direct #?@ can change
+        ;; parity. The Uniform projection checks every selected map before
+        ;; any value is constructed, even inside quoted data.
+        odd-maps (filterv #(and (= :map (:collection-kind %))
+                                (odd? (count (:children %)))) form-tree)
+        maps-even-logical-children? (empty? odd-maps)
+        map-shapes-valid? (every? (fn [form]
+                                    (some #(direct-splice? forms-by-id tokens-by-id %)
+                                          (:children form)))
+                                  odd-maps)
         max-depth (:max-form-depth graph-metrics)
         valid-byte-range? (fn [span]
                             (and (map? span) (integer? (:byte-start span))
@@ -179,7 +198,7 @@
                                non-root-single-parent? parent-child-bidirectional? no-orphans?
                                all-forms-reachable? acyclic? children-source-ordered?
                                root-forms-source-ordered? parent-spans-enclose?
-                               collection-delimiters-resolve? maps-even-logical-children?
+                               collection-delimiters-resolve? map-shapes-valid?
                                form-raw-slices-exact?])]
     {:artifact :uniform/c2-lexical-product-validation
      :ordered-token-ids-unique? token-ids-unique?

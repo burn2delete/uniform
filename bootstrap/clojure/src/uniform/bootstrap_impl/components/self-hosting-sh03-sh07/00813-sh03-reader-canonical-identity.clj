@@ -295,9 +295,12 @@
         text (sh03-reader-strict-source-text! request-source path bytes)
         source-hash (str "sha256:" (sha256-bytes-hex bytes))
         macro-artifact (macro-source-artifact path text)
-        module-base (assoc (:module macro-artifact) :forms (:expanded-forms macro-artifact))
+        ;; Parse the checked syntax stream once. The compact macro artifact
+        ;; omits exports and attaches a C4 trace to its body vector. Neither
+        ;; is the full module contract expected by the closed handler.
+        module-base (parse-module path (mapv :form (:expanded-syntax-object-stream macro-artifact)))
         table (stage0-function-table module-base)
-        definition (get table 'read-input)
+        raw-definition (get table 'read-input)
         _ (when-not (and (= 'uniform.reader (:module module-base))
                           (= :meta (:profile module-base)) (= :jvm (:target module-base))
                           (= #{:build/read-file} (:effects module-base))
@@ -305,28 +308,38 @@
                           (= :safe (:safety module-base))
                           (= '[read-input] (:exports module-base))
                           (= #{'read-input} (set (keys table)))
-                          (= '[seed] (:params definition)))
+                          (= '[seed] (:params raw-definition)))
             (sh03-reader-boundary-fail! request-source :fixed-resource-handler-module {} {}))
-        module (assoc module-base :function-table table)
+        ;; The closed Stage2 bridge admits no reader sidecars. This fixed
+        ;; source has no ordered map literals. Keep ordinary metadata visible
+        ;; to the carrier check, and compile the checked definition itself.
+        module (uniform.reader/strip-reader-internal-metadata
+                (assoc module-base :function-table table))
+        definition (get-in module [:function-table 'read-input])
         emitter-binding (c-backend-stage2-plan-emitter-source-rule! path :jvm)
         emitter (p15-s23-stage2-compiler-artifact-augmented-emitter (:emitter emitter-binding))
-        function (select-keys (p15-s23-stage2-seed-compile-function emitter module definition)
-                              sh03-reader-function-keys)
-        functions {'read-input function}
+        compiled-function (select-keys (p15-s23-stage2-seed-compile-function emitter module definition)
+                                       sh03-reader-function-keys)
+        functions {'read-input compiled-function}
         audit (sh03-reader-plan-instruction-summary path functions)
-        plan-base {:kind :uniform/stage2-compiler-artifact-plan :compiler-artifact-plan? true
-                   :entrypoint 'read-input
-                   :source {:sha256 source-hash :byte-count (alength bytes)}
-                   :compiler {:owner :uniform-source :compiled-by :clojure-stage0-seed
-                              :emitter-source-rule-hash (:source-rule-hash emitter-binding)
-                              :generic-bridge-residual? true :self-hosted? false}
-                   :module (select-keys module [:module :profile :target :effects :capabilities :exports :safety])
-                   :functions functions :instruction-summary (:instruction-summary audit)
-                   :effect-summary {:declared #{:build/read-file} :inferred #{:build/read-file}
-                                    :capabilities #{:fs/read}}}
+        plan-base
+        ;; Remove only reader sidecars after instruction scheduling. Keep the
+        ;; exact instruction object in the resulting validated carrier below.
+        (uniform.reader/strip-reader-internal-metadata
+         {:kind :uniform/stage2-compiler-artifact-plan :compiler-artifact-plan? true
+          :entrypoint 'read-input
+          :source {:sha256 source-hash :byte-count (alength bytes)}
+          :compiler {:owner :uniform-source :compiled-by :clojure-stage0-seed
+                     :emitter-source-rule-hash (:source-rule-hash emitter-binding)
+                     :generic-bridge-residual? true :self-hosted? false}
+          :module (select-keys module [:module :profile :target :effects :capabilities :exports :safety])
+          :functions functions :instruction-summary (:instruction-summary audit)
+          :effect-summary {:declared #{:build/read-file} :inferred #{:build/read-file}
+                           :capabilities #{:fs/read}}})
         _ (sh03-reader-require-result-carrier! path :resource-handler-plan plan-base)
         plan (assoc plan-base :plan-id (reader-canonical-hash plan-base))
-        ;; Retain the ORIGINAL compiled occurrence, not a reconstructed map.
+        ;; Retain the occurrence object owned by the cleaned, authenticated plan.
+        function (get-in plan [:functions 'read-input])
         occurrences (filter #(and (map? %) (= :builtin-call (:op %))
                                    (= 'build-read-declared-input (:function %)))
                             (tree-seq coll? seq (:instructions function)))]
@@ -356,6 +369,20 @@
                      (= (str "sha256:" (sha256-bytes-hex bytes)) (:source-content-hash unit))
                      (= source-text (sh03-reader-strict-source-text! source-path source-path bytes)))
         (sh03-reader-boundary-fail! source-path :original-byte-resource-preparation {} {})))
+    ;; This preparation policy has no R2 descriptor/selection permission. The
+    ;; Uniform preparer has only decoded and parsed source, so refuse here
+    ;; before request construction, whole-population preflight, or any read.
+    (when-let [conditional
+               (first (filter #(contains? #{:reader-conditional :reader-splice} (:kind %))
+                              (get-in preparation [:parsed :form-tree])))]
+      (c2-reader-fail!
+       "C2-EXTENSION" source-path
+       {:stage :read-source :source-span (:span conditional)
+        :reader-options (assoc standard-reader-options
+                               :extension-policy (reader-resource-policy-id))}
+       {:reason :r2-selection-not-authorized
+        :extension-policy :uniform/declared-input-reader
+        :form-id (:form-id conditional)}))
     {:source-unit unit :source-bytes byte-vector :preparation preparation}))
 
 (defn- reader-resource-requests! [capability prepared implementation]

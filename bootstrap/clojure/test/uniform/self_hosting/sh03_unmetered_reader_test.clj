@@ -42,8 +42,12 @@
         absolute (.getCanonicalPath (java.io.File. relative))
         selected-absolute (bootstrap/sh03-reader-resolved-result!
                            path bytes project bootstrap/standard-reader-options absolute)
-        default (bootstrap/sh03-reader-resolved-result!
-                 path bytes project bootstrap/standard-reader-options)
+        owner-bytes (java.nio.file.Files/readAllBytes (.toPath (io/file absolute)))
+        owner-hash (str "sha256:" (bootstrap/sha256-bytes-hex owner-bytes))
+        default (try
+                  (bootstrap/sh03-reader-resolved-result!
+                   path bytes project bootstrap/standard-reader-options)
+                  (catch clojure.lang.ExceptionInfo error (ex-data error)))
         options (deref (ns-resolve 'uniform.bootstrap 'sh03-reader-authenticated-envelope-options))
         failure (fn [context]
                   (try (options path context) nil
@@ -54,7 +58,22 @@
                     (get-in selected-absolute [:plan-binding :source-path])))
     (is (= {:source :development-current}
            (options path (assoc explicit :reader-source-path absolute))))
-    (is (nil? (:invocation-context default)))
+    ;; A default request uses the historical pin, including when a current
+    ;; invocation has just populated a cache. The two source cohorts diverged
+    ;; after 905391042. Never fall back from the pin to development-current.
+    (is (= owner-hash (get-in selected [:plan-binding :source-content-hash])))
+    (if (= bootstrap/sh03-reader-expected-source-content-hash owner-hash)
+      (do (is (nil? (:invocation-context default)))
+          (is (= owner-hash (get-in default [:plan-binding :source-content-hash])))
+          (is (= bootstrap/sh03-reader-expected-plan-semantic-hash
+                 (get-in default [:plan-binding :plan-semantic-hash]))))
+      (do (is (= "C2-HASH" (:id default)))
+          (is (= [(if (= bootstrap/sh03-reader-expected-source-byte-count (alength owner-bytes))
+                    :pinned-sh03-reader-source-identity
+                    :exact-regular-pinned-sh03-reader-source)]
+                 (:missing-fields default)))
+          (is (= (alength owner-bytes) (get-in default [:facts :observed-source-byte-count])))
+          (is (nil? (:plan-binding default)))))
     (is (= {:source :development-current} (options path explicit)))
     (is (nil? (options path nil)))
     (doseq [invalid [{:artifact :uniform/sh03-current-source-reader-plan-binding}
@@ -119,6 +138,156 @@
                                (str "sha256:" (apply str (repeat 64 "f"))))]]
       (is (= :rejected (:status (execute 'sh03-verify-reader-result
                                          (conj arguments changed))))))))
+
+(deftest current-sh03-adapter-keeps-conditional-occurrence-identity-and-raw-slices
+  (let [path "src/reader-conditionals-adapter.uform"
+        text "#?(:jvm [1 2] :default []) #?@(:jvm [3 4]) {:k 0 #?@(:jvm [5 6])} #{#?(:jvm :x) #?(:jvm :x)} #{[#?(:jvm :x) #?(:jvm :x)]} #?(:jvm \"café🙂\" :default \"x\")"
+        reader (.getCanonicalPath (io/file source-path))
+        products (bootstrap/c2-reader-products
+                  path text bootstrap/standard-reader-options
+                  (bootstrap/reader-project-context-for-source path) reader)
+        tree (:form-tree products)
+        by-id (into {} (map (juxt :form-id identity)) tree)
+        roots (mapv by-id (:root-form-ids products))
+        source-id (get-in products [:source-unit :source-id])
+        [conditional splice pending-map pending-set nested-set unicode-conditional] roots
+        conditional-arguments (by-id (first (:children conditional)))
+        conditional-argument-nodes (mapv by-id (:children conditional-arguments))
+        expected-slices ["#?(:jvm [1 2] :default [])"
+                         "#?@(:jvm [3 4])"
+                         "{:k 0 #?@(:jvm [5 6])}"
+                         "#{#?(:jvm :x) #?(:jvm :x)}"
+                         "#{[#?(:jvm :x) #?(:jvm :x)]}"
+                         "#?(:jvm \"café🙂\" :default \"x\")"]]
+    (is (= [:reader-conditional :reader-splice :map :set :set :reader-conditional]
+           (mapv :kind roots)))
+    (is (= :form-0 (:form-id conditional)))
+    (is (= :list (:kind (by-id (first (:children conditional))))))
+    (is (= 4 (count (:children conditional-arguments))))
+    (is (= [:keyword :vector :keyword :vector]
+           (mapv :kind conditional-argument-nodes)))
+    (is (= 4 (count (set (map :form-id conditional-argument-nodes)))))
+    (is (= [:reader-conditional :reader-splice]
+           (mapv :kind [conditional splice])))
+    (is (= 3 (count (:children pending-map))))
+    (is (= 2 (count (:children pending-set))))
+    (is (= 1 (count (:children nested-set))))
+    (is (= :reader-conditional (:kind unicode-conditional)))
+    (doseq [[node expected] (map vector roots expected-slices)]
+      (let [start (get-in node [:span :start :char])
+            end (get-in node [:span :end :char])]
+        (is (= expected (:raw node)))
+        (is (= expected (subs text start end)))
+        (is (= (:byte-start (:span node))
+               (bootstrap/utf8-byte-count (subs text 0 start))))
+        (is (= (:byte-end (:span node))
+               (bootstrap/utf8-byte-count (subs text 0 end))))
+        (is (= source-id (get-in node [:span :file])))))
+    (doseq [id (mapcat :children roots)]
+      (is (= id (:form-id (by-id id))))
+      (is (= source-id (get-in by-id [id :span :file]))))))
+
+(deftest current-sh03-defers-raw-namespace-dispatch-shapes
+  (let [text (str "(ns #?(:jvm reader.example.raw-namespace\n"
+                  "       :default reader.example.other)\n"
+                  "  (:profile :meta) (:target :jvm)\n"
+                  "  #?(:jvm (:requires [reader.example.jvm :as api])\n"
+                  "     :default (:requires [reader.example.portable :as api]))\n"
+                  "  #?@(:jvm [(:imports [java.time.Instant])] :default [])\n"
+                  "  (:exports #?(:jvm [main] :default [fallback]))\n"
+                  "  (:effects #?(:jvm #{} :default #{}))\n"
+                  "  (:capabilities #?(:jvm #{:io/stdout} :default #{}))\n"
+                  "  (:safety :safe))")
+        result (execute 'sh03-read-source-unit (input text))
+        raw-dispatch-kinds
+        (->> (:form-tree result)
+             (map :kind)
+             (filter #{:reader-conditional :reader-splice})
+             vec)
+        malformed-text
+        (str "(ns reader.example.raw-namespace (:profile :meta) (:target :jvm)\n"
+             "  #?(:jvm (:requires [reader.example.jvm])\n"
+             "     :default (:requires [reader.example.inactive)))")
+        malformed (execute 'sh03-read-source-unit (input malformed-text))]
+    (is (= :accepted (:status result)))
+    (is (= 5 (count (filter #{:reader-conditional} raw-dispatch-kinds))))
+    (is (= 1 (count (filter #{:reader-splice} raw-dispatch-kinds))))
+    ;; Raw validation still parses every branch before target selection.
+    (is (= :rejected (:status malformed)))
+    (is (= "C2-DELIMITER" (get-in malformed [:diagnostics 0 :id])))))
+
+(deftest selected-current-c2-view-retains-sparse-source-ids-and-authenticated-raw-artifact
+  (let [path "src/reader-conditionals-selected-view.uform"
+        text (str "(ns reader.conditionals.selected (:profile :core) (:target :jvm) "
+                  "(:effects #{}) (:capabilities #{})) "
+                  "#?(:jvm (def selected :jvm) :default (def selected :default))")
+        reader bootstrap/sh03-reader-source-relative-path
+        project (bootstrap/reader-project-context-for-source path)
+        invocation {:reader-source-path reader
+                    :authenticated-envelope-options {:source :development-current}}
+        descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :jvm :platforms {:jvm "21.0"} :locked? false}
+        artifact (bootstrap/compiler-c2-reader-source-artifact
+                  path text project nil nil reader)
+        active (bootstrap/active-c2-reader-view path text artifact descriptor)
+        raw-by-id (into {} (map (juxt :form-id identity) (:form-tree artifact)))
+        raw-ids (set (map :form-id (:form-tree artifact)))
+        selected-products (:selected-products active)
+        selected-ids (set (map :form-id (:form-tree selected-products)))
+        decision (first (get-in active [:reader-selection :decisions]))
+        selected-branch (:branch-id decision)
+        conditional (first (filter #(= :reader-conditional (:kind %))
+                                   (:form-tree artifact)))
+        branch-pair-ids (:children (raw-by-id (first (:children conditional))))
+        unselected-branch (last branch-pair-ids)
+        selected-selector (:selector-id decision)
+        authority (var-get (ns-resolve 'uniform.bootstrap 'sh03-reader-internal-product-authority))
+        verifier (var-get (ns-resolve 'uniform.bootstrap 'sh03-c3-precomputed-c2-verify!))]
+    (is (= :uniform/stage0-c2-reader-active-view (:kind active)))
+    (is (= artifact (:full-c2-artifact active)))
+    (is (= '(def selected :jvm) (last (:parsed-semantic-values active))))
+    (is (some? selected-branch))
+    (is (contains? selected-ids selected-branch))
+    (is (not= (mapv :form-id (:form-tree selected-products))
+              (mapv #(keyword (str "form-" %))
+                    (range (count (:form-tree selected-products))))))
+    (is (every? raw-ids selected-ids))
+    (is (not (contains? selected-ids unselected-branch)))
+    (is (not (contains? selected-ids selected-selector)))
+    (is (= artifact (verifier authority path artifact invocation)))))
+
+(deftest selected-c2-integrity-replay-checks-records-without-changing-receipt
+  (let [path "src/reader-conditionals-integrity.uform"
+        text (str "(ns reader.conditionals.integrity (:profile :core) "
+                  "(:target :jvm) (:effects #{}) (:capabilities #{})) "
+                  "#?(:jvm (def selected :jvm) :default (def selected :default))")
+        descriptor {:schema-version 1 :registry "uniform.platforms/1"
+                    :target :jvm :platforms {:jvm "21.0"} :locked? false}
+        with-receipts (requiring-resolve
+                       'uniform.reader.conditionals/with-receipts)
+        receipt-for (requiring-resolve
+                     'uniform.reader.conditionals/receipt-for)
+        integrity-report bootstrap/c3-c2-reader-integrity-report]
+    (with-receipts
+      #(let [active (bootstrap/active-c2-reader-view
+                     path text
+                     (bootstrap/compiler-c2-reader-source-artifact
+                      path text (bootstrap/reader-project-context-for-source path)
+                      nil nil bootstrap/sh03-reader-source-relative-path)
+                     descriptor)
+             receipt-before (receipt-for path text)
+             good-report (integrity-report active)
+             receipt-after (receipt-for path text)
+             tampered (update active :parsed-records conj
+                              {:form-id :unselected-tamper
+                               :form '(def selected :forged)})
+             tampered-report (integrity-report tampered)]
+         (is (true? (:authentic? good-report)))
+         (is (true? (:reader-selection-authentic? good-report)))
+         (is (= receipt-before receipt-after))
+         (is (false? (:authentic? tampered-report)))
+         (is (false? (:reader-selection-authentic? tampered-report)))
+         (is (= receipt-before (receipt-for path text)))))))
 
 (deftest unmetered-reader-accepts-long-logical-and-provenance-paths
   (let [logical (str (apply str (repeat 2048 "a")) ".uform")

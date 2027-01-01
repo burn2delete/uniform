@@ -1,8 +1,12 @@
+(defn c2-reader-products-lossless-clojure-oracle
+  "Read the complete source occurrence product without applying a destination.
 
-
-(defn c2-reader-products-clojure-oracle
+  This is the explicit C2 compatibility-reader seam for source-preserving tools
+  such as formatting. It retains the parsed source occurrence product, including
+  all branch occurrences, without reader-conditional selection or a compiler
+  receipt."
   ([source-path source-text reader-options]
-   (c2-reader-products-clojure-oracle
+   (c2-reader-products-lossless-clojure-oracle
     source-path source-text reader-options
     (reader-project-context-for-source source-path)))
   ([source-path source-text reader-options project-context]
@@ -16,6 +20,17 @@
      :form-record-var #'c2-form-record
      :reader-fail-var #'c2-reader-fail!
      :source-span-var #'source-span})))
+
+(defn c2-reader-products-clojure-oracle
+  ([source-path source-text reader-options]
+   (c2-reader-products-clojure-oracle
+    source-path source-text reader-options
+    (reader-project-context-for-source source-path)))
+  ([source-path source-text reader-options project-context]
+   (reader-conditionals/select-products!
+    source-path source-text
+    (c2-reader-products-lossless-clojure-oracle
+     source-path source-text reader-options project-context))))
 
 (defn c2-reader-products
   ([source-path source-text reader-options]

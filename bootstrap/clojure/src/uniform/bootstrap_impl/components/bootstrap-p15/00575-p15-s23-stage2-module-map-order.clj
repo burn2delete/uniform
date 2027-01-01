@@ -69,8 +69,10 @@
       (fail :map-source-form-bijection nil))
     (letfn [(children [record]
               (let [ids (:children record)
-                    occurrences (if sh03? (reader-ordered-children record index fail)
-                                    (:ordered-occurrences record))]
+                    occurrences (if (or sh03?
+                                       (not (vector? (:ordered-occurrences record))))
+                                  (reader-ordered-children record index fail)
+                                  (:ordered-occurrences record))]
                 (when-not (and (vector? ids) (= (count ids) (count (set ids)))
                                (vector? occurrences) (= (count occurrences) (count ids))
                                (every? #(= (:form-id record) (:parent-form-id (get index %))) ids))
@@ -259,6 +261,13 @@
       (p15-s23-stage2-module-fail! :map-source-order-mismatch {:callsite path}))
     items))
 
+(defn- p15-s23-stage2-reference-owner-span [reference]
+  ;; C5 retains the enclosing C4 syntax span alongside exact R2 tokens.
+  ;; Bundle membership is by owner. The map walk still verifies every
+  ;; ordered reference ID, ordinal, role and path before routing a call.
+  (let [span (:source-span reference)]
+    (get-in span [:reader-occurrence :owner-span] span)))
+
 (defn p15-s23-stage2-module-map-reference-index [caller syntax definition]
   ;; Index actual C5 enumeration, not source evaluation order or name counts.
   ;; Scope/resolution/binding authority remains the original verified C5 rows.
@@ -332,7 +341,8 @@
                     (walk item item nil position)))
                 (not= actual seed) (fail :map-reference-value-mismatch)))]
       (let [form (:form syntax) function (when (seq? form) (nth form 2 nil)) params (:params definition)
-            owned (filterv #(= (:span syntax) (:source-span (second %))) (mapv vector (range 1 (inc (count refs))) refs))]
+            owned (filterv #(= (:span syntax) (p15-s23-stage2-reference-owner-span (second %)))
+                           (mapv vector (range 1 (inc (count refs))) refs))]
         (when-not (and (seq? form) (= 'def (first form)) (= 3 (count form)) (= (:name definition) (second form))
                        (seq? function) (= 'fn (first function)) (= params (second function))
                        (vector? params) (every? symbol? params) (= (count (:body definition)) (- (count function) 2)))

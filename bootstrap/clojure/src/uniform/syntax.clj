@@ -386,6 +386,7 @@
  {:build
   [:c2-reader-fail!
    :compiler-c2-reader-source-artifact
+   :active-c2-reader-view
    :c3-validate-c2-reader-artifact!
    :c3-syntax-overrides-from-forms
    :c3-syntax-validate-overrides!
@@ -661,6 +662,7 @@
   {:keys
    [c2-reader-fail!
     compiler-c2-reader-source-artifact
+    active-c2-reader-view
     c3-validate-c2-reader-artifact!
     c3-syntax-overrides-from-forms
     c3-syntax-validate-overrides!
@@ -693,13 +695,15 @@
    {:stage :read-source}
    {:missing-fields [:direct-current-sh03-reader-construction]}))
  (let
-  [c2-artifact
+  [full-c2-artifact
    (if
     precomputed-c2-artifact
     (apply
      sh03-c3-precomputed-c2-verify!
      (cond->
-      [candidate source-path precomputed-c2-artifact]
+      [candidate source-path
+       (or (:full-c2-artifact precomputed-c2-artifact)
+           precomputed-c2-artifact)]
       invocation
       (conj invocation)))
     (compiler-c2-reader-source-artifact
@@ -710,8 +714,10 @@
      nil
      reader-source-path
      invocation))
+   c2-artifact
+   (active-c2-reader-view source-path source-text full-c2-artifact)
    integrity-report
-   (c3-validate-c2-reader-artifact! source-path c2-artifact)
+   (c3-validate-c2-reader-artifact! source-path full-c2-artifact)
    forms
    (:parsed-semantic-values c2-artifact)
    overrides
@@ -2894,6 +2900,7 @@
     c2-form-hash-input
     c2-token-hash-input
     reader-canonical-hash]}]
+ (let [c2-artifact (or (:full-c2-artifact c2-artifact) c2-artifact)]
  {:adapter-contract
   (or
    (get-in c2-artifact [:uniform-reader-boundary :adapter-contract])
@@ -2910,7 +2917,7 @@
   :adapted-extension-invocation-set-id
   (reader-canonical-hash
    (c2-extension-hash-input
-    (:reader-extension-invocation-records c2-artifact)))})
+    (:reader-extension-invocation-records c2-artifact)))}))
 
 (defn
  descriptor-reader-product-binding
@@ -2949,7 +2956,8 @@
     sh03-reader-source-relative-path
     sh03-reader-verifier]}]
  (let
-  [reader-source
+  [reader-selection-id (get-in c2-artifact [:reader-selection :identity])
+   reader-source
    (or
     (get-in
      c2-artifact
@@ -3083,19 +3091,21 @@
         :phase (:phase seed),
         :profile (:profile seed)})
       seeds))}
-   reader-result-id
-   (reader-canonical-hash
-    {:domain :uniform/sh04-semantic-sh03-reader-result-v1,
-     :semantic-reader-products semantic-core})
-   c2-artifact-id
-   (reader-canonical-hash
-    {:domain :uniform/sh04-semantic-c2-adapter-v1,
-     :adapter-contract
-     (or
-      (get-in c2-artifact [:uniform-reader-boundary :adapter-contract])
-      (get-in c2-artifact [:sh03-reader-authentication :adapter-contract])
-      :uniform/sh03-to-c2-reader-products-v2),
-     :semantic-reader-products semantic-core})
+   reader-result-input
+   (cond-> {:domain :uniform/sh04-semantic-sh03-reader-result-v1
+            :semantic-reader-products semantic-core}
+     reader-selection-id (assoc :reader-selection-id reader-selection-id))
+   reader-result-id (reader-canonical-hash reader-result-input)
+   c2-artifact-input
+   (cond-> {:domain :uniform/sh04-semantic-c2-adapter-v1,
+            :adapter-contract
+            (or
+             (get-in c2-artifact [:uniform-reader-boundary :adapter-contract])
+             (get-in c2-artifact [:sh03-reader-authentication :adapter-contract])
+             :uniform/sh03-to-c2-reader-products-v2),
+            :semantic-reader-products semantic-core}
+     reader-selection-id (assoc :reader-selection-id reader-selection-id))
+   c2-artifact-id (reader-canonical-hash c2-artifact-input)
    envelope-id
    (reader-canonical-hash
     {:domain :uniform/sh04-semantic-sh03-envelope-v1,
@@ -3116,6 +3126,8 @@
     {:artifact :uniform/sh04-reader-semantic-binding,
      :schema-version 1}
     semantic-core
+    ;; SH-04's binding is a closed record. Both authenticated preimages
+    ;; above already commit to the selection, including the destination.
     {:reader-result-id reader-result-id,
      :c2-artifact-id c2-artifact-id,
      :authenticated-envelope-id envelope-id})

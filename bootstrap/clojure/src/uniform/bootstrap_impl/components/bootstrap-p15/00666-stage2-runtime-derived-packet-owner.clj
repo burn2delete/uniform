@@ -5,6 +5,7 @@
          sh04-syntax-resolve-source-path)
 
 (declare jvm-backend-validate-plan!
+         js-ts-backend-validate-plan!
          preflight-runtime-source-target!)
 
 (defn stage2-runtime-derived-packet
@@ -111,15 +112,17 @@
    {:schema :uniform/sh04-development-syntax-selection-v1
     :source-path (sh04-syntax-resolve-source-path)}})
 
-(defn stage2-runtime-derived-current-runtime-development-packet
+(def ^:private current-runtime-development-targets #{:c :js-ts :jvm})
+
+(defn- stage2-build-current-runtime-development-packet
   [source-path source-text requested-target {:keys [validate-plan!]}]
-  (when-not (contains? #{:c :jvm} requested-target)
+  (when-not (contains? current-runtime-development-targets requested-target)
     (stage2-runtime-derived-packet-fail!
      "C14-UNSUPPORTED"
      "current-source runtime development lowering does not support this target"
      source-path requested-target nil
      {:requested-target requested-target
-      :supported-targets [:c :jvm]
+      :supported-targets (vec (sort current-runtime-development-targets))
       :missing-fact :current-runtime-development-target}))
   (preflight-runtime-source-target! source-path source-text requested-target)
   (let [emitter-rule (c-backend-stage2-plan-emitter-source-rule!
@@ -171,6 +174,26 @@
            {:source-declared-target source-target
             :requested-target requested-target
             :missing-fact :target-constraint-compatibility}))
+        reader-build (p15-s23-confirm-reader-build! source-path source-text)
+        reader-selection (:reader-selection reader-build)
+        ;; A JS source without R2 remains on its pinned route. Neither a
+        ;; caller's target nor a compiler support file is a selection.
+        _ (when-not (if reader-build
+                      (and (= :r2 (:reader-revision reader-selection))
+                           (= requested-target
+                              (get-in reader-selection [:descriptor :target]))
+                           (= (:descriptor reader-selection)
+                              (reader-conditionals/destination-for source-path)))
+                      (not= :js-ts requested-target))
+            (stage2-runtime-derived-packet-fail!
+             "C14-INPUT"
+             "current Reader selection does not match the requested target and descriptor"
+             source-path requested-target plan
+             {:requested-target requested-target
+              :selected-descriptor (:descriptor reader-selection)
+              :active-descriptor
+              (reader-conditionals/destination-for source-path)
+              :missing-fact :request-bound-reader-selection}))
         closed-plan-validation
         (p15-s23-closed-runtime-plan-validation!
          source-path requested-target plan)
@@ -262,36 +285,44 @@
          :self-hosted? false}
         source-content-hash (str "sha256:" (sha256-hex source-text))
         packet
-        {:kind :uniform/current-source-runtime-development-packet
-         :status :complete
-         :requested-target requested-target
-         :plan plan
-         :stage2-plan-emitter-rule emitter-rule
-         :stage2-runtime-rule runtime-rule
-         :stage2-compiler-artifact-record compiler-artifact-record
-         :current-expression-binding (:binding-summary current-expression)
-         :current-runtime-development-comparison-record driver-record
-         :stage2-runtime-execution-record execution
-         :closed-plan-validation-record closed-plan-validation
-         :closed-plan-execution-record closed-plan-execution
-         :closed-plan-invocation-record invocation
-         :runtime-contract-adapter-record adapter-record
-         :reference-output reference-output
-         :target-eligibility target-eligibility
-         :provenance
-         {:source-path source-path
-          :source-content-hash source-content-hash
-          :reader-invocation reader-invocation
-          :actual-paths
-          {:stage2-compiler-source (:stage2-compiler-source-path runtime-rule)
-           :stage2-expression-lowering-source
-           (p15-s23-stage2-compiler-artifact-source-path)
-           :runtime-owner (:runtime-artifact-source-path runtime-rule)
-           :runtime-compatibility-facade
-           (get-in runtime-rule [:current-runtime-compatibility-link
-                                 :source-path])}}
-         :revision-status :development-unadmitted
-         :effects :not-checked
-         :clojure-seed-boundary? true
-         :self-hosted? false}]
-    packet))
+        (cond->
+          {:kind :uniform/current-source-runtime-development-packet
+          :status :complete
+          :requested-target requested-target
+          :plan plan
+          :stage2-plan-emitter-rule emitter-rule
+          :stage2-runtime-rule runtime-rule
+          :stage2-compiler-artifact-record compiler-artifact-record
+          :current-expression-binding (:binding-summary current-expression)
+          :current-runtime-development-comparison-record driver-record
+          :stage2-runtime-execution-record execution
+          :closed-plan-validation-record closed-plan-validation
+          :closed-plan-execution-record closed-plan-execution
+          :closed-plan-invocation-record invocation
+          :runtime-contract-adapter-record adapter-record
+          :reference-output reference-output
+          :target-eligibility target-eligibility
+          :provenance
+          {:source-path source-path
+           :source-content-hash source-content-hash
+           :reader-invocation reader-invocation
+           :actual-paths
+           {:stage2-compiler-source (:stage2-compiler-source-path runtime-rule)
+            :stage2-expression-lowering-source
+            (p15-s23-stage2-compiler-artifact-source-path)
+            :runtime-owner (:runtime-artifact-source-path runtime-rule)
+            :runtime-compatibility-facade
+            (get-in runtime-rule [:current-runtime-compatibility-link
+                                  :source-path])}}
+          :revision-status :development-unadmitted
+          :effects :not-checked
+          :clojure-seed-boundary? true
+          :self-hosted? false}
+          reader-build (assoc :reader-build reader-build))]
+    (uniform.reader/strip-reader-internal-metadata packet)))
+
+(defn stage2-runtime-derived-current-runtime-development-packet
+  [source-path source-text requested-target options]
+  (reader-conditionals/with-request source-path requested-target
+    #(stage2-build-current-runtime-development-packet
+      source-path source-text requested-target options)))

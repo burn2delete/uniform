@@ -36,6 +36,23 @@
    :target :jvm
    :metadata {:build-grants #{:source-read}}})
 
+(deftest identical-syntax-and-trace-bind-the-selected-reader-identity
+  (let [source {:syntax-object-stream [{:syntax/id :root}]}
+        key-for (fn [selection]
+                  (let [c3 (cond-> source
+                             selection (assoc-in [:c2-reader-artifact :reader-selection] selection))
+                        input (evidence/c4-expansion-input
+                               module c3 macro-artifact {:artifact-id-of (constantly "env")})]
+                    (is (= selection (:reader-selection input)))
+                    (evidence/c4-expansion-cache-key input [] {:sha256-hex identity})))
+        base (key-for nil)
+        first-key (key-for {:identity "sha256:destination-one"})
+        next-key (key-for {:identity "sha256:destination-two"})]
+    (is (= {:module 'demo.core :namespace 'demo.core}
+           (get-in base [:payload :reader-and-namespace-config])))
+    (is (= 3 (count (set (map :hash [base first-key next-key])))))
+    (is (= first-key (key-for {:identity "sha256:destination-one"})))))
+
 (deftest macro-evidence-projections-preserve-c4-records-and-order
   (let [environment (evidence/c4-macro-environment
                      macro-artifact {:sha256-hex (constantly "env")})

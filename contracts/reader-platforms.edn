@@ -1,0 +1,36 @@
+{:schema-version 1
+ :revision "uniform.platforms/1"
+ :platforms
+ {:jvm            {:dimension :target   :scheme :decimal}
+  :js-ts          {:dimension :target   :scheme :decimal}
+  :native         {:dimension :target   :scheme :decimal}
+  :c              {:dimension :target   :scheme :decimal}
+  :silicon-i64    {:dimension :target   :scheme :decimal}
+  :wasm           {:dimension :target   :scheme :decimal}
+  :node           {:dimension :runtime  :scheme :decimal}
+  :bun            {:dimension :runtime  :scheme :decimal}
+  :deno           {:dimension :runtime  :scheme :decimal}
+  :linux          {:dimension :os       :scheme :decimal}
+  :macos          {:dimension :os       :scheme :decimal}
+  :windows        {:dimension :os       :scheme :decimal}
+  :arm64          {:dimension :arch     :scheme :decimal}
+  :x86-64         {:dimension :arch     :scheme :decimal}
+  :uniform-board  {:dimension :hardware :scheme :decimal}
+  :uniform        {:dimension :platform :scheme :decimal}}
+ :backends
+ {:jvm
+  {:selectors #{:jvm :js-ts :native :c :node :bun :deno
+                :linux :macos :windows :arm64 :x86-64 :uniform}
+   :platforms #{:jvm :linux :macos :windows :arm64 :x86-64 :uniform}}
+  :js-ts
+  {:selectors #{:jvm :js-ts :native :c :node :bun :deno
+                :linux :macos :windows :arm64 :x86-64 :uniform}
+   :platforms #{:js-ts :node :bun :deno :linux :macos :windows :arm64 :x86-64 :uniform}}
+  :native
+  {:selectors #{:jvm :js-ts :native :c :node :bun :deno
+                :linux :macos :windows :arm64 :x86-64 :uniform}
+   :platforms #{:native :linux :macos :windows :arm64 :x86-64 :uniform}}
+  :c
+  {:selectors #{:jvm :js-ts :native :c :node :bun :deno
+                :linux :macos :windows :arm64 :x86-64 :uniform}
+   :platforms #{:c :linux :macos :windows :arm64 :x86-64 :uniform}}}}

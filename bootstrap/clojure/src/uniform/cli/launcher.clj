@@ -5,12 +5,13 @@
             [uniform.cli.commands.compiler :as compiler-commands]
             [uniform.cli.commands.platform :as platform-commands]
             [uniform.cli.compile-request :as compile-request]
+            [uniform.cli.destination :as destination]
             [uniform.cli.diagnostic-presentation :as diagnostic-presentation]))
 
 (def ^:private bootstrap-command-names
   (into #{"--assert-seedless-release" "assert-seedless-release"
           "test" "self-host" "compile" "target-policy" "check" "run"
-          "run-compiled" "build"}
+          "run-compiled" "build" "inspect" "fmt"}
         (concat (keys bootstrap-commands/path-commands)
                 (keys bootstrap-commands/no-argument-commands)
                 (keys bootstrap-commands/optional-path-commands)
@@ -41,7 +42,7 @@
 (defn- print-compile-argument-error!
   [arguments]
   (try
-    (compile-request/validate! arguments)
+    (compile-request/validate! (:arguments (destination/split-options! arguments)))
     false
     (catch clojure.lang.ExceptionInfo exception
       (diagnostic-presentation/print-diagnostic! (constantly nil) exception)

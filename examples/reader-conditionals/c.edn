@@ -1,0 +1,5 @@
+{:schema-version 1
+ :registry "uniform.platforms/1"
+ :target :c
+ :platforms {:c nil}
+ :locked? true}

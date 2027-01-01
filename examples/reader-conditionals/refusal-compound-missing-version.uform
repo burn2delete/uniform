@@ -1,0 +1,1 @@
+#?([[:macos] [:jvm :jvm/v22]] modern :default fallback)

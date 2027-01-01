@@ -1,0 +1,14 @@
+(ns reader.example.runtime-js
+  (:profile :hosted)
+  (:targets #{:js-ts :jvm})
+  (:exports [main])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe))
+
+; The locked destination supplies the Node version, independently of the
+; Node executable that checks the generated code.
+(defn main []
+  #?(:node/v20.10 7
+     :jvm 8
+     :js-ts (unavailable/operation)))

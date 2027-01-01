@@ -23,6 +23,22 @@
       (catch StackOverflowError _ false)
       (catch Exception _ false))))
 
+(defn- rebuild-current-runtime-development-packet
+  "Rebuild under the caller's destination and support matrix. A supplied
+   packet or manifest never determines the replay request."
+  [source-path source-text target]
+  (let [validate-plan!
+        (fn [candidate]
+          (case target
+            :c (do
+                 (c-backend-validate-plan! source-path target candidate)
+                 (c-backend-validate-runtime-plan! source-path target candidate))
+            :js-ts (js-ts-backend-validate-plan! source-path candidate)
+            :jvm (jvm-backend-validate-plan! source-path candidate)))]
+    (reader-conditionals/with-fresh-receipts
+      #(stage2-runtime-derived-current-runtime-development-packet
+        source-path source-text target {:validate-plan! validate-plan!}))))
+
 (defn current-runtime-development-packet-authenticated-reference
   "Return an independently rebuilt current-source packet only when it exactly
   matches the supplied packet. The returned packet can serve as an internal
@@ -39,7 +55,7 @@
         (set (keys context)))
      (string? (:source-path context))
      (string? (:source-text context))
-     (contains? #{:c :jvm} (:requested-target context))
+     (contains? current-runtime-development-targets (:requested-target context))
      (= :valid (:status (p15-s23-closed-core-utf8-count (:source-text context))))
      (= (:source-content-hash context)
         (str "sha256:" (sha256-hex (:source-text context))))
@@ -53,17 +69,8 @@
      (let [source-path (:source-path context)
            source-text (:source-text context)
            target (:requested-target context)
-           validate-plan!
-           (fn [candidate]
-             (case target
-               :c (do
-                    (c-backend-validate-plan! source-path target candidate)
-                    (c-backend-validate-runtime-plan! source-path target candidate))
-               :jvm (jvm-backend-validate-plan! source-path candidate)))
-           rebuilt
-           (stage2-runtime-derived-current-runtime-development-packet
-            source-path source-text target
-            {:validate-plan! validate-plan!})]
+           rebuilt (rebuild-current-runtime-development-packet
+                    source-path source-text target)]
        (when (= (c-backend-canonical-value packet)
                 (c-backend-canonical-value rebuilt))
          rebuilt)))
@@ -71,7 +78,7 @@
     (catch Exception _ nil)))
 
 (defn current-runtime-development-packet-authentic?
-  "Independently rebuild and replay the current-source C or JVM development
+  "Independently rebuild and replay a current-source development
   packet. This schema is separate from the historical P15 reference packet."
   [packet context]
   (boolean

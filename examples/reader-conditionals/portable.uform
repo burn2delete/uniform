@@ -1,0 +1,20 @@
+(ns reader.example.portable
+  (:profile :hosted)
+  (:targets #{:jvm :js-ts})
+  (:effects #{:error/raise})
+  (:capabilities #{})
+  (:safety :safe)
+  (:exports [score]))
+
+; The ABI is constant. Only the private implementation varies.
+#?@([[:node/v20.10 _] :linux]
+    [(defn choose [^I64 left ^I64 right] (+ left right))]
+    :jvm
+    [(defn choose [^I64 left ^I64 right] (+ right left))]
+    :default
+    [(defn choose [^I64 left ^I64 right] (+ left right))])
+
+(defn score [^Bool take-sum ^I64 left ^I64 right]
+  (if take-sum
+    (choose left right)
+    #?(:js-ts left :default right)))

@@ -1,0 +1,3 @@
+(ns #?(:jvm example.invalid)
+  (:safety #?(:jvm :safe)))
+#?(:js-ts (ns later))

@@ -3357,12 +3357,14 @@
         (ci/stage-selection
          [(change "language/compiler/src/uniform/compiler/c7_type_checker_engine.uform")
           (change "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform")
+          (change "bootstrap/clojure/test/uniform/reader/checked_build_test.clj")
           (change "bootstrap/clojure/test/uniform/compiler/public_js_smoke_test.clj")])
         overhead-seconds (* 5 60)]
     (is (= (zipmap ["static" "contracts" "bootstrap" "macro" "checked-core-runtime"] (repeat 1))
            (frequencies (map #(get % "mode") rows))))
     (is (every? #(and (integer? %) (pos? %)) (vals minutes-by-mode)))
     (doseq [[mode selection] [["macro" {:kind :full}]
+                              ["checked-core-runtime" {:kind :full :paths []}]
                               ["checked-core-runtime" all-checked-consumers]
                               ["checked-core-runtime" (assoc all-checked-consumers :kind :full)]]
             :let [watchdogs (mapv second (ci/commands-for-selection mode selection))
@@ -3942,6 +3944,60 @@
                    "uniform.compiler.scalar-source-test"]) path))
     (is (checks nil))
     (is (checks {:kind :full :reason :non-pull-request}))))
+
+(deftest checked-reader-builds-have-node-and-run-on-reader-changes
+  (let [checks (fn [selection]
+                 (let [commands (into {} (map (fn [[id _ args]] [id (set args)]))
+                                      (ci/commands-for-selection "checked-core-runtime" selection))]
+                   (and (contains? (commands "checked-reader-build") "uniform.reader.checked-build-test")
+                        (contains? (commands "runtime-reader-build") "uniform.reader.runtime-artifacts-test")
+                        (contains? (commands "runtime-reader-js-build") "uniform.reader.runtime-js-test"))))]
+    (doseq [path ["bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+                  "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-packet.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-provenance.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-artifact.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00769-js-ts-backend-validate-manifest.clj"
+                  "bootstrap/clojure/test/uniform/reader/runtime_js_test.clj"
+                  "bootstrap/clojure/src/uniform/cli/destination.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00666-stage2-runtime-derived-packet-owner.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00668-p15-s23-closed-runtime-packet-authentic-owner.clj"
+                  "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00757-p15-s23-closed-runtime-target-record.clj"
+                  "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
+                  "language/compiler/src/uniform/compiler/reader_projection.uform"
+                  "contracts/reader-platforms.edn"
+                  "examples/reader-conditionals/node.edn"]
+            :let [selection (ci/stage-selection [{:path path :status "M"
+                                                  :old-mode "100644" :new-mode "100644"}])]]
+      (is (every? (set (ci/selection-output-lines selection))
+                  ["checked-core-runtime=true" "checked-js-owner-required=true"]) path)
+      (is (checks selection) path))
+    (is (checks nil))
+    (is (checks {:kind :full :reason :non-pull-request}))))
+
+(deftest checked-reader-builds-run-for-every-full-selection
+  (let [reader-builds #{"checked-reader-build" "runtime-reader-build" "runtime-reader-js-build"}
+        selected (fn [selection]
+                   (set/intersection reader-builds
+                                     (set (map first (ci/commands-for-selection
+                                                      "checked-core-runtime" selection)))))
+        change (fn [path]
+                 (ci/stage-selection [{:path path :status "M"
+                                       :old-mode "100644" :new-mode "100644"}]))]
+    (doseq [path ["tools/ci/run.clj" "contracts/ci-policy.edn" "deps.edn"]
+            :let [selection (change path)]]
+      (is (= :full (:kind selection)) path)
+      (is (= [path] (:paths selection)) path)
+      (is (= reader-builds (selected selection)) path)
+      (is (every? (set (ci/selection-output-lines selection))
+                  ["checked-core-runtime=true" "checked-js-owner-required=true"]) path))
+    (is (= reader-builds (selected (ci/stage-selection []))))
+    (is (empty? (selected {:kind :docs-only :paths ["README.md"]})))
+    (doseq [path ["tools/ci/lint.clj" "language/compiler/src/uniform/checked_core.uform"]
+            :let [selection (change path)]]
+      (is (= :selected (:kind selection)) path)
+      (is (empty? (selected selection)) path))))
 
 (deftest public-js-smoke-executes-on-the-node-equipped-job
   (let [selection-for (fn [path]
@@ -4816,6 +4872,15 @@
     (let [ordinary-catalog (ci/commands-for-selection "bootstrap" ordinary-reader)
           ordinary-commands (mapv first ordinary-catalog)]
       (is (some #{"reader-regression"} ordinary-commands))
+      (let [[_ _ args] (some #(when (= "reader-regression" (first %)) %) ordinary-catalog)]
+        (is (every? (set args) ["uniform.reader.selectors-test"
+                                "uniform.reader.conditionals-test"
+                                "uniform.reader.projection-test"
+                                "uniform.reader.portable-api-test"
+                                "uniform.reader.hosted-build-test"
+                                "uniform.reader.compiler-source-test"
+                                "uniform.cli.destination-test"
+                                "uniform.tooling.reader-conditionals-test"])))
       (is (some #{"syntax-regression"} ordinary-commands))
       (is (= [["compiler-controls" 240
                (ci/command "2g" "-M:dev-test"
@@ -4831,6 +4896,7 @@
                            "--namespace" "uniform.syntax.pipeline-test"
                            "--namespace" "uniform.syntax.owner-calls-test"
                            "--namespace" "uniform.bootstrap-compatibility.c3-test"
+                           "--namespace" "uniform.reader.inspection-test"
                            "--namespace" "uniform.self-hosting.sh04-fresh-c2-construction-test"
                            "--namespace" "uniform.self-hosting.sh04-form-index-test"
                            "--namespace" "uniform.self-hosting.sh04-literal-index-test")

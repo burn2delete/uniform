@@ -10,7 +10,8 @@
   (let [{:keys [source-unit source-snapshot reader-policy project-binding
                 compiler-binding pass-binding dependency-binding
                 build-effect-binding capability-binding facet-binding
-                profile-binding target-binding boundary-binding
+                profile-binding target-binding reader-selection-binding
+                boundary-binding
                 path-provenance]} request]
     (doseq [[field value]
             [[:source-unit source-unit]
@@ -25,6 +26,7 @@
              [:facet-binding facet-binding]
              [:profile-binding profile-binding]
              [:target-binding target-binding]
+             [:reader-selection-binding reader-selection-binding]
              [:boundary-binding boundary-binding]
              [:path-provenance path-provenance]]]
       (when-not (map? value)
@@ -70,6 +72,31 @@
     (when-not (= {:applicability :not-applicable-at-c2} target-binding)
       (cache-fail! "C16-KEY" "C2 target binding must be explicitly inapplicable"
                    {:observed target-binding}))
+    (when-not
+     (or
+      (and (= #{:applicability :identity}
+              (set (keys reader-selection-binding)))
+           (= :not-applicable-at-r2 (:applicability reader-selection-binding))
+           (= (:identity reader-selection-binding)
+              (canonical-content-id
+               {:domain :uniform/c2-reader-selection-cache-binding-v1
+                :applicability :not-applicable-at-r2})))
+      (and (= #{:applicability :reader-revision :registry-revision
+                :descriptor :identity}
+              (set (keys reader-selection-binding)))
+           (= :r2 (:applicability reader-selection-binding))
+           (= :r2 (:reader-revision reader-selection-binding))
+           (string? (:registry-revision reader-selection-binding))
+           (map? (:descriptor reader-selection-binding))
+           (sha256-id? (:identity reader-selection-binding))
+           (= (:identity reader-selection-binding)
+              (canonical-content-id
+               {:domain :uniform/c2-reader-selection-cache-binding-v1
+                :reader-revision (:reader-revision reader-selection-binding)
+                :registry-revision (:registry-revision reader-selection-binding)
+                :descriptor (:descriptor reader-selection-binding)}))))
+      (cache-fail! "C16-KEY" "C2 reader-selection binding is malformed"
+                   {:observed reader-selection-binding}))
     (when-not (and (= :SH-03 (:slice boundary-binding))
                    (= :uniform-source (:owner boundary-binding))
                    (= :uniform/sh03-to-c2-reader-products-v3
@@ -126,6 +153,8 @@
          :facet-binding (:facet-binding validated)
          :profile-binding (:profile-binding validated)
          :target-binding (:target-binding validated)
+         :reader-selection-binding
+         (:reader-selection-binding validated)
          :boundary-binding (:boundary-binding validated)}
         semantic-key-id (canonical-content-id semantic-preimage)
         storage-key-id

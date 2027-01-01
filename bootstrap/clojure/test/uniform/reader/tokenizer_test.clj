@@ -76,6 +76,20 @@
     (is (= {:line 2 :column 1 :column-unit :unicode-scalar :char 8 :byte 8} (:start span)))
     (is (= {:line 2 :column 4 :column-unit :unicode-scalar :char 12 :byte 14} (:end span)))))
 
+(deftest reader-conditional-dispatch-tokens-retain-exact-prefixes
+  (let [path "conditional-tokens.uform"
+        text "#?(:jvm 1) #?@(:js-ts [2])"
+        tokens (:tokens (tokenize path text (b/stage1-reader-table) {}))
+        directives (filterv #(contains? #{:reader-conditional-open :reader-splice-open}
+                                        (:kind %)) tokens)]
+    (is (= [:reader-conditional-open :reader-splice-open] (mapv :kind directives)))
+    (is (= ["#?" "#?@"] (mapv :raw directives)))
+    (is (= ["#?" "#?@"]
+           (mapv (fn [{:keys [span]}]
+                   (subs text (get-in span [:start :char])
+                         (get-in span [:end :char]))) directives)))
+    (is (= [0 11] (mapv #(get-in % [:span :start :char]) directives)))))
+
 (deftest literal-classification-and-zero-denominator-deferral-stay-with-owners
   (let [result (tokenize "literal.uform" "0x2a -0b11 1/2 1/0 2.5 nil true :a/b sym"
                          (b/stage1-reader-table) {})

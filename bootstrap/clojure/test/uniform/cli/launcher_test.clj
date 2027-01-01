@@ -158,6 +158,8 @@
         (is (= 0 exit) (pr-str {:err err :marker marker}))
         (is (= (str (cli/cli-usage-text) "\n")
                (without-known-java-tool-options-banner err)))
+        (doseq [command ["inspect" "fmt"]]
+          (is (str/includes? err (str "|" command "|"))))
         (is (= {:exit-code 2
                 :bootstrap-loaded false
                 :entrypoint-loaded false

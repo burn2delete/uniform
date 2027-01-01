@@ -1,0 +1,21 @@
+(ns acceptance.scalar
+  (:profile :hosted)
+  (:target :js-ts)
+  (:effects #{:error/raise})
+  (:capabilities #{})
+  (:safety :safe)
+  (:exports [score]))
+
+; The selected code has the same public behavior as checked-js/acceptance.uform.
+#?@(:jvm [(defn omitted-jvm [x] (unavailable/operation x))]
+    :default [])
+
+(defn add [^I64 left ^I64 right]
+  #?([:node/v20 _] (+ left right)
+     :default (+ right left)))
+
+(defn score [^Bool choose-sum ^I64 left ^I64 right]
+  (let [#?@(:js-ts [sum (add left right)] :default [])]
+    (if choose-sum
+      sum
+      #?(:js-ts left :default omitted-reference))))
