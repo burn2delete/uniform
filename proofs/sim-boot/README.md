@@ -65,3 +65,37 @@ LEAN_NUM_THREADS=1 node reliability/verify.mjs --build
 The replay checks `BootLowering` and `ProtectedBoot` with Lean 4.37.1 and
 compares the packed and tiled boot traces with the original fixtures.
 Production deployment remains on hold.
+
+## Retrying an internal operation
+
+[RetiredBoot.lean](RetiredBoot.lean) composes the protected projection
+with one private retirement record. If the reply is lost after commit,
+a matching retry returns the original lowered word. Even if the inputs
+would now select another branch, the authorization count advances once.
+After acknowledgement a late duplicate leaves the entire state unchanged
+and produces no commit or reply at any cut. A failed protected
+snapshot still withholds the authorization. These are simulator results
+within a live epoch and make no guarantee about external device actions.
+
+The [P7 fixture](../../tools/sim_boot_test.clj) pins the existing
+`cpu/retry` command to word 256 and rejects extra arguments, ports,
+providers, grants and receipt operations. The instruction ABI, language,
+reader, eight boot inputs, compiled image and production hold are unchanged.
+The controller owns sequence numbers and acknowledgements.
+
+Run `clojure -Srepro -M tools/sim_boot_test.clj` from this repository
+with the sibling checkouts described above. For enhancement 3, use the
+same proof inputs plus the Silicon module below. The replay used the
+[Uniform Specs runner at `aa40cb7be3`](https://github.com/burn2delete/uniform-specs/blob/aa40cb7be38becc28579a008ccd666c21c98fb70/retirement/verify.mjs).
+From the Specs root, check both hashes and replay the six repositories.
+
+~~~sh
+shasum -a 256 -c <<'HASHES'
+e45aafa8a5d729a0b35e14483b53c857e9498c86f594961a4631de368e680ebe  retirement/verify.mjs
+fd13a32fc31553b4c57962b025ce9099cc7b40b9a5cab0aaf68502ef956c9343  ../uniform-silicon/uma/ecc/Retirement.lean
+HASHES
+LEAN_NUM_THREADS=1 node retirement/verify.mjs --build
+~~~
+
+The runner compares both packed and tiled replay with the original ROM,
+compiler receipt, handoff, boot, interruption, cut-point and pressure traces.

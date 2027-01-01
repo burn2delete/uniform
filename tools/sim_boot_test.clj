@@ -1,6 +1,7 @@
 (ns sim-boot-test
   "Cross-repository fixtures for the simulator compiler. Run from uniform."
-  (:require [clojure.string :as str]
+  (:require [clojure.edn :as edn]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is run-tests testing]]
             [uniform.bootstrap :as b]
             [uniform.compiler.sim-boot :as boot]
@@ -68,6 +69,34 @@
   (doseq [[before after] [["^Bool ready" "^Bool ready ^Bool corrected"]
                           ["(cpu/retry)" "(gc/repair)"]
                           ["(cpu/halt)" "(if ready (cpu/halt) (gc/read-mask))"]]]
+    (testing after
+      (is (str/includes? source before))
+      (with-file (str/replace source before after)
+        (fn [p] (rejected "P7-ABI" #(boot/build p board)))))))
+
+(deftest retirement-does-not-extend-the-kernel-interface
+  ;; P7. The existing cpu/retry command remains visible to the guest.
+  ;; Internal receipt tokens and acknowledgements stay in the controller.
+  (let [image (boot/build path board)
+        arms [:yes :no :no]
+        emitted (edn/read-string (:silicon image))
+        leaf (reduce (fn [expr arm]
+                       (when (and (list? expr) (= 'if (first expr)) (= 4 (count expr)))
+                         (nth expr ({:yes 2 :no 3} arm))))
+                     emitted arms)]
+    (is (= ['cpu/retry] (:return (get-in (:mir image) arms))))
+    (is (= 256 leaf))
+    (is (= (:providers board) (get-in image [:board :providers]))))
+  (doseq [[k value id] [[:receipt 0 "P7-ABI"]
+                        [:providers (conj (:providers board) :retirement) "P7-MMIO"]
+                        [:effects (conj (:effects board) :memory/replay) "P7-AUTHORITY"]
+                        [:capabilities (conj (:capabilities board) :hardware/commit) "P7-AUTHORITY"]]]
+    (testing (str k)
+      (rejected id #(boot/build path (assoc board k value)))))
+  (doseq [[before after] [["^I64 epoch" "^I64 epoch ^I64 sequence"]
+                          ["(cpu/retry)" "(cpu/retry epoch)"]
+                          ["(cpu/retry)" "(gc/replay)"]
+                          ["(cpu/halt)" "(if ready (cpu/halt) (gc/ack))"]]]
     (testing after
       (is (str/includes? source before))
       (with-file (str/replace source before after)
