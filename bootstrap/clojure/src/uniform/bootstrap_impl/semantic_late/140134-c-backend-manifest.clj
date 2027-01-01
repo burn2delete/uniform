@@ -286,6 +286,10 @@
              :runtime-artifact-helpers-invoked-by-evaluator?
              :revision-status
              :effects))
+   manifest-input
+   (merge manifest-input
+          (or (:reader-build shared-packet)
+              (select-keys plan [:reader-selection :portable-api])))
    manifest-hash
    (str
     "sha256:"

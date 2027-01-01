@@ -1,0 +1,2 @@
+(ns reader.example.mismatch (:target :js-ts))
+#?(:jvm 0 :default (ns later))

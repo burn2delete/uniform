@@ -141,17 +141,18 @@
 
 (defn run-compiled-source
   [source-path source-text]
-  (let [_ (validate-stage0-source-profile! source-path source-text)
-        _ (validate-stage0-source-safety! source-path source-text)
-        macro-artifact (macro-source-artifact source-path source-text)
-        module (assoc (:module macro-artifact)
-                      :forms (:expanded-forms macro-artifact))]
-    (execute-stage0-compiled-plan
-     (stage0-compiled-core-plan source-path source-text module))))
+  (reader-conditionals/with-request source-path :jvm
+    #(let [_ (validate-stage0-source-profile! source-path source-text)
+           _ (validate-stage0-source-safety! source-path source-text)
+           macro-artifact (macro-source-artifact source-path source-text)
+           module (assoc (:module macro-artifact)
+                         :forms (:expanded-forms macro-artifact))]
+       (execute-stage0-compiled-plan
+        (stage0-compiled-core-plan source-path source-text module)))))
 
 (defn run-compiled-file
   [path]
-  (run-compiled-source path (slurp path)))
+  (run-compiled-source path (read-uniform-source-text path)))
 
 (defn hosted-core-app-proof-source-artifact
   [source-path source-text]

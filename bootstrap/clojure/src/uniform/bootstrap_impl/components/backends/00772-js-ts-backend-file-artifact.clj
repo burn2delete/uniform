@@ -47,6 +47,15 @@
 
 (defn jvm-backend-validate-plan!
   [source-path plan]
+  (when-let [version (get-in (reader-conditionals/destination-for source-path)
+                             [:platforms :jvm])]
+    (when-not (reader-conditionals/supports-release? version jvm-backend-target-release)
+      (jvm-backend-fail!
+       "B5-TARGET" "The modular JAR requires a Java 21 or newer destination."
+       source-path plan
+       {:requested-jvm-version version
+        :minimum-jvm-version jvm-backend-target-release
+        :missing-fact :compatible-classfile-version})))
   (uniform.backend.jvm/validate-plan! #'c-backend-validate-runtime-plan! #'jvm-backend-fail! jvm-backend-target source-path plan))
 
 (defn- jvm-backend-current-runtime-development-packet-valid?

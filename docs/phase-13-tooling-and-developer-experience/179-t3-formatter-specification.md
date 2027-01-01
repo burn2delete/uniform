@@ -33,6 +33,10 @@ It produces formatted text and a report describing changed files.
 
 ## Requirements
 
+- Use the complete [R2 reader view](../reader-conditionals.md) for
+  formatting. Preserve the order and spelling of selectors, comments,
+  selected and inactive alternatives, and both dispatch forms. Formatting
+  a structurally readable file does not require a matching destination.
 - Formatting MUST preserve reader output.
 - Formatting MUST preserve comments and metadata.
 - Formatting MUST be deterministic for the same inputs.

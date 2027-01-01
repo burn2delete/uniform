@@ -91,6 +91,12 @@
                      :facets (:enabled-features options)}
      :profile-binding {:applicability :not-applicable-at-c2}
      :target-binding {:applicability :not-applicable-at-c2}
+     :reader-selection-binding
+     {:applicability :not-applicable-at-r2
+      :identity
+      (cache/canonical-content-id
+       {:domain :uniform/c2-reader-selection-cache-binding-v1
+        :applicability :not-applicable-at-r2})}
      :boundary-binding
      (let [base {:slice :SH-03
                  :owner :uniform-source
@@ -1064,43 +1070,43 @@
           task (fn []
                  (.countDown ready)
                  (.await start 10 TimeUnit/SECONDS)
-                 (cache/lookup-or-compute! store key ops))]
-      (let [{:keys [ready? results]}
-            (with-semantic-validation-trace
-             validations
-             (fn []
-               (let [left (future (task))
-                     right (future (task))
-                     ready? (.await ready 10 TimeUnit/SECONDS)]
-                 (.countDown start)
-                 {:ready? ready?
-                  :results [(deref left 30000 ::timeout)
-                            (deref right 30000 ::timeout)]})))
-            by-status (into {} (map (juxt #(get-in % [:cache-evidence :status])
-                                          identity)
-                                    results))
-            by-role (into {} (map (juxt :validation-role identity)
-                                  @validations))]
-        (is ready?)
-        (is (not-any? #{::timeout} results))
-        (is (= #{:hit :stored} (set (keys by-status))))
-        (is (= 1 @calls))
-        (is (= #{:fresh-requested-artifact :requested-retained-artifact}
-               (set (keys by-role))))
-        (is (= [expected-cache-key-id]
-               (distinct (map :requested-cache-key-id @validations))))
-        (is (= [(:artifact-id artifact)]
-               (distinct (map :artifact-id @validations))))
-        (is (identical? artifact
-                        (get-in by-role
-                                [:fresh-requested-artifact :object])))
-        (is (identical?
-             (get-in by-status [:hit :artifact])
-             (get-in by-role [:requested-retained-artifact :object])))
-        (is (not (identical?
-                  (get-in by-role [:fresh-requested-artifact :object])
-                  (get-in by-role [:requested-retained-artifact :object]))))
-        (is (= 2 (count (distinct (map :object-tag @validations)))))))))
+                 (cache/lookup-or-compute! store key ops))
+          {:keys [ready? results]}
+          (with-semantic-validation-trace
+           validations
+           (fn []
+             (let [left (future (task))
+                   right (future (task))
+                   ready? (.await ready 10 TimeUnit/SECONDS)]
+               (.countDown start)
+               {:ready? ready?
+                :results [(deref left 30000 ::timeout)
+                          (deref right 30000 ::timeout)]})))
+          by-status (into {} (map (juxt #(get-in % [:cache-evidence :status])
+                                        identity)
+                                  results))
+          by-role (into {} (map (juxt :validation-role identity)
+                                @validations))]
+      (is ready?)
+      (is (not-any? #{::timeout} results))
+      (is (= #{:hit :stored} (set (keys by-status))))
+      (is (= 1 @calls))
+      (is (= #{:fresh-requested-artifact :requested-retained-artifact}
+             (set (keys by-role))))
+      (is (= [expected-cache-key-id]
+             (distinct (map :requested-cache-key-id @validations))))
+      (is (= [(:artifact-id artifact)]
+             (distinct (map :artifact-id @validations))))
+      (is (identical? artifact
+                      (get-in by-role
+                              [:fresh-requested-artifact :object])))
+      (is (identical?
+           (get-in by-status [:hit :artifact])
+           (get-in by-role [:requested-retained-artifact :object])))
+      (is (not (identical?
+                (get-in by-role [:fresh-requested-artifact :object])
+                (get-in by-role [:requested-retained-artifact :object]))))
+      (is (= 2 (count (distinct (map :object-tag @validations))))))))
 
 (deftest c2-semantic-validation-trace-separates-requested-and-recovery-roles
   (with-temporary-directory [directory]
@@ -1628,7 +1634,7 @@
 
 (deftest leaf-contract-is-explicitly-local-and-nonauthoritative
   (let [contract (cache/cache-contract)]
-    (is (= :hosted-c2-local-pass-cache-v2-adapter
+    (is (= :hosted-c2-local-pass-cache-v3-adapter
            (:contract-boundary contract)))
     (is (= ".cpcache/compiler-pass/v2" (:storage-root contract)))
     (is (= ".cpcache/compiler-pass/v1" (:legacy-storage-root contract)))
@@ -1687,18 +1693,28 @@
      :fresh-var fresh
      :lookup-var cached}))
 
+(defn- r2-jvm-destination
+  [version]
+  {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+   :platforms {:jvm version :linux nil :arm64 nil} :locked? true})
+
 (deftest pinned-cache-paths-cannot-accept-a-changed-owner
   (with-temporary-directory [directory]
     (let [source (.resolve directory "pinned.uform")
           _ (spit (.toFile source) "(ns pinned.cache (:profile :hosted))\n")
           ordinary (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
           cached (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          scoped! (fn [thunk]
+                    (with-build (str source) [(r2-jvm-destination "22")] :reproducible thunk))
           resolve-reader (ns-resolve 'uniform.bootstrap 'sh03-reader-resolve-source-path)
           selected (ns-resolve 'uniform.bootstrap 'local-reader-cache-result!)]
       ;; Supply a different regular file so the negative control remains
       ;; meaningful even if a later migration admits the checkout's reader.
       (doseq [attempt [#(ordinary (str source))
-                       #(cached (str source) (str directory))]]
+                       #(cached (str source) (str directory))
+                       #(scoped! (fn [] (ordinary (str source))))
+                       #(scoped! (fn [] (cached (str source) (str directory))))]]
         (let [failure (try (with-redefs-fn {resolve-reader (constantly (str source))} attempt)
                            nil (catch clojure.lang.ExceptionInfo ex (ex-data ex)))]
           (is (= "C2-HASH" (:id failure)))
@@ -1764,6 +1780,8 @@
                             #(lookup! source-path (str directory)))]
       (is (= :uniform/sh03-current-source-reader-plan-binding
              (get-in first-artifact [:uniform-reader-boundary :plan-binding :artifact])))
+      (is (not (contains? (set (get-in first-artifact [:pass :preserves]))
+                          :complete-source-branches)))
       (is (= 1 @executions))
       (is (= 1 @validations))
       (is (= :stored (get-in first-evidence [:cache-evidence :status])))
@@ -1825,6 +1843,264 @@
       (write-source! "(" [StandardOpenOption/TRUNCATE_EXISTING StandardOpenOption/WRITE])
       (let [rejection (try (read! source-path) nil (catch clojure.lang.ExceptionInfo error (ex-data error)))]
         (is (= "C2-DELIMITER" (:id rejection)))))))
+
+(deftest current-r2-preserves-metadata-through-a-conditional-operator
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "metadata.uform")
+          path (str source)
+          read-current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [text]
+                    (spit (.toFile source) text :encoding "UTF-8")
+                    (with-build path [(r2-jvm-destination "22")] :reproducible
+                      #(read-current path)))
+          failure (fn [text]
+                    (try (read-at text) nil
+                         (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))
+          artifact (read-at "(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) yes no))")
+          form (first (:parsed-semantic-values artifact))]
+      (is (= '(quote (if test yes no)) form))
+      (is (true? (:m (meta (first form)))))
+      (is (= [0 0] (mapv :index (get-in artifact [:reader-selection :decisions]))))
+      (is (= "RC-POSITION" (failure "^:m #?@(:jvm [x])")))
+      (is (= "C2-METADATA" (failure "^:m #?(:jvm 1 :default x)"))))))
+
+(deftest current-r2-projects-and-revalidates-selected-metadata
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "metadata-selection.uform")
+          path (str source)
+          read-current (requiring-resolve
+                        'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          jvm (r2-jvm-destination "22")
+          js {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+              :platforms {:js-ts nil :node "20.10" :linux nil :x86-64 nil}
+              :locked? true}
+          read-at (fn [descriptor text]
+                    (spit (.toFile source) text :encoding "UTF-8")
+                    (with-build path [descriptor] :reproducible
+                      #(read-current path)))
+          failure (fn [descriptor text]
+                    (try (read-at descriptor text) nil
+                         (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))
+          map-artifact (read-at jvm "^{:k #?(:jvm :right :default :wrong)} f")
+          map-form (first (:parsed-semantic-values map-artifact))
+          raw-products (:unselected-products map-artifact)
+          raw-nodes (into {} (map (juxt :form-id identity)) (:form-tree raw-products))
+          raw-wrapper (first (filter #(= :metadata-wrapper (:kind %))
+                                     (:form-tree raw-products)))
+          raw-metadata (raw-nodes (first (:children raw-wrapper)))
+          active-nodes (into {} (map (juxt :form-id identity)) (:form-tree map-artifact))
+          active-wrapper (active-nodes (:form-id raw-wrapper))
+          active-metadata (active-nodes (first (:children active-wrapper)))
+          direct-artifact (read-at jvm "^#?(:jvm :a :default :b) f")
+          direct-form (first (:parsed-semantic-values direct-artifact))
+          splice-artifact
+          (read-at jvm "^{#?@(:jvm [:left 1 :right 2] :default [:other 3])} f")
+          splice-form (first (:parsed-semantic-values splice-artifact))
+          inactive-invalid (read-at js "^#?(:jvm 17 :default :safe) f")
+          inactive-invalid-form (first (:parsed-semantic-values inactive-invalid))
+          inactive-reserved
+          (read-at js "^{#?(:jvm :uniform.reader/form-id :default :safe) 1} f")
+          inactive-reserved-form (first (:parsed-semantic-values inactive-reserved))]
+      (is (= {:k :right} (meta map-form)))
+      (is (= {:k :right} (:metadata active-wrapper)))
+      (is (some #(= :reader-conditional (:kind (raw-nodes %)))
+                (:children raw-metadata)))
+      (is (not-any? #(= :reader-conditional (:kind (active-nodes %)))
+                    (:children active-metadata)))
+      (is (= {:a true} (meta direct-form)))
+      (is (= {:a true}
+             (:metadata
+              (first (filter #(= :metadata-wrapper (:kind %))
+                             (:form-tree direct-artifact))))))
+      (is (= {:left 1 :right 2} (meta splice-form)))
+      (is (= "RC-POSITION"
+             (failure jvm "^#?@(:jvm [:a] :default [:b]) f")))
+      (is (= "RC-MAP"
+             (failure jvm
+                      "^{#?@(:jvm [:left] :default [:right 1])} f")))
+      (is (= "C2-METADATA"
+             (failure jvm "^#?(:jvm 17 :default :safe) f")))
+      (is (= {:safe true} (meta inactive-invalid-form)))
+      (is (= "C2-METADATA"
+             (failure jvm
+                      "^{#?(:jvm :uniform.reader/form-id :default :safe) 1} f")))
+      (is (= {:safe 1} (meta inactive-reserved-form))))))
+
+(deftest current-r2-checks-map-parity-after-a-direct-splice
+  (with-temporary-directory [directory]
+    (let [source (.resolve directory "entries.uform")
+          path (str source)
+          text "{:key 1 #?@(:jvm/v22 [:other 2] :default [:orphan])}"
+          _ (spit (.toFile source) text :encoding "UTF-8")
+          current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+          validate (requiring-resolve 'uniform.bootstrap/c2-lexical-product-validation)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [version]
+                    (with-build path [(r2-jvm-destination version)] :reproducible
+                      #(current path)))
+          active (read-at "22")
+          raw (:full-c2-artifact active)
+          report (fn [forms tokens]
+                   (validate text tokens forms (:top-level-form-ids raw)))
+          forms (:form-tree raw)
+          tokens (:token-stream raw)
+          validation (report forms tokens)]
+      (is (= [{:key 1 :other 2}] (:parsed-semantic-values active)))
+      (is (true? (:graph-valid? validation)))
+      (is (false? (:maps-even-logical-children? validation)))
+      (is (false? (:graph-valid?
+                   (report (mapv #(if (= :reader-splice (:kind %))
+                                    (assoc % :kind :reader-conditional) %) forms) tokens))))
+      (is (false? (:graph-valid?
+                   (report forms (mapv #(if (= "#?@" (:raw %))
+                                          (assoc % :kind :keyword) %) tokens)))))
+      (is (= "RC-MAP" (try (read-at "21") nil
+                           (catch clojure.lang.ExceptionInfo error (:id (ex-data error)))))))))
+
+(deftest current-r2-reprojects-prior-views-under-the-enclosing-request
+  (let [path (.getCanonicalPath (java.io.File. "examples/reader-conditionals/codec.uform"))
+        source (slurp path :encoding "UTF-8")
+        current (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-current)
+        project (requiring-resolve 'uniform.bootstrap/active-c2-reader-view)
+        with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+        with-request (requiring-resolve 'uniform.reader.conditionals/with-request)
+        with-receipts (requiring-resolve 'uniform.reader.conditionals/with-receipts)
+        receipt-for (requiring-resolve 'uniform.reader.conditionals/receipt-for)
+        jvm (r2-jvm-destination "22")
+        prior (with-build path [jvm] :reproducible #(current path))
+        raw (:full-c2-artifact prior)
+        refusal (fn [destination]
+                  (try (project path source raw destination) nil
+                       (catch clojure.lang.ExceptionInfo e (:id (ex-data e)))))]
+    (is (= jvm (get-in prior [:reader-selection :descriptor])))
+    (with-receipts
+      (fn []
+        (doseq [target [:jvm :js-ts :jvm]]
+          (with-request path target
+            (fn []
+              (let [view (project path source prior)
+                    selected (:reader-selection view)]
+                (is (= target (get-in selected [:descriptor :target])))
+                (is (= selected (receipt-for path source)))
+                (is (= (:artifact-id raw) (:source-artifact-id selected)))
+                (is (= (if (= target :jvm) 0 1) (get-in selected [:decisions 1 :index])))
+                (when (= target :js-ts)
+                  (is (= "RC-TARGET" (refusal jvm)))
+                  (is (= selected (receipt-for path source))))))))))
+    (with-build path [jvm] :reproducible
+      (fn []
+        (is (= "RC-DESCRIPTOR" (refusal (r2-jvm-destination "21"))))
+        (is (nil? (receipt-for path source)))
+        (is (= (:artifact-id prior) (:artifact-id (project path source raw))))))))
+
+(deftest scoped-reader-uses-the-same-snapshot-for-routing-selection-and-cache
+  (with-temporary-directory [directory]
+    (let [file (.toFile (.resolve directory "subject.uform"))
+          path (.getCanonicalPath file)
+          original "#?(:jvm/v22 22 :jvm 21)"
+          write! (fn [source] (spit file source :encoding "UTF-8"))
+          fresh (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact)
+          cached (requiring-resolve 'uniform.bootstrap/compiler-c2-reader-file-artifact-cached)
+          read-bytes (requiring-resolve 'uniform.bootstrap/sh03-reader-read-target-source-bytes!)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          read-at (fn [version thunk]
+                    (with-build path [(r2-jvm-destination version)] :reproducible thunk))
+          lookup! #(cached path (str directory))
+          swap-after-read!
+          (fn [reader thunk]
+            (write! original)
+            (let [read! (var-get reader)]
+              (with-redefs-fn
+                {reader (fn [source]
+                          (let [snapshot (read! source)]
+                            (when (= path source) (write! "0"))
+                            snapshot))}
+                #(read-at "22" thunk))))
+          ordinary (swap-after-read! read-bytes #(fresh path))
+          cold (swap-after-read! #'cache/source-snapshot! lookup!)]
+      (is (= [22] (:parsed-semantic-values ordinary)))
+      (is (= :stored (get-in cold [:cache-evidence :status])))
+      (is (= (:artifact-id ordinary) (get-in cold [:c2-reader-artifact :artifact-id])))
+      (is (= "0" (slurp file :encoding "UTF-8")))
+      (write! original)
+      (let [warm (read-at "21" lookup!)]
+        (is (= :hit (get-in warm [:cache-evidence :status])))
+        (is (false? (get-in warm [:cache-evidence :reader-executed?])))
+        (is (= (:raw-c2-reader-artifact cold) (:raw-c2-reader-artifact warm)))
+        (is (= [21] (get-in warm [:c2-reader-artifact :parsed-semantic-values]))))
+      (write! "#?(:jvm)")
+      (doseq [attempt [#(fresh path) lookup! lookup!]]
+        (is (= "RC-PAIRS" (try (read-at "22" attempt) nil
+                                (catch clojure.lang.ExceptionInfo ex (:id (ex-data ex))))))))))
+
+(deftest current-r2-cache-keeps-raw-c2-independent-from-selection
+  (with-temporary-directory [directory]
+    (let [source-path (.getCanonicalPath
+                       (java.io.File. "examples/reader-conditionals/version.uform"))
+          cache-base (.toString directory)
+          cached (requiring-resolve
+                  'uniform.bootstrap/compiler-c2-reader-file-artifact-current-cached)
+          with-build (requiring-resolve 'uniform.reader.conditionals/with-build)
+          key-context-var (ns-resolve 'uniform.bootstrap 'c2-pass-cache-key-context!)
+          original-key-context (var-get key-context-var)
+          semantic-preimages (atom [])
+          read-at (fn [descriptor]
+                    (with-build source-path [descriptor] :reproducible
+                      #(with-redefs-fn
+                        {key-context-var
+                         (fn [& arguments]
+                           (let [context (apply original-key-context arguments)]
+                             (swap! semantic-preimages conj
+                                    (get-in context [:key :semantic-preimage]))
+                             context))}
+                        (fn [] (cached source-path cache-base)))))
+          v21 (r2-jvm-destination "21")
+          v22 (r2-jvm-destination "22")
+          first-view (read-at v21)
+          second-view (read-at v22)
+          repeated-view (read-at v22)
+          first-preimage (first @semantic-preimages)
+          second-preimage (second @semantic-preimages)
+          changed-key-fields
+          (into #{}
+                (filter #(not= (get first-preimage %) (get second-preimage %)))
+                (keys first-preimage))
+          first-raw (:raw-c2-reader-artifact first-view)
+          second-raw (:raw-c2-reader-artifact second-view)
+          first-active (:c2-reader-artifact first-view)
+          second-active (:c2-reader-artifact second-view)
+          repeated-active (:c2-reader-artifact repeated-view)
+          first-selected-text (pr-str (:parsed-semantic-values first-active))
+          second-selected-text (pr-str (:parsed-semantic-values second-active))]
+      (is (= :stored (get-in first-view [:cache-evidence :status])))
+      (is (= :hit (get-in second-view [:cache-evidence :status])))
+      (is (= :hit (get-in repeated-view [:cache-evidence :status])))
+      (is (= (get-in first-view [:cache-evidence :semantic-key-id])
+             (get-in second-view [:cache-evidence :semantic-key-id])
+             (get-in repeated-view [:cache-evidence :semantic-key-id])))
+      (is (= #{} changed-key-fields)
+          (str "Changed semantic C2 cache key fields: " changed-key-fields))
+      (is (= (:artifact-id first-raw) (:artifact-id second-raw)))
+      (is (= (:artifact-id first-raw)
+             (get-in first-active [:full-c2-artifact :artifact-id])
+             (get-in second-active [:full-c2-artifact :artifact-id])))
+      (is (nil? (:reader-selection first-raw)))
+      (is (contains? (set (get-in first-raw [:pass :preserves]))
+                     :complete-source-branches))
+      (is (= v21 (get-in first-active [:reader-selection :descriptor])))
+      (is (= v22 (get-in second-active [:reader-selection :descriptor])))
+      (is (not= (get-in first-active [:reader-selection :identity])
+                (get-in second-active [:reader-selection :identity])))
+      (is (not= (:artifact-id first-active) (:artifact-id second-active)))
+      (is (str/includes? first-selected-text "modern"))
+      (is (not (str/includes? first-selected-text "exact")))
+      (is (str/includes? second-selected-text "exact"))
+      (is (not (str/includes? second-selected-text "modern")))
+      (is (= (:artifact-id second-active) (:artifact-id repeated-active)))
+      (is (= (:identity (:reader-selection second-active))
+             (:identity (:reader-selection repeated-active)))))))
 
 (deftest generic-v2-adapter-reuses-validated-output-envelope-identity
   (with-temporary-directory [directory]

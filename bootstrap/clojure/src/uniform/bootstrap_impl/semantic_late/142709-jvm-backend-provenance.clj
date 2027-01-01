@@ -89,6 +89,8 @@
     (not current-runtime-development?)
     (assoc :compiler-driver-rule-hash
            (get-in packet [:stage2-compiler-driver-rule :driver-rule-hash])))
+   provenance-input
+   (merge provenance-input (or (:reader-build packet) {}))
    provenance-hash
    (str
     "sha256:"

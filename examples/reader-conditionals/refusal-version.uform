@@ -1,0 +1,4 @@
+#?(:jvm fallback
+   [:jvm/v21 _] modern
+   :jvm/v22 exact
+   :default portable)

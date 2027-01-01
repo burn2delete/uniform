@@ -1,5 +1,6 @@
 (ns uniform.self-hosting.reader-token-spelling-reuse-test
-  (:require [clojure.test :refer [deftest is testing]]
+  (:require [clojure.edn :as edn]
+            [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
             [uniform.self-hosting.sh03-phase-lifetime-test]
             [uniform.self-hosting.sh03-compact-character-storage-test]))
@@ -13,6 +14,24 @@
 (defn- input [text trivia?] ((owner 'input) text trivia?))
 (defn- utf8-bytes [text]
   (mapv #(bit-and 255 %) (.getBytes ^String text java.nio.charset.StandardCharsets/UTF_8)))
+(defn- scalar-substring [^String text start end]
+  (subs text (.offsetByCodePoints text 0 start)
+        (.offsetByCodePoints text 0 end)))
+(def ^:private reader-conditionals-source-path
+  "language/compiler/src/uniform/compiler/reader_conditionals.uform")
+(def ^:private reader-conditionals-stage2-plan
+  (delay
+    (let [source-path reader-conditionals-source-path
+          emitter (:emitter
+                   (bootstrap/c-backend-stage2-plan-emitter-source-rule!
+                    source-path :jvm))]
+      (bootstrap/p15-s23-stage2-compiler-artifact-plan
+       emitter source-path (slurp source-path :encoding "UTF-8")))))
+(defn- execute-reader-conditionals [function arguments]
+  (bootstrap/p15-s23-stage2-runtime-execute-function
+   {:engine :reader-conditionals-module-stage2-test
+    :compiler-artifact-plan? true}
+   @reader-conditionals-stage2-plan function arguments))
 (defn- observe [calls operation]
   (let [dispatch (ns-resolve 'uniform.bootstrap 'p15-s23-stage2-runtime-execute-function-scoped)
         original @dispatch]
@@ -45,6 +64,80 @@
            ["(ns sample (:requires))" :rejected]
            ["(ns sample (:unknown :x))" :rejected]]]
     (is (= status (:status (execute 'sh03-read-source-unit (input source true)))) source)))
+
+(deftest sh03-retains-raw-conditional-nodes-and-direct-splice-children
+  (let [source "#?(:jvm [1 2] :default []) #?@(:jvm [3 4]) {:k 0 #?@(:jvm [5 6])} #{#?(:jvm :x) #?(:jvm :x)} #{[#?(:jvm :x) #?(:jvm :x)]} #?(:jvm \"café🙂\" :default \"x\")"
+        result (execute 'sh03-read-source-unit (input source true))
+        tree (:form-tree result)
+        by-id (into {} (map (juxt :form-id identity)) tree)
+        roots (mapv by-id (:top-level-form-ids result))
+        [conditional splice pending-map pending-set nested-set unicode-conditional] roots
+        expected-slices ["#?(:jvm [1 2] :default [])"
+                         "#?@(:jvm [3 4])"
+                         "{:k 0 #?@(:jvm [5 6])}"
+                         "#{#?(:jvm :x) #?(:jvm :x)}"
+                         "#{[#?(:jvm :x) #?(:jvm :x)]}"
+                         "#?(:jvm \"café🙂\" :default \"x\")"]]
+    (is (= :accepted (:status result)))
+    (is (= [:reader-conditional :reader-splice :map :set :set :reader-conditional]
+           (mapv :kind roots)))
+    (is (= 1 (count (:children conditional))))
+    (is (= :list (:kind (by-id (first (:children conditional))))))
+    (let [arguments (mapv by-id
+                          (:children (by-id (first (:children conditional)))))]
+      (is (= 4 (count arguments)))
+      (is (= [:keyword :vector :keyword :vector] (mapv :kind arguments))))
+    (is (= 1 (count (:children splice))))
+    (is (= :list (:kind (by-id (first (:children splice))))))
+    (is (= 3 (count (:children pending-map))))
+    (is (= 2 (count (:children pending-set))))
+    (is (= 1 (count (:children nested-set))))
+    (is (= :reader-conditional (:kind unicode-conditional)))
+    (doseq [[node expected] (map vector roots expected-slices)]
+      (let [slice (:raw node)
+            start (:scalar-start slice)
+            end (:scalar-end slice)]
+        (is (= :uniform/source-slice (:artifact slice)))
+        (is (= (.offsetByCodePoints ^String source 0 start)
+               (get-in node [:span :start :char])))
+        (is (= (.offsetByCodePoints ^String source 0 end)
+               (get-in node [:span :end :char])))
+        (is (= (get-in node [:span :byte-start]) (:byte-start slice)))
+        (is (= (get-in node [:span :byte-end]) (:byte-end slice)))
+        (is (= expected (scalar-substring source start end)))))
+    (is (every? #(contains? by-id %) (mapcat :children roots)))
+    (is (not-any? :reader-conditional-child? tree))))
+
+(deftest sh03-parses-inactive-malformed-branch-syntax-before-selection
+  (let [result (execute 'sh03-read-source-unit
+                        (input "#?(:jvm 1 :default \"unterminated)" true))]
+    (is (= :rejected (:status result)))
+    (is (= :unclosed-string (get-in result [:diagnostics 0 :reader-state :reason])))))
+
+(deftest reader-conditionals-uniform-source-dispatches-through-stage2
+  (let [registry (edn/read-string
+                  (slurp "contracts/reader-platforms.edn" :encoding "UTF-8"))
+        descriptor {:schema-version 1 :registry (:revision registry)
+                    :target :jvm :platforms {:jvm "21.0"} :locked? false}
+        branches [{:selector :jvm :span {:source "stage2-conditional.uform"}}
+                  {:selector :default :span {:source "stage2-conditional.uform"}}]
+        registry-result (execute-reader-conditionals 'rc-registry-validate [registry])
+        version-result (execute-reader-conditionals
+                        'rc-version-compare ["21.10" "21.2" :decimal])
+        descriptor-result (execute-reader-conditionals
+                          'rc-descriptor-validate [descriptor registry :local])
+        branch-result (execute-reader-conditionals
+                       'rc-select-branches [branches descriptor registry])]
+    (is (= :uniform/stage2-compiler-artifact-plan
+           (:kind @reader-conditionals-stage2-plan)))
+    (is (= :accepted (:status registry-result)))
+    (is (= "uniform.platforms/1" (:registry-revision registry-result)))
+    (is (= :accepted (:status version-result)))
+    (is (= 1 (:comparison version-result)))
+    (is (= :accepted (:status descriptor-result)))
+    (is (= :accepted (:status branch-result)))
+    (is (= 0 (:index branch-result)))
+    (is (= :jvm (:selector branch-result)))))
 
 (deftest registered-reader-tags-check-the-complete-payload
   (doseq [[source status]

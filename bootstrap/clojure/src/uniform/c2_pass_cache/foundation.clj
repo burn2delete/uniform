@@ -1,6 +1,6 @@
 ;; Semantic C2 pass-cache component loaded by uniform.c2-pass-cache.
 ;; It deliberately evaluates in the facade namespace to retain private test seams.
-(def ^:private cache-schema-version 2)
+(def ^:private cache-schema-version 3)
 (def ^:private canonicalizer-version 1)
 (def ^:private cache-stage :c2-reader)
 (def ^:private maximum-encoded-bytes (* 32 1024 1024))
@@ -15,14 +15,17 @@
   #{:source-unit :source-snapshot :reader-policy :project-binding
     :compiler-binding :pass-binding :dependency-binding
     :build-effect-binding :capability-binding :facet-binding
-    :profile-binding :target-binding :boundary-binding :path-provenance})
+    :profile-binding :target-binding :reader-selection-binding
+    :boundary-binding :path-provenance})
 
 (def ^:private cache-contract-record
   {:namespace 'uniform.c2-pass-cache
-   :contract-boundary :hosted-c2-local-pass-cache-v2-adapter
+   :contract-boundary :hosted-c2-local-pass-cache-v3-adapter
    :public-api
    '#{cache-contract canonical-content-id source-snapshot! bounded-source-snapshot!
       cache-key open-local-store lookup! store! lookup-or-compute!}
+   ;; The C2 adapter uses generic pass-cache's unchanged v2 physical store.
+   ;; C2 semantic key and entry schemas version independently at v3.
    :storage-root ".cpcache/compiler-pass/v2"
    :legacy-storage-root ".cpcache/compiler-pass/v1"
    :legacy-storage-policy :forensic-only-never-read-or-reinterpreted

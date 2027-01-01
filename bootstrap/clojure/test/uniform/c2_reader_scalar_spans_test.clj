@@ -1,7 +1,8 @@
 (ns uniform.c2-reader-scalar-spans-test
   "Scalar projection from retained Reader slices; no authentication authority."
   (:require [clojure.test :refer [deftest is testing]]
-            [uniform.c2-reader-product-projection :as projection]))
+            [uniform.c2-reader-product-projection :as projection]
+            [uniform.c2-reader-product-projection.scalar-spans :as spans]))
 
 (defn- slice [start end scalar-start scalar-end]
   {:artifact :uniform/source-slice :schema-version 1 :encoding :utf-8
@@ -78,3 +79,21 @@
                  (try (projection/c2-syntax-seed-stream "x" products {}) nil
                       (catch Throwable error error))))))
     (is (= 2 @calls))))
+
+(deftest selected-splice-positions-count-scalar-values-from-original-bytes
+  (let [source "🙂a \r\nλx"
+        seeds [{:form-id 27 :span {:byte-start 4 :byte-end 5}
+                :reader-origin {:raw-excerpt "a"}}
+               {:form-id 35 :span {:byte-start 8 :byte-end 11}
+                :reader-origin {:raw-excerpt "λx"}}]
+        positions (spans/selected-seeds source seeds)]
+    (is (= [27 35] (mapv :form-id positions)))
+    (is (= [[1 2] [5 7]]
+           (mapv (comp (juxt :scalar-start :scalar-end) :span) positions)))
+    (doseq [bad [(reverse seeds)
+                 (assoc-in seeds [0 :span :byte-start] 2)
+                 (assoc-in seeds [1 :span :byte-end] 9)
+                 (assoc-in seeds [1 :span :scalar-start] 6)
+                 (assoc-in seeds [1 :reader-origin :raw-excerpt] "x")]]
+      (is (thrown? clojure.lang.ExceptionInfo
+                   (spans/selected-seeds source bad))))))

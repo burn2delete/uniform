@@ -1,0 +1,2 @@
+(ns 42)
+#?(:jvm 1 :default #?([:jvm (probe)] 2))

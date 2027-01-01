@@ -42,3 +42,38 @@
                 (fail! :source-slice))
               [root {:scalar-start start :scalar-end end}]))
           roots raw-roots))))))
+
+(defn- utf8-boundary? [^bytes bytes offset]
+  (or (= offset (alength bytes))
+      (not= 0x80 (bit-and 0xc0 (aget bytes offset)))))
+
+(defn selected-seeds
+  "A splice can promote a nested form to the root. Replay the selected
+   byte intervals in source order against the authenticated UTF-8 text.
+   Keep the adapted :char offsets in their original UTF-16 units."
+  [^String source seeds]
+  (let [bytes (.getBytes source java.nio.charset.StandardCharsets/UTF_8)]
+    (loop [remaining (seq seeds) offset 0 scalars 0 result []]
+      (if-let [seed (first remaining)]
+        (let [{:keys [byte-start byte-end] :as span} (:span seed)
+              raw (get-in seed [:reader-origin :raw-excerpt])]
+          (when-not (and (integer? byte-start) (integer? byte-end)
+                         (<= offset byte-start byte-end (alength bytes))
+                         (utf8-boundary? bytes byte-start)
+                         (utf8-boundary? bytes byte-end)
+                         (string? raw))
+            (fail! :selected-interval))
+          (let [prefix (String. bytes (int offset) (int (- byte-start offset))
+                                java.nio.charset.StandardCharsets/UTF_8)
+                excerpt (String. bytes (int byte-start) (int (- byte-end byte-start))
+                                 java.nio.charset.StandardCharsets/UTF_8)
+                start (+ scalars (.codePointCount prefix 0 (.length prefix)))
+                end (+ start (.codePointCount excerpt 0 (.length excerpt)))]
+            (when-not (and (= raw excerpt)
+                           (= start (get span :scalar-start start))
+                           (= end (get span :scalar-end end)))
+              (fail! :selected-slice))
+            (recur (next remaining) byte-end end
+                   (conj result (assoc seed :span
+                                       (assoc span :scalar-start start :scalar-end end))))))
+        result))))

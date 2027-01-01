@@ -28,7 +28,12 @@
     (-> *selector-module-context*
         (dissoc :ns-form)
         (assoc :target :policy/scalar-select.0 :forms (vec (rest forms))))
-    (source-input/module bootstrap-parse-module source-path forms)))
+    (if (= :c (reader-conditionals/requested-target-for source-path))
+      ;; Only the C request owns the extra target. A conditional cannot
+      ;; enable it. Do not reuse or populate the ordinary module cache.
+      (binding [*additional-bootstrap-targets* (conj *additional-bootstrap-targets* :c)]
+        (bootstrap-parse-module source-path forms))
+      (source-input/module bootstrap-parse-module source-path forms))))
 
 (defn uses-println?
   [form]

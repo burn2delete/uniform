@@ -49,7 +49,7 @@
   {:namespace 'uniform.c5-name-resolution
    :contract-boundary :hosted-stage0-c5-name-resolution-engine
    :public-api :bootstrap-compatible-c5-vars
-   :artifact-inputs [:reader-records :c4-expanded-syntax :module-artifact]
+   :artifact-inputs [:reader-records :selected-c2-reader-view :c4-expanded-syntax :module-artifact]
    :artifact-outputs [:namespace-analysis :binding-table :alias-table :import-export-table
                       :lexical-scope-graph :dependency-graph :cross-profile-edge-report
                       :resolution-diagnostics :incremental-invalidation-keys]
@@ -112,6 +112,9 @@
 (def ^{:arglists '([artifact])} c5-resolution-capability-proof artifacts/c5-resolution-capability-proof)
 (def ^{:arglists '([source-path artifact])} c5-resolution-validate! diagnostics/c5-resolution-validate!)
 (def ^{:arglists '([source-path source-text])} compiler-c5-resolution-source-artifact engine/compiler-c5-resolution-source-artifact)
+(def ^{:arglists '([source-path source-text active-c2-view c4-artifact])}
+  compiler-c5-resolution-selected-records-artifact
+  engine/compiler-c5-resolution-selected-records-artifact)
 (def ^{:arglists '([path])} compiler-c5-resolution-file-artifact engine/compiler-c5-resolution-file-artifact)
 
 (def public-api
@@ -139,6 +142,8 @@
    'c5-resolution-verification-report {:arglists '([binding-table lexical-scope-graph dependency-graph cross-profile-report invalidation])}
    'c5-resolution-capability-proof {:arglists '([artifact])} 'c5-resolution-validate! {:arglists '([source-path artifact])}
    'compiler-c5-resolution-source-artifact {:arglists '([source-path source-text])}
+   'compiler-c5-resolution-selected-records-artifact
+   {:arglists '([source-path source-text active-c2-view c4-artifact])}
    'compiler-c5-resolution-file-artifact {:arglists '([path])} 'with-operations {:arglists '([operations thunk])}
    'c5-engine-contract {:arglists '([])}})
 

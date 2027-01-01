@@ -2,11 +2,13 @@
 
 (defn run-file
   [path]
-  (let [source (read-uniform-source-text path)
-        macro-artifact (macro-source-artifact path source)
-        module (assoc (:module macro-artifact) :forms (:expanded-forms macro-artifact))
-        _ (executable-profile! path module (:forms module))]
-    (run-main module)))
+  (reader-conditionals/with-request path :jvm
+    #(let [source (read-uniform-source-text path)
+           macro-artifact (macro-source-artifact path source)
+           module (assoc (:module macro-artifact) :forms (:expanded-forms macro-artifact))
+           _ (executable-profile! path module (:forms module))
+           _ (p15-s23-confirm-reader-build! path source)]
+       (run-main module))))
 
 (defn p18-diagnostic-id
   [f]

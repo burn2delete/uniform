@@ -1,0 +1,10 @@
+(ns reader.example.quoted
+  (:profile :hosted) (:target :jvm)
+  (:effects #{}) (:capabilities #{}) (:safety :safe)
+  (:exports [data]))
+
+; The first two lists are data, including their apparent fixed positions.
+(defn data []
+  [(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) then else))
+   '(let [#?@(:jvm [odd])])
+   '#?(:jvm [a #?@(:jvm [b c])] :default [])])

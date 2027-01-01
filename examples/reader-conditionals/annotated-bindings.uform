@@ -1,0 +1,7 @@
+(ns reader.example.annotated-bindings
+  (:profile :hosted) (:target :jvm) (:exports [answer])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+(defn answer []
+  (^:m #?(:jvm let :default loop) ^:v [^:local #?(:jvm x :default y) 1]
+    #?(:jvm x :default y)))

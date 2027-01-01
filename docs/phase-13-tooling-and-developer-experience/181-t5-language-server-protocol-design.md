@@ -35,6 +35,11 @@ State updates are incremental but must converge to the same results as CLI
 
 ## Requirements
 
+- For [R2](../reader-conditionals.md), expose the requested destination,
+  selectors and active and inactive branches in the original document.
+  Recompute the selected view after a destination change. If selection
+  fails, mark alternatives unresolved and report the reader diagnostic
+  without creating semantic bindings.
 - Diagnostics MUST match compiler diagnostic codes and spans.
 - Hover MUST expose type, effects, capabilities, profile constraints, and docs when known.
 - Completion MUST respect namespace, profile, visibility, and target constraints.

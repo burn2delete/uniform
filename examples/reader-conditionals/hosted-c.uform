@@ -1,0 +1,12 @@
+(ns reader.example.hosted-c
+  (:profile :hosted)
+  (:target :c)
+  (:exports [main])
+  (:effects #{:io/write})
+  (:capabilities #{:io/stdout})
+  (:safety :safe))
+
+(defn main []
+  (println #?([:c :linux :arm64] "linux-arm64"
+              :c "hosted-c"
+              :default (unavailable/not-compiled))))

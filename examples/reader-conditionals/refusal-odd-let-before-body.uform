@@ -1,0 +1,1 @@
+(let [#?@(:jvm [x])] #?(:js-ts lost))

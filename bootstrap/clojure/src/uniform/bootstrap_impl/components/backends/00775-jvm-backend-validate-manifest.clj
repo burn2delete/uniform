@@ -48,7 +48,9 @@
       (not current-runtime-development?)
       (assoc :compiler-driver-rule-hash
              (get-in packet [:stage2-compiler-driver-rule
-                             :driver-rule-hash])))))
+                             :driver-rule-hash]))
+      (:reader-build packet)
+      (merge (:reader-build packet)))))
 
 (defn- jvm-backend-current-runtime-development-source-revisions-current?
   [packet source-path target]
@@ -83,11 +85,7 @@
             source-path (:source-path runtime-context)
             source-text (:source-text runtime-context)
             packet
-            (stage2-runtime-derived-current-runtime-development-packet
-             source-path source-text :jvm
-             {:validate-plan!
-              (fn [candidate]
-                (jvm-backend-validate-plan! source-path candidate))})]
+            (rebuild-current-runtime-development-packet source-path source-text :jvm)]
         (jvm-backend-current-runtime-development-manifest-authentic?
          manifest expected-context packet)))
      (catch StackOverflowError _ false)
@@ -151,6 +149,8 @@
            (c-backend-canonical-value (:closed-plan-runtime manifest)))
         (= (c-backend-current-runtime-development-source-record runtime-rule)
            (:runtime-artifact-source manifest))
+        (= (or (:reader-build packet) {})
+           (select-keys manifest [:reader-selection :portable-api]))
         (= :p15-s23-stage2-plan-emitter (:compiler-stage manifest))
         (true? (:current-runtime-development? manifest))
         (false? (:stage2-compiler-driver-used? manifest))
@@ -215,7 +215,11 @@
                   :runtime-owner-content-hash
                   :runtime-compatibility-content-hash})
           (not current-runtime-development?)
-          (conj :compiler-driver-rule-hash))
+          (conj :compiler-driver-rule-hash)
+          (and current-runtime-development? (contains? input :reader-selection))
+          (conj :reader-selection)
+          (and current-runtime-development? (contains? input :portable-api))
+          (conj :portable-api))
         input-digests
         (cond->
          [(:source-content-hash input)
@@ -236,6 +240,8 @@
           (conj (:compiler-driver-rule-hash input)))
         input-valid?
         (and (= required-input-keys (set (keys input)))
+             (= (select-keys input [:reader-selection :portable-api])
+                (select-keys manifest [:reader-selection :portable-api]))
              (every? digest? input-digests)
              (or current-runtime-development?
                  (= p15-s23-stage2-compiler-artifact-expected-semantic-hash

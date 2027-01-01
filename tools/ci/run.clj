@@ -47,6 +47,31 @@
     "bootstrap/clojure/test/uniform/backend/js_guard_reader.clj"
     "bootstrap/clojure/test/uniform/backend/js_guard_seed.clj"})
 
+(def ^:private checked-reader-paths
+  #{"bootstrap/clojure/src/uniform/reader.clj"
+    "bootstrap/clojure/src/uniform/reader/conditionals.clj"
+    "bootstrap/clojure/src/uniform/reader/selectors.clj"
+    "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/compiler/reader_application.clj"
+    "bootstrap/clojure/src/uniform/compiler/portability.clj"
+    "bootstrap/clojure/src/uniform/backend/js_checked_mir.clj"
+    "bootstrap/clojure/src/uniform/cli/destination.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00666-stage2-runtime-derived-packet-owner.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00668-p15-s23-closed-runtime-packet-authentic-owner.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00757-p15-s23-closed-runtime-target-record.clj"
+    "bootstrap/clojure/test/uniform/reader/checked_build_test.clj"
+    "bootstrap/clojure/test/uniform/reader/runtime_artifacts_test.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-packet.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-manifest.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-provenance.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/semantic_late/141626-js-ts-backend-artifact.clj"
+    "bootstrap/clojure/src/uniform/bootstrap_impl/components/backends/00769-js-ts-backend-validate-manifest.clj"
+    "bootstrap/clojure/test/uniform/reader/runtime_js_test.clj"
+    "contracts/reader-platforms.edn"
+    "language/compiler/src/uniform/compiler/reader_conditionals.uform"
+    "language/compiler/src/uniform/compiler/reader_projection.uform"
+    "bootstrap/uniform/src/uniform/bootstrap/reader.uform"})
+
 (def ^:private selector-export-paths
   #{"examples/checked-core/choose.uform"
     "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
@@ -474,9 +499,17 @@
               (some #(prefix-path? path %) reader-plan-hash-path-prefixes))
             (selection-paths selection))))
 
+(defn- checked-reader-required? [selection]
+  (let [paths (selection-paths selection)]
+    (or (nil? selection)
+        (= :full (:kind selection))
+        (some checked-reader-paths paths)
+        (some #(str/starts-with? % "examples/reader-conditionals/") paths))))
+
 (defn- checked-js-owner-required? [selection]
   (boolean (or (nil? selection)
                (= :full (:kind selection))
+               (checked-reader-required? selection)
                (b6-source-change? selection)
                (some b6-guard-test-paths (selection-paths selection)))))
 
@@ -1274,7 +1307,15 @@
                          "--namespace" "uniform.reader-primitives-test"
                          "--namespace" "uniform.c3-reader-expansions-test"
                          "--namespace" "uniform.cli.launcher-test"
-                         "--namespace" "uniform.self-hosting.seed-readable-printer-test")]
+                         "--namespace" "uniform.self-hosting.seed-readable-printer-test"
+                         "--namespace" "uniform.reader.selectors-test"
+                         "--namespace" "uniform.reader.conditionals-test"
+                         "--namespace" "uniform.reader.projection-test"
+                         "--namespace" "uniform.reader.portable-api-test"
+                         "--namespace" "uniform.reader.hosted-build-test"
+                         "--namespace" "uniform.reader.compiler-source-test"
+                         "--namespace" "uniform.cli.destination-test"
+                         "--namespace" "uniform.tooling.reader-conditionals-test")]
                ["compiler-controls" 240
                 (command "2g" "-M:dev-test"
                          "--namespace" "uniform.compiler-probe-test"
@@ -1284,6 +1325,7 @@
                          "--namespace" "uniform.syntax.pipeline-test"
                          "--namespace" "uniform.syntax.owner-calls-test"
                          "--namespace" "uniform.bootstrap-compatibility.c3-test"
+                         "--namespace" "uniform.reader.inspection-test"
                          "--namespace" "uniform.self-hosting.sh04-fresh-c2-construction-test"
                          "--namespace" "uniform.self-hosting.sh04-form-index-test"
                          "--namespace" "uniform.self-hosting.sh04-literal-index-test")]])
@@ -1389,6 +1431,16 @@
                         "--namespace" "uniform.compiler.checked-core-export-test"
                         "--namespace" "uniform.compiler.checked-core-identity-test"
                         "--namespace" "uniform.compiler.scalar-source-test")])
+        (checked-reader-required? selection)
+        (conj ["checked-reader-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.checked-build-test")]
+              ["runtime-reader-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.runtime-artifacts-test")]
+              ["runtime-reader-js-build" 2100
+               (command "2g" "-M:dev-test" "--progress"
+                        "--namespace" "uniform.reader.runtime-js-test")])
         (public-js-smoke-required? selection)
         (conj ["public-js-compiler-smoke" 900
                (command "1g" "-M:dev-test"

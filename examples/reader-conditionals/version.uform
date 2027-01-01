@@ -1,0 +1,16 @@
+(ns reader.example.version
+  (:profile :hosted)
+  (:target :jvm)
+  (:exports [main])
+  (:effects #{:io/write})
+  (:capabilities #{:io/stdout})
+  (:safety :safe))
+
+; Exact 22 supersedes the inclusive 21 branch for this version only.
+(defn main []
+  (let [#?@(:jvm [version #?(:jvm/v22 "exact"
+                             [:jvm/v21 _] "modern"
+                             [:jvm/v17 _] "compatible"
+                             :jvm "legacy")]
+            :default [version "portable"])]
+    (println version)))

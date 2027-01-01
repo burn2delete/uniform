@@ -91,6 +91,113 @@
     (is (instance? java.util.UUID (nth (:parsed-values result) 4)))
     (is (instance? java.util.Date (nth (:parsed-values result) 5)))))
 
+(deftest reader-conditionals-keep-argument-lists-splice-children-and-spans
+  (let [path "conditional-forms.uform"
+        table (b/stage1-reader-table)
+        text "#?(:jvm [1 2] :default []) #?@(:jvm [3 4]) {:k 0 #?@(:jvm [5 6])} #{#?(:jvm :x) #?(:jvm :x)} #{[#?(:jvm :x) #?(:jvm :x)]}"
+        result (parse path text table (tokenize path text table true))
+        tree (:form-tree result)
+        by-id (into {} (map (juxt :form-id identity)) tree)
+        [conditional splice pending-map pending-set nested-set] (:records result)
+        conditional-node (by-id (:form-id conditional))
+        splice-node (by-id (:form-id splice))
+        argument-list (by-id (first (:children conditional-node)))
+        splice-list (by-id (first (:children splice-node)))
+        map-node (by-id (:form-id pending-map))
+        set-node (by-id (:form-id pending-set))
+        nested-set-node (by-id (:form-id nested-set))
+        rehydrated-map (reader/rehydrate-ordered-form-tree tree (:form-id pending-map))
+        rehydrated-set (reader/rehydrate-ordered-form-tree tree (:form-id pending-set))
+        rehydrated-nested-set (reader/rehydrate-ordered-form-tree tree (:form-id nested-set))]
+    (is (= [:reader-conditional :reader-splice :map :set]
+           (mapv :kind [conditional-node splice-node map-node set-node])))
+    (is (= 1 (count (:children conditional-node))))
+    (is (= 1 (count (:children splice-node))))
+    (is (= :list (:kind argument-list) (:kind splice-list)))
+    (is (= 4 (count (:children argument-list))))
+    (is (= 2 (count (:children splice-list))))
+    (is (= [:reader-conditional-argument] (mapv :role (:ordered-occurrences conditional-node))))
+    (is (= [:reader-splice-argument] (mapv :role (:ordered-occurrences splice-node))))
+    (is (= 3 (count (:children map-node))))
+    (is (= {:kind :map :entries [:k 0 {:kind :reader-splice
+                                       :arguments '(:jvm [5 6])}]}
+           (:value map-node)))
+    (is (= 2 (count (:children set-node))))
+    (is (= 2 (count (:entries (:value set-node)))))
+    (is (= {:kind :map :entries [:k 0 {:kind :reader-splice :arguments '(:jvm [5 6])}]}
+           rehydrated-map))
+    (is (= 2 (count (:entries rehydrated-set))))
+    (is (= 1 (count (:children nested-set-node))))
+    (let [nested-vector (first rehydrated-nested-set)]
+      (is (vector? nested-vector))
+      (is (= 2 (count nested-vector)))
+      (is (= [:reader-conditional :reader-conditional] (mapv :kind nested-vector))))
+    (doseq [node [conditional-node splice-node map-node set-node nested-set-node]]
+      (is (= path (get-in node [:span :source])))
+      (is (= (:raw node)
+             (subs text (get-in node [:span :start :char])
+                   (get-in node [:span :end :char])))))))
+
+(deftest selected-metadata-is-rebuilt-from-selected-child
+  (let [span {:source "selected-metadata.uform"}
+        wrapper {:form-id :wrapper :kind :metadata-wrapper
+                 :children [:metadata :target]
+                 :metadata {:kind :reader-conditional :arguments :raw}
+                 :ordered-occurrences [] :span span}
+        metadata-node {:form-id :metadata :kind :map :value {:k :right}
+                       :children [:key :right] :span span}
+        nodes {:metadata metadata-node
+               :key {:form-id :key :kind :keyword :value :k :span span}
+               :right {:form-id :right :kind :keyword :value :right :span span}
+               :target {:form-id :target :kind :symbol :value 'f :span span}}
+        selected (reader/project-selected-node wrapper [:metadata :target] nodes)
+        invalid-node {:form-id :invalid :kind :integer :value 17 :children [] :span span}
+        invalid (rejection
+                 #(reader/project-selected-node
+                   (assoc wrapper :children [:invalid :target])
+                   [:invalid :target]
+                   (assoc nodes :invalid invalid-node)))
+        bad-key-node {:form-id :bad-key :kind :integer :value 17 :span span}
+        bad-key (rejection
+                 #(reader/project-selected-node
+                   (assoc wrapper :children [:metadata :target])
+                   [:metadata :target]
+                   (assoc nodes
+                          :metadata {:form-id :metadata :kind :map
+                                     :value {17 :right}
+                                     :children [:bad-key :right] :span span}
+                          :bad-key bad-key-node)))
+        reserved-node {:form-id :metadata :kind :map
+                       :value {:uniform.reader/form-id :forged}
+                       :children [:reserved :forged] :span span}
+        reserved (rejection
+                  #(reader/project-selected-node
+                    (assoc wrapper :children [:metadata :target])
+                    [:metadata :target]
+                    (assoc nodes
+                           :metadata reserved-node
+                           :reserved {:form-id :reserved :kind :keyword
+                                      :value :uniform.reader/form-id :span span}
+                           :forged {:form-id :forged :kind :keyword
+                                    :value :forged :span span})))]
+    (is (= {:k :right} (:metadata selected)))
+    (is (= {:k :right} (meta (:value selected))))
+    (is (= "C2-METADATA" (:id (ex-data invalid))))
+    (is (= :invalid (:form-id (ex-data invalid))))
+    (is (= "C2-METADATA" (:id (ex-data bad-key))))
+    (is (= :bad-key (:form-id (ex-data bad-key))))
+    (is (= "C2-METADATA" (:id (ex-data reserved))))
+    (is (= :reserved-reader-field
+           (get-in (ex-data reserved) [:facts :metadata-kind])))
+    (is (= :uniform.reader/form-id
+           (get-in (ex-data reserved) [:facts :reserved-field])))))
+
+(deftest reader-conditional-lexing-does-not-hide-malformed-inactive-forms
+  (let [table (b/stage1-reader-table)
+        source "#?(:jvm 1 :default \"unterminated)"
+        error (rejection #(tokenize "inactive-malformed.uform" source table {}))]
+    (is (= "STAGE1READER003" (:id (ex-data error))))))
+
 (deftest collection-occurrences-preserve-source-order-and-duplicates
   (let [table (b/stage1-reader-table)
         path "occurrences.uform"

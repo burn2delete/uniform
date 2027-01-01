@@ -64,9 +64,14 @@ and manifest remain `:js-ts`; the compiler host remains the JVM seed.
 | --- | --- |
 | `compile source --target js -o directory` | Checked source-to-JavaScript module producer. |
 | `compile source --target js-ts -o directory` | Same checked producer with canonical requested target. |
-| `compile source --target js --lowering runtime-derived -o directory` | Existing legacy JavaScript route, with its own actual results or diagnostics. |
+| `compile source --target js --lowering runtime-derived -o directory` | Runtime-derived JS. R1 uses the pinned packet. R2 uses the current development packet with an authenticated reader selection. |
 | Another explicit lowering value for JavaScript | Structured refusal, with no silent fallback. |
 | Another target or no target | Existing target/default behavior. |
+
+For a [locked reader request](reader-conditionals.md#checked-builds), both
+routes require a Node 20 destination. A locked Node version controls source
+selection. The installed Node 20 executable checks and runs the output.
+The runtime-derived route retains its separate entrypoint and effect limits.
 
 The checked producer does not fall back to legacy packets, seed execution or
 precomputed stdout when checking or emission fails. Source errors retain their

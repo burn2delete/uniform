@@ -5,16 +5,18 @@
   (uniform.macro/validate-native! source-path artifact
                                   #'c4-macro-capability-proof #'c4-macro-fail!))
 
-(defn compiler-c4-macro-source-artifact
-  [source-path source-text]
-  (let [records (read-source-form-records source-path source-text)
-        forms (mapv :form records)
+(defn- compiler-c4-native-source-artifact
+  [source-path source-text records selected-syntax]
+  (let [forms (mapv :form records)
         _ (validate-ns-syntax! source-path forms)
         module (parse-module source-path forms)
         overrides (c4-macro-source-overrides module)
         _ (c4-macro-validate-overrides! source-path overrides)
-        c3-artifact (compiler-c3-syntax-source-artifact source-path source-text)
-        macro-artifact (macro-source-artifact source-path source-text)]
+        c3-artifact (or selected-syntax
+                        (compiler-c3-syntax-source-artifact source-path source-text))
+        macro-artifact (if selected-syntax
+                         (macro-source-artifact-from-records source-path source-text records)
+                         (macro-source-artifact source-path source-text))]
     (uniform.macro/assemble-native-artifact
      source-path module overrides c3-artifact macro-artifact
      {:c4-expansion-input #'c4-expansion-input
@@ -31,9 +33,18 @@
      #'c4-macro-governing-document #'c4-macro-diagnostic-ids #'c4-macro-rejected-designs
      #'c4-macro-validate! #'c4-macro-capability-proof #'c4-artifact-id)))
 
+(defn compiler-c4-macro-source-artifact
+  [source-path source-text]
+  (compiler-c4-native-source-artifact
+   source-path source-text (read-source-form-records source-path source-text) nil))
+
+(declare compiler-c4-selected-file-artifact)
+
 (defn compiler-c4-macro-file-artifact
   [path]
-  (compiler-c4-macro-source-artifact path (slurp path)))
+  (if ((requiring-resolve 'uniform.reader.conditionals/current-request?) path)
+    (compiler-c4-selected-file-artifact path)
+    (compiler-c4-macro-source-artifact path (slurp path))))
 
 (def c5-resolution-diagnostic-ids
   c5/c5-resolution-diagnostic-ids)

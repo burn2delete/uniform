@@ -8,6 +8,7 @@
             [uniform.build.reader-bridge :as bridge]
             [uniform.c2-artifact-identity.canonical :as canonical]
             [uniform.digest :as digest]
+            [uniform.reader]
             [uniform.reader.pure-text :as pure-text]))
 
 (defn- forms [path]
@@ -75,7 +76,9 @@
         population (get changes :resources [resource])
         prepare (fn [unit bytes] (swap! parse-calls conj [unit bytes])
                   {:artifact :uniform/reader-resource-preparation :status :prepared
-                   :source-unit unit :source-bytes bytes :resources population})
+                   :source-unit unit :source-bytes bytes
+                   :parsed {:form-tree (get changes :form-tree [])}
+                   :resources population})
         lookup #(ns-resolve n %)
         ports {'reader-canonical-hash hash-value
                'macro-source-artifact (fn [& _] (throw (AssertionError. "Compiler port reached")))
@@ -85,6 +88,7 @@
                'p15-s23-stage2-seed-compile-function (fn [& _] (throw (AssertionError. "Compiler port reached")))
                'sh03-reader-plan-instruction-summary (fn [& _] (throw (AssertionError. "Compiler port reached")))
                'sh03-reader-function-keys #{:name :arity :params :instructions :binding}
+               'parse-module (fn [& _] (throw (AssertionError. "Compiler port reached")))
                'sh03-reader-canonical-digest (fn [_ value] (hash-value value))
                'reader-explicit-project-context identity
                'uniform-source-extension (constantly ".qst")
@@ -99,6 +103,7 @@
                'sh03-reader-codepoints-text! (fn [_ cps] (String. (int-array cps) 0 (count cps)))
                'sh03-reader-require-result-carrier! (fn [_ _ value] (#'bridge/freeze value))
                'sh03-reader-boundary-fail! (fn [_ reason _ _] (throw (ex-info "modeled refusal" {:reason reason})))
+               'sh03-reader-decimal-occurrence-projection-shape-valid? (fn [& _] true)
                'sh03-reader-result-preflight! (fn [_ _ _ raw] (assert (= :accepted (:status raw))))
                'sh03-reader-verifier-preflight! (fn [_ _ report] (assert (= :accepted (:status report))))
                'sh03-reader-resolve-digest-requests! (fn [_ raw _] {:result raw :raw-result raw})
@@ -106,9 +111,15 @@
                (fn [_ _ _ options _ resolved]
                  {:kind :uniform/stage0-c2-reader-document-artifact :modeled true
                   :source-unit-record {:reader-options options} :raw (:raw-result resolved)
+                  :sh07-decimal-occurrence-projection {:projection-id "modeled-projection"}
                   :uniform-reader-boundary
-                  {:slice :SH-03 :owner :uniform-source :adapter-contract :uniform/sh03-to-c2-reader-products-v2
-                   :plan-binding (dissoc parser-binding :plan) :authenticated-envelope-descriptor {}
+                  {:slice :SH-03 :owner :uniform-source :adapter-contract :uniform/sh03-to-c2-reader-products-v3
+                   :plan-binding (dissoc parser-binding :plan)
+                   :authenticated-envelope-descriptor
+                   {:semantic-projections
+                    [{:name :reader-product-identities
+                      :value {:decimal-occurrence-projection-id "modeled-projection"}}]}
+                   :decimal-occurrence-projection-id "modeled-projection"
                    :authenticated-envelope {:status :accepted :stage :c2-reader
                                             :sealed-artifact {:artifact-kind :uniform/sh03-reader-products}}}})
                'p15-s23-trusted-carrier-validation
@@ -116,7 +127,9 @@
                'sh03-reader-verification-invocation! (fn [& _] {:binding parser-binding})
                'sh03-reader-authenticated-envelope-options (fn [& _] nil)
                'reader-pure-source-artifact (fn [& _] (throw (AssertionError. "pure route reached")))
-               'c2-reader-fail! (fn [_ _ _ facts] (throw (ex-info "modeled C2 refusal" facts)))
+               'c2-reader-fail! (fn [id path subject facts]
+                                  (throw (ex-info "modeled C2 refusal"
+                                                  (merge facts {:id id :path path :subject subject}))))
                'source-span (fn [& _] {})
                'p15-s23-stage2-sh02-descriptor-envelope-verify! (fn [& _] :passed)
                'p15-s23-sh02-stage-envelope-keys #{:status :stage :sealed-artifact}
@@ -146,6 +159,7 @@
       (binding [*ns* n]
         (clojure.core/refer 'clojure.core)
         (alias 'io 'clojure.java.io)
+        (alias 'uniform.reader 'uniform.reader)
         (alias 'reader-pure-text (ns-name (:ns (meta #'pure-text/admission-required?))))
         (eval (cons 'declare (concat (keys definitions) (keys ports)
                                     '[compiler-c2-reader-source-artifact sh03-c3-precomputed-c2-verify!])))
@@ -208,6 +222,28 @@
                (is (thrown? clojure.lang.ExceptionInfo
                             ((lookup 'reader-declared-input-build!) capability request)))))
             (is (zero? @reads))))))))
+
+(deftest conditional-resource-policy-refuses-before-handler-or-provider
+  (let [handler-calls (atom 0)
+        conditional {:form-id "form/conditional" :kind :reader-conditional
+                     :children ["form/pairs"]
+                     :span {:byte-start 0 :byte-end 38}}]
+    (with-model
+      {:form-tree [conditional]
+       :ports {'p15-s23-stage2-runtime-execute-function-scoped
+               (fn [& _] (swap! handler-calls inc) {})}}
+      (fn [lookup grant request _]
+        (let [reads (atom 0) read-input inputs/read-input! error (atom nil)]
+          (with-redefs [inputs/read-input! (fn [& args] (swap! reads inc) (apply read-input args))]
+            (#'inputs/call-with-authorized-inputs grant [{:resource "input" :content "unused"}]
+             (fn [capability]
+               (reset! error
+                       (try ((lookup 'reader-declared-input-build!) capability request) nil
+                            (catch clojure.lang.ExceptionInfo caught (ex-data caught)))))))
+          (is (= "C2-EXTENSION" (:id @error)))
+          (is (= :r2-selection-not-authorized (:reason @error)))
+          (is (= 0 @reads))
+          (is (zero? @handler-calls)))))))
 
 (deftest a-supplied-source-hash-cannot-replace-the-original-byte-digest
   (with-model {:ports {'sh03-reader-input-source-unit

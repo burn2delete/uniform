@@ -8,7 +8,8 @@
             [uniform.backend.js :as js]
             [uniform.backend.js-scalar :as printer]
             [uniform.bootstrap :as bootstrap]
-            [uniform.c2-pass-cache :as source-cache])
+            [uniform.c2-pass-cache :as source-cache]
+            [uniform.reader.conditionals :as reader])
   (:import [java.nio ByteBuffer]
            [java.nio.charset CodingErrorAction StandardCharsets]
            [java.nio.file Files]
@@ -145,6 +146,13 @@
                (dissoc snapshot :text) :checked-js-original-source-bytes)
     (:text snapshot)))
 
+(defn- check-destination! [path descriptor]
+  ;; Reader support for another runtime is independent of the current
+  ;; checked JS emitter's Node 20 contract.
+  (when (and descriptor (not (reader/node20-destination? descriptor)))
+    (fail! "B6-TARGET" path :node20-es2022-esm-target
+           {:descriptor descriptor})))
+
 (defn- check-javascript! [source-path javascript]
   ;; Syntax validation only. Compilation never invokes an exported source
   ;; function or discovers a value to embed. Runtime evidence comes from tests.
@@ -193,6 +201,8 @@
   (authenticate-handoff! authenticate! application)
   (let [source-path (get-in application [:source :path])
         request (emission-request! source-path options)
+        _ (check-destination! source-path (get-in application [:reader-selection :descriptor]))
+        reader-evidence (select-keys application [:reader-selection :portable-api])
         output (:output-path options)
         _ (when-not (bootstrap/c-backend-output-path-allowed? output)
             (fail! "C14-INPUT" source-path :output-path-containment))
@@ -250,6 +260,7 @@
                                        :export-execution :not-performed
                                        :clean-checkout-acceptance :separate-development-evidence}
                     :nonclaims [:full-language :release :self-hosting :seed-retirement]}
+        provenance (merge provenance reader-evidence)
         provenance-text (edn-source provenance)
         artifacts (assoc artifact-records :provenance (text-artifact "provenance.edn" provenance-text))
         manifest-base {:artifact :uniform/checked-js-module-manifest :schema-version 1 :status :emitted
@@ -270,6 +281,7 @@
                                           :export-execution :not-performed
                                           :clean-checkout-acceptance :separate-development-evidence}
                        :nonclaims [:full-language :release :self-hosting :seed-retirement]}
+        manifest-base (merge manifest-base reader-evidence)
         manifest (assoc manifest-base :artifact-id
                         (bootstrap/p15-s23-c11-mir-digest manifest-base))
         contents (assoc code :provenance provenance-text :manifest (edn-source manifest))]
@@ -288,11 +300,13 @@
 (defn- compile-source*
   [source-path policy options discover-policy?]
   (emission-request! source-path options)
+  (check-destination! source-path (reader/destination-for source-path))
   (let [emit (fn [application authenticate!]
                (emit-verified-module! authenticate! application options))]
-    (if discover-policy?
-      (bootstrap/p15-s23-call-with-current-source-verified-mir source-path emit)
-      (bootstrap/p15-s23-call-with-current-source-verified-mir source-path policy emit))))
+    (reader/with-request source-path :js-ts
+      #(if discover-policy?
+         (bootstrap/p15-s23-call-with-current-source-verified-mir source-path emit)
+         (bootstrap/p15-s23-call-with-current-source-verified-mir source-path policy emit)))))
 
 (defn compile-source!
   "Compile actual source with discovered or explicit policy into a fresh directory.

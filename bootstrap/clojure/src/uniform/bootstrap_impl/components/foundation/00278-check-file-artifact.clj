@@ -1,6 +1,6 @@
 
 
-(defn check-file-artifact
+(defn- check-file-artifact*
   [path]
   (let [reader-artifact (compiler-c2-reader-file-artifact path)
         source-text (c2-reader-artifact-source-text path reader-artifact)
@@ -14,10 +14,18 @@
         uniform-owned-module?
         (and (= :uniform-source (:owner bootstrap-metadata))
              (= :uniform (:source-language bootstrap-metadata)))
-        basename (.getName (java.io.File. path))]
+        basename (.getName (java.io.File. path))
+        selection (reader-conditionals/receipt-for path source-text)]
     (binding [*authenticated-source-form-records*
               {:source-path path :source-text source-text :records records}]
      (cond
+      ;; A special fixture basename cannot suppress portable checks.
+      selection
+      (if uniform-owned-module?
+        (merge (module-source-artifact-from-records path source-text records)
+               (p15-s23-confirm-reader-build! path source-text))
+        (compile-source-from-records path source-text records))
+
       sh06-self-hosting-fixture?
       (sh06-resolution-source-artifact path source-text)
 
@@ -38,3 +46,6 @@
 
       :else
       (compile-source-from-records path source-text records)))))
+
+(defn check-file-artifact [path]
+  (reader-conditionals/with-receipts #(check-file-artifact* path)))
