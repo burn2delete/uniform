@@ -119,7 +119,7 @@ or device behavior changes. Production remains on hold.
 
 Run `clojure -Srepro -M tools/sim_boot_test.clj` in this repository.
 For enhancement 5, use the sibling revisions in the
-[Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/3ba63602ae7c278c0d70b62d2ac840ff561e14d3/fault-gc/README.md#reproduce).
+[Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/adcca1e5776f76cb5f349b03443a0a1f96a1942a/fault-gc/README.md#reproduce).
 From that Specs checkout verify the inputs and run the full simulator
 and Lean 4.37.1 replay.
 
