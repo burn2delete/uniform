@@ -99,3 +99,41 @@ LEAN_NUM_THREADS=1 node retirement/verify.mjs --build
 
 The runner compares both packed and tiled replay with the original ROM,
 compiler receipt, handoff, boot, interruption, cut-point and pressure traces.
+
+## Bounded GC and the boot command stream
+
+[BoundedBoot.lean](BoundedBoot.lean) checks an ordered list of scalar
+projections. Each entry has a checked snapshot, a fresh serial and a
+finite schedule of interrupted sends and ACKs followed by delivery.
+With enough serial space, the returned list equals the fault-free list
+word for word. A failed snapshot withholds the command and stops the
+remaining suffix. This proof covers the projection inside one live
+epoch. The OS and memory controller own recovery and service timing.
+
+The [P7 tests](../../tools/sim_boot_test.clj) evaluate the emitted
+scalar program against all 11 OS vectors in order, including repeated
+halts. They reject extra timing pins, grant fields, capabilities and
+receipt commands. The controller can miss a grant without a new guest
+instruction or extra caller obligation. No language, reader, boot ABI
+or device behavior changes. Production remains on hold.
+
+Run `clojure -Srepro -M tools/sim_boot_test.clj` in this repository.
+For enhancement 5, use the sibling revisions in the
+[Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/3ba63602ae7c278c0d70b62d2ac840ff561e14d3/fault-gc/README.md#reproduce).
+From that Specs checkout verify the inputs and run the full simulator
+and Lean 4.37.1 replay.
+
+~~~sh
+shasum -a 256 -c <<'HASHES'
+d8de68b5d7a792f60272aae5eeb6cedeb0058af822477d4ca3c353587ed11264  fault-gc/verify.mjs
+9a4e31bbaa0e40b79a98583c096c5e094ddf97295b08a6c9dd4f3f5b921a103f  fault-gc/boot.mjs
+dec024bd04480d0304c09699f82f5fb48bd4f996986cdb88d49482ff56fc5aac  ../uniform-silicon/uma/ecc/RetryTrace.lean
+4df4f138d968cf4ba6ef934df9c5afe930799d28a1aaa68c0b12ce009f6c4d60  ../uniform/proofs/sim-boot/BoundedBoot.lean
+HASHES
+LEAN_NUM_THREADS=1 node fault-gc/verify.mjs --build
+~~~
+
+The bounded mode must reproduce the original packed and 4x16 ROM,
+compiler receipt, handoff, boot, interruption, cut-point and pressure
+traces. The private retry frame only tests internal result delivery.
+This gives no durable or external effect guarantee.
