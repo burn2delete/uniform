@@ -65,3 +65,34 @@ LEAN_NUM_THREADS=1 node reliability/verify.mjs --build
 The replay checks `BootLowering` and `ProtectedBoot` with Lean 4.37.1 and
 compares the packed and tiled boot traces with the original fixtures.
 Production deployment remains on hold.
+
+## Retrying an internal operation
+
+[RetiredBoot.lean](RetiredBoot.lean) composes the protected projection
+with one private retirement record. If the reply is lost after commit,
+a matching retry returns the original lowered word. Even if the inputs
+would now select another branch, the authorization count advances once.
+Acknowledgement makes a late duplicate ineligible. A failed protected
+snapshot still withholds the authorization. These are simulator results
+within a live epoch and make no guarantee about external device actions.
+
+The [P7 fixture](../../tools/sim_boot_test.clj) pins the existing
+`cpu/retry` command to word 256 and rejects extra arguments, ports,
+providers, grants and receipt operations. The instruction ABI, language,
+reader, eight boot inputs, compiled image and production hold are unchanged.
+The controller owns sequence numbers and acknowledgements.
+
+Run `clojure -Srepro -M tools/sim_boot_test.clj` from this repository
+with the sibling checkouts described above. For enhancement 3, use the
+same proof inputs plus the Silicon module below. From the matching
+Uniform Specs root, check the hash and replay the six repositories.
+
+~~~sh
+shasum -a 256 -c <<'HASHES'
+fd13a32fc31553b4c57962b025ce9099cc7b40b9a5cab0aaf68502ef956c9343  ../uniform-silicon/uma/ecc/Retirement.lean
+HASHES
+LEAN_NUM_THREADS=1 node retirement/verify.mjs --build
+~~~
+
+The runner compares both packed and tiled replay with the original ROM,
+compiler receipt, handoff, boot, interruption, cut-point and pressure traces.

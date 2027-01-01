@@ -73,6 +73,28 @@
       (with-file (str/replace source before after)
         (fn [p] (rejected "P7-ABI" #(boot/build p board)))))))
 
+(deftest retirement-does-not-extend-the-kernel-interface
+  ;; P7. The existing cpu/retry command remains visible to the guest.
+  ;; Internal receipt tokens and acknowledgements stay in the controller.
+  (let [image (boot/build path board)]
+    (is (= ['cpu/retry] (get-in image [:mir :yes :no :no :return])))
+    (is (str/includes? (:silicon image) " 256)"))
+    (is (= (:providers board) (get-in image [:board :providers]))))
+  (doseq [[k value id] [[:receipt 0 "P7-ABI"]
+                        [:providers (conj (:providers board) :retirement) "P7-MMIO"]
+                        [:effects (conj (:effects board) :memory/replay) "P7-AUTHORITY"]
+                        [:capabilities (conj (:capabilities board) :hardware/commit) "P7-AUTHORITY"]]]
+    (testing (str k)
+      (rejected id #(boot/build path (assoc board k value)))))
+  (doseq [[before after] [["^I64 epoch" "^I64 epoch ^I64 sequence"]
+                          ["(cpu/retry)" "(cpu/retry epoch)"]
+                          ["(cpu/retry)" "(gc/replay)"]
+                          ["(cpu/halt)" "(if ready (cpu/halt) (gc/ack))"]]]
+    (testing after
+      (is (str/includes? source before))
+      (with-file (str/replace source before after)
+        (fn [p] (rejected "P7-ABI" #(boot/build p board)))))))
+
 (deftest checks-every-arm
   (doseq [[before after id]
           [["(:safety :safe)" "(:safety :unsafe)" "P7-AUTHORITY"]
