@@ -72,7 +72,8 @@ Production deployment remains on hold.
 with one private retirement record. If the reply is lost after commit,
 a matching retry returns the original lowered word. Even if the inputs
 would now select another branch, the authorization count advances once.
-Acknowledgement makes a late duplicate ineligible. A failed protected
+After acknowledgement a late duplicate leaves the entire state unchanged
+and produces no commit or reply at any cut. A failed protected
 snapshot still withholds the authorization. These are simulator results
 within a live epoch and make no guarantee about external device actions.
 
@@ -84,11 +85,13 @@ The controller owns sequence numbers and acknowledgements.
 
 Run `clojure -Srepro -M tools/sim_boot_test.clj` from this repository
 with the sibling checkouts described above. For enhancement 3, use the
-same proof inputs plus the Silicon module below. From the matching
-Uniform Specs root, check the hash and replay the six repositories.
+same proof inputs plus the Silicon module below. The replay used the
+[Uniform Specs runner at `aa40cb7be3`](https://github.com/burn2delete/uniform-specs/blob/aa40cb7be38becc28579a008ccd666c21c98fb70/retirement/verify.mjs).
+From the Specs root, check both hashes and replay the six repositories.
 
 ~~~sh
 shasum -a 256 -c <<'HASHES'
+e45aafa8a5d729a0b35e14483b53c857e9498c86f594961a4631de368e680ebe  retirement/verify.mjs
 fd13a32fc31553b4c57962b025ce9099cc7b40b9a5cab0aaf68502ef956c9343  ../uniform-silicon/uma/ecc/Retirement.lean
 HASHES
 LEAN_NUM_THREADS=1 node retirement/verify.mjs --build

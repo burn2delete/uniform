@@ -1,6 +1,7 @@
 (ns sim-boot-test
   "Cross-repository fixtures for the simulator compiler. Run from uniform."
-  (:require [clojure.string :as str]
+  (:require [clojure.edn :as edn]
+            [clojure.string :as str]
             [clojure.test :refer [deftest is run-tests testing]]
             [uniform.bootstrap :as b]
             [uniform.compiler.sim-boot :as boot]
@@ -76,9 +77,15 @@
 (deftest retirement-does-not-extend-the-kernel-interface
   ;; P7. The existing cpu/retry command remains visible to the guest.
   ;; Internal receipt tokens and acknowledgements stay in the controller.
-  (let [image (boot/build path board)]
-    (is (= ['cpu/retry] (get-in image [:mir :yes :no :no :return])))
-    (is (str/includes? (:silicon image) " 256)"))
+  (let [image (boot/build path board)
+        arms [:yes :no :no]
+        emitted (edn/read-string (:silicon image))
+        leaf (reduce (fn [expr arm]
+                       (when (and (list? expr) (= 'if (first expr)) (= 4 (count expr)))
+                         (nth expr ({:yes 2 :no 3} arm))))
+                     emitted arms)]
+    (is (= ['cpu/retry] (:return (get-in (:mir image) arms))))
+    (is (= 256 leaf))
     (is (= (:providers board) (get-in image [:board :providers]))))
   (doseq [[k value id] [[:receipt 0 "P7-ABI"]
                         [:providers (conj (:providers board) :retirement) "P7-MMIO"]
