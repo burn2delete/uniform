@@ -4,6 +4,7 @@
 (require '[uniform.compiler.selector-evidence :as selector-evidence])
 (require '[uniform.compiler.checked-core-identity :as checked-core-identity])
 (require '[uniform.compiler.checked-core-binding-report :as checked-core-binding-report])
+(require '[uniform.compiler.uc01 :as selector-uc01])
 
 (defn- selector-owner-snapshot [owners]
   (let [directory (.getParentFile (java.io.File. ^String (get-in owners [:checked-core :source-path])))
@@ -94,6 +95,73 @@
                                    (get-in declaration [:function-binding :binding-id])})
                                 (:declarations resolved))))}))
 
+(defn- selector-c6-report-subject [source-path checked-core report]
+  (selector-evidence/check!
+   (and (map? checked-core) (map? (:parents checked-core))
+        (map? report) (map? (:artifact-template report)))
+   :exact-c6-report-shape)
+  (let [parents (:parents checked-core)
+        owners (:owners parents)
+        builder (:builder parents)
+        digest? #(and (string? %) (re-matches #"sha256:[0-9a-f]{64}" %))
+        parent-keys #{:source :c2 :c3 :c4 :c5 :projection :resolution :reader-receipt
+                      :owners :builder :export-span}
+        owner-keys #{:reader :syntax :expansion :resolution :expression :checked-core}
+        builder-keys #{:source :functions :emitter :plan}]
+    (selector-evidence/check!
+     (and (= parent-keys (set (keys parents)))
+          (map? owners) (= owner-keys (set (keys owners)))
+          (map? builder) (= builder-keys (set (keys builder)))
+          (every? digest? (concat (vals (select-keys parents
+                                                     [:source :c2 :c3 :c4 :c5 :projection
+                                                      :resolution :reader-receipt]))
+                                  (vals owners) (vals builder)
+                                  [(:artifact-id checked-core)])))
+     :exact-c6-parent-subject)
+    (let [owner-hashes (into (array-map)
+                             (map (fn [[owner digest]] [(name owner) digest]))
+                             (sort-by (comp name key) owners))
+          builder-pins (into (array-map)
+                             (map (fn [[pin digest]] [(name pin) digest]))
+                             (sort-by (comp name key) builder))
+          version (get-in report [:artifact-template :schema-version])
+          parent-inputs (mapv parents [:source :c2 :c3 :c4 :c5 :projection
+                                       :resolution :reader-receipt])
+          report-inputs (:digest-graph-roots report)
+          artifact-id (:artifact-id checked-core)
+          input-ids (vec (distinct (concat parent-inputs (vals owner-hashes)
+                                           (vals builder-pins) [artifact-id])))]
+      (selector-evidence/check!
+       (and (= #{:artifact-template :checks :diagnostics :digest-graph-root
+                 :digest-graph-roots :request-count :semantic-authority :status}
+               (set (keys report)))
+            (= :passed (:status report))
+            (= :uniform-source (:semantic-authority report))
+            (= 1 (:request-count report))
+            (vector? (:checks report)) (vector? (:diagnostics report))
+            (empty? (:diagnostics report))
+            (= 1 version)
+            (= {:digest-ref 0} (:digest-graph-root report))
+            (= [{:digest-ref 0}] report-inputs)
+            (= {:digest-ref 0} (get-in report [:artifact-template :artifact-id]))
+            (= checked-core (assoc (:artifact-template report) :artifact-id artifact-id))
+            (= (count input-ids) (count (set input-ids))))
+       :exact-c6-report-subject)
+      (let [raw-report-id (p15-s23-c6c10-canonical-digest source-path report)
+            report-binding {:kind :uniform/selector-c6-c10-report-binding-v1
+                            :report report
+                            :raw-report-id raw-report-id
+                            :owner-hashes owner-hashes
+                            :builder-pins builder-pins
+                            :version version
+                            :input-ids input-ids}
+            binding-id (p15-s23-c6c10-canonical-digest source-path report-binding)]
+        (selector-evidence/check! (and (digest? raw-report-id) (digest? binding-id))
+                                  :exact-c6-report-identities)
+        {:id raw-report-id :raw-report-id raw-report-id :binding-id binding-id
+         :version version :input-ids input-ids
+         :owner-hashes owner-hashes :builder-pins builder-pins}))))
+
 (defn- construct-selector [source policy owners owner]
   (let [path (:path source)
         compiled (selector-compiled-owner path owner)
@@ -116,15 +184,27 @@
                   path compiled p15-s23-c6c10-verifier-function
                   [fresh (:artifact-template raw) (:digest-requests raw)] :selector-verifier)
           _ (p15-s23-c6c10-require-trusted-carrier! path :selector-verifier-result report)
-          verified (p15-s23-c6c10-validate-uniform-replay-report! path raw report)]
+          verified (p15-s23-c6c10-validate-uniform-replay-report! path raw report)
+          report-subject (selector-c6-report-subject
+                          path (:sealed-artifact-template sealed) report)]
       {:input fresh :checked-core (:sealed-artifact-template sealed)
+       :c6-report report
+       :c6-report-subject report-subject
        :graph (:graph-proof sealed)
        :parent-projection {:resolved fresh-resolved
                            :projection-binding (:projection-binding fresh-resolved)
                            :sh06-semantic-projection-id
                            (:sh06-semantic-projection-id fresh-resolved)}
-       :verification (assoc (select-keys verified [:status :checks :request-count :semantic-authority])
-                            :id (p15-s23-c6c10-canonical-digest path report))})))
+       :verification (assoc (select-keys verified
+                                         [:status :checks :request-count :semantic-authority
+                                          :diagnostics])
+                            :id (:id report-subject)
+                            :binding-id (:binding-id report-subject)
+                            :raw-report-id (:raw-report-id report-subject)
+                            :version (:version report-subject)
+                            :input-ids (:input-ids report-subject)
+                            :owner-hashes (:owner-hashes report-subject)
+                            :builder-pins (:builder-pins report-subject))})))
 
 (defn- selector-admissions [path source]
   (let [admissions (mapv #(authorize-source-target path %) [:js-ts :silicon-i64])
@@ -226,10 +306,10 @@
        :stable-source-and-selector-owner)
       artifact)))
 
-(defn verify-selector-checked-core!
-  "Compare an in-memory export with a fresh rebuild of the actual source.
-   Digest checks are early refusals. Only the final full comparison can pass."
-  [source-path candidate]
+(defn validate-selector-checked-core-record!
+  "Validate the local selector record, package, producer ID and both ordered
+   request commitments without claiming freshness against current source."
+  [candidate]
   (selector-evidence/check!
    (and (contains? #{clojure.lang.PersistentArrayMap clojure.lang.PersistentHashMap}
                    (class candidate))
@@ -241,17 +321,144 @@
     (p15-s23-c6c10-require-trusted-carrier! path :selector-export data)
     (selector-evidence/check!
      (and (= #{:package :digest :request-ids :producer :producer-id} (set (keys data)))
-          (= (:producer-id data) (p15-s23-c6c10-canonical-digest path (:producer data)))
-          (= (:digest data) (get-in data [:producer :package-digest]))
-          (= (selector-evidence/commitments data) (get-in data [:producer :requests]))
-          ((requiring-resolve 'uniform.compiler.checked-core-export/verify-package)
-           (assoc data :bytes bytes)))
-     :selector-production-record)
-    (let [fresh (export-selector-checked-core source-path)]
+          (map? (:producer data)))
+     :selector-production-record-shape)
+    (let [producer (:producer data)
+          checked-core (:checked-core producer)
+          report (:c6-report producer)
+          verification (:verification producer)]
       (selector-evidence/check!
-       (and (java.util.Arrays/equals ^bytes bytes ^bytes (:bytes fresh))
-            (= (p15-s23-c6c10-canonical-identity path (dissoc fresh :bytes))
-               (p15-s23-c6c10-canonical-identity path data)))
-       :exact-fresh-source-export)
-      {:status :passed :digest (:digest fresh) :producer-id (:producer-id fresh)
-       :authority :study-only})))
+       (and (map? checked-core) (map? (:parents checked-core))
+            (map? (get-in checked-core [:parents :owners]))
+            (map? (get-in checked-core [:parents :builder]))
+            (map? report) (map? (:artifact-template report))
+            (map? verification))
+       :selector-production-record-shape)
+      (let [report-subject (selector-c6-report-subject path checked-core report)]
+        (selector-evidence/check!
+         (and (= [:uniform/selector-production-record 2 :study-only false]
+                 ((juxt :kind :version :authority :self-hosted?) producer))
+              (= (:producer-id data) (p15-s23-c6c10-canonical-digest path producer))
+              (= (:digest data) (:package-digest producer))
+              (= report-subject (:c6-report-subject producer))
+              (= [(:id report-subject) (:raw-report-id report-subject)
+                  (:binding-id report-subject)
+                  (:version report-subject) (:input-ids report-subject)
+                  (:owner-hashes report-subject) (:builder-pins report-subject)]
+                 ((juxt :id :raw-report-id :binding-id :version :input-ids
+                        :owner-hashes :builder-pins)
+                  verification))
+              (= [(:status report) (:semantic-authority report) (:checks report)
+                  (:diagnostics report) (:request-count report)]
+                 ((juxt :status :semantic-authority :checks :diagnostics :request-count)
+                  verification))
+              (= (selector-evidence/commitments data) (:requests producer))
+              ((requiring-resolve 'uniform.compiler.checked-core-export/verify-package)
+               (assoc data :bytes bytes)))
+         :selector-production-record)
+        {:status :validated :authority :study-only
+         :digest (:digest data) :producer-id (:producer-id data)}))))
+
+(def ^:private selector-u05-producer-keys
+  #{:checked-core :c6-report :c6-report-subject :graph :parent-projection :verification
+    :kind :version :physical :physical-id :authority :self-hosted? :admissions
+    :package-digest :producer-identities :binding-producer-tables :binding-report
+    :binding-report-digest :identity-report :identity-report-digest
+    :identity-producer-kind :historical-c6-equivalence? :requests})
+
+(defn validate-selector-checked-core-evidence-record!
+  "Check the additional private producer projections consumed by U05.
+   This is local consistency only; source freshness remains a separate replay."
+  [candidate]
+  (validate-selector-checked-core-record! candidate)
+  (let [producer (:producer candidate)
+        package (:package candidate)
+        checked-core (:checked-core producer)
+        parent-projection (:parent-projection producer)
+        resolved (:resolved parent-projection)
+        binding-tables (:binding-producer-tables producer)
+        identity-report (:identity-report producer)
+        binding-report (:binding-report producer)
+        admissions (:admissions producer)]
+    (selector-evidence/check!
+     (and (= selector-u05-producer-keys (set (keys producer)))
+          (map? parent-projection) (map? resolved)
+          (vector? (:producer-identities producer))
+          (map? binding-tables) (map? binding-report) (map? identity-report)
+          (map? (:physical producer)) (map? (:graph producer))
+          (vector? admissions) (= 2 (count admissions)) (every? map? admissions))
+     :u05-producer-shape)
+    (let [views (try
+                  (checked-core-identity/producer-views
+                   {:resolved resolved :checked-core checked-core
+                    :verification (:verification producer)}
+                   (:producer-identities producer))
+                  (catch Exception _ nil))
+          binding-projection
+          (try
+            (checked-core-binding-report/project binding-tables package)
+            (catch Exception _ nil))
+          binding-bytes
+          (try (selector-uc01/canonical-bytes binding-report)
+               (catch Exception _ nil))
+          identity-digest
+          (try (selector-uc01/sha256 (selector-uc01/canonical-bytes identity-report))
+               (catch Exception _ nil))
+          physical-id
+          (try (selector-uc01/identity "physical" (:physical producer))
+               (catch Exception _ nil))
+          parent-keys [:resolution-index-projection :resolution-index-projection-id
+                       :subject-index-projection :subject-index-projection-id]
+          source-digest (get-in checked-core [:parents :source])
+          targets [:js-ts :silicon-i64]]
+      (selector-evidence/check!
+       (and views binding-projection (bytes? binding-bytes)
+            (= (select-keys views parent-keys)
+               (select-keys binding-tables parent-keys))
+            (= (:report binding-projection) binding-report)
+            (= (:digest binding-projection) (:binding-report-digest producer))
+            (java.util.Arrays/equals
+             ^bytes (:bytes binding-projection)
+             ^bytes binding-bytes)
+            (= (:identity-report-digest producer) identity-digest)
+            (selector-uc01/digest-string? (:physical-id producer))
+            (selector-uc01/digest-string? physical-id)
+            (= (:physical-id producer) physical-id)
+            (= [(:artifact-id checked-core)] (get-in producer [:graph :root-digests]))
+            (= (:projection-binding resolved)
+               (get-in checked-core [:parents :projection])
+               (:projection-binding parent-projection))
+            (= (:sh06-artifact-id resolved) (get-in checked-core [:parents :c5]))
+            (= (:sh06-semantic-projection-id resolved)
+               (get-in checked-core [:parents :resolution])
+               (:sh06-semantic-projection-id parent-projection))
+            (= (:digest candidate) (:package-digest producer))
+            (= targets (mapv #(get-in % [:request :target]) admissions))
+            (= ["js-ts" "silicon-i64"]
+               (mapv #(get % "target") (get package "requests")))
+            (every? #(and (= :admitted (:status %))
+                          (= :not-built (get-in % [:request :product]))
+                          (= source-digest (get-in % [:source :content-hash]))) admissions)
+            (every? #(= targets (get-in % [:policy :declared-targets])) admissions)
+            (= false (:historical-c6-equivalence? producer))
+            (= "uniform.scalar-producer.0" (:identity-producer-kind producer)))
+       :u05-producer-reprojection)
+      {:status :validated :authority :none
+       :digest (:digest candidate) :producer-id (:producer-id candidate)})))
+
+(defn verify-selector-checked-core!
+  "Compare an in-memory export with a fresh rebuild of the actual source.
+   Digest checks are early refusals. Only the final full comparison can pass."
+  [source-path candidate]
+  (validate-selector-checked-core-record! candidate)
+  (let [path "<checked-core-export>"
+        data (dissoc candidate :bytes)
+        bytes (aclone ^bytes (:bytes candidate))
+        fresh (export-selector-checked-core source-path)]
+    (selector-evidence/check!
+     (and (java.util.Arrays/equals ^bytes bytes ^bytes (:bytes fresh))
+          (= (p15-s23-c6c10-canonical-identity path (dissoc fresh :bytes))
+             (p15-s23-c6c10-canonical-identity path data)))
+     :exact-fresh-source-export)
+    {:status :passed :digest (:digest fresh) :producer-id (:producer-id fresh)
+     :authority :study-only}))

@@ -5,6 +5,7 @@
    source and its target is preserved separately from that host dependency."
   (:require [uniform.bootstrap :as bootstrap]
             [uniform.compiler.checked-core-export :as checked-core-export]
+            [uniform.compiler.selector-evidence :as selector-evidence]
             [uniform.reader.conditionals :as reader]))
 
 (defn with-destinations
@@ -49,6 +50,47 @@
    packages, source or producer evidence. This is an offline replay."
   [source-path candidate]
   (bootstrap/verify-selector-checked-core! source-path candidate))
+
+(defn validate-checked-core-evidence
+  "Validate sidecar bytes and all local producer-to-Core joins without source
+   replay. The result says only that this supplied sidecar matches this
+   supplied producer record. It checks the record identity, package bytes
+   and both request commitments."
+  [candidate evidence]
+  (bootstrap/validate-selector-checked-core-evidence-record! candidate)
+  (selector-evidence/validate-evidence-join candidate evidence))
+
+(defn validate-checked-core-preauthorization
+  "Recompute an unsigned private plan and both exact request preimages. This
+   validates local consistency only and carries no target authority."
+  [candidate evidence plan]
+  (bootstrap/validate-selector-checked-core-evidence-record! candidate)
+  (selector-evidence/validate-preauthorization-plan candidate evidence plan))
+
+(defn export-checked-core-evidence
+  "Export the unchanged UC01 selector package with a separately encoded,
+   private evidence-join sidecar. The source-only export performs fresh C6-C10
+   replay before the sidecar is built. Neither artifact grants authority."
+  [source-path]
+  (let [candidate (export-checked-core source-path)
+        evidence (selector-evidence/create-evidence-join candidate)
+        preauthorization (selector-evidence/create-preauthorization-plan candidate evidence)]
+    (validate-checked-core-preauthorization candidate evidence preauthorization)
+    {:checked-core candidate :evidence evidence :preauthorization preauthorization
+     :authority :none}))
+
+(defn verify-checked-core-evidence!
+  "Freshly replay a supplied package, sidecar and unsigned preauthorization
+   plan. This performs the high-cost source check once."
+  [source-path candidate evidence plan]
+  (let [verified (verify-checked-core-export! source-path candidate)]
+    (when-not (= :passed (:status verified))
+      (throw (ex-info "Checked Core evidence source replay did not pass"
+                      {:id "U05-SOURCE-REPLAY"})))
+    (let [plan-result (validate-checked-core-preauthorization candidate evidence plan)]
+      (assoc plan-result :source-freshness :passed
+             :evidence-join-digest (:digest evidence)
+             :evidence-join-id (:report-id evidence)))))
 
 (defn verify-checked-core-entry
   "Validate one explicit scalar entry request against a decoded Checked Core

@@ -21,6 +21,16 @@
   (try (run) nil
        (catch clojure.lang.ExceptionInfo e (ex-data e))))
 
+(defn- reseal-evidence [report]
+  (let [bytes (uc01/canonical-bytes report)]
+    {:report report :bytes bytes :digest (uc01/sha256 bytes)
+     :report-id (uc01/identity "uniform-evidence-join" report)}))
+
+(defn- reseal-plan [plan]
+  (let [bytes (uc01/canonical-bytes plan)]
+    {:plan plan :bytes bytes :digest (uc01/sha256 bytes)
+     :plan-id (uc01/identity "uniform-checked-core-preauthorization-plan" plan)}))
+
 (defn- check-producer-reports [{:keys [producer package]}]
   (let [{:keys [identity-report binding-report identity-report-digest binding-report-digest]} producer
         rows (get identity-report "rows")
@@ -76,12 +86,153 @@
           (is (= (:bytes-hash original) (:bytes-hash (read-bound path)))))))))
 
 (deftest source-only-checked-core-export
-  (let [{:keys [producer package digest request-ids bytes] :as result}
-        (application/export-checked-core selector)
+  (let [{:keys [checked-core evidence preauthorization authority]}
+        (application/export-checked-core-evidence selector)
+        {:keys [producer package digest request-ids bytes] :as result} checked-core
         core (:checked-core producer)
         parents (:parents core)
         body (get-in core [:function :body])
         choice (get-in body [:bindings 0 :init])]
+    (is (= :none authority))
+    (is (= "uniform.checked-core.evidence-join"
+           (get-in evidence [:report "kind"])))
+    (is (= "0.1.0" (get-in evidence [:report "schema"])))
+    (is (= "none" (get-in evidence [:report "authority"])))
+    (is (= "validated" (get-in evidence [:report "status"])))
+    (is (= "1" (get-in evidence [:report "producerReport" "requestCount"])))
+    (is (= 2 (count (get-in evidence [:report "requests"]))))
+    (is (= (get-in package ["provenance" "sources" 0 "digest"])
+           (get-in evidence [:report "subjects" "sourceDigest"])))
+    (is (= (get-in producer [:verification :diagnostics])
+           (mapv keyword (get-in evidence [:report "producerReport" "diagnostics"]))))
+    (is (= {:status :validated :authority :none :source-freshness :not-checked
+            :digest (:digest evidence) :report-id (:report-id evidence)}
+           (application/validate-checked-core-evidence result evidence)))
+    (testing "local evidence validation recomputes the outer producer identity"
+      (let [forged (assoc result :producer-id digest)]
+        (is (= "U02-VERIFY"
+               (:id (refusal #(application/validate-checked-core-evidence
+                              forged evidence)))))))
+    (testing "a rehashed changed C6 template fails its local structural join"
+      (let [altered (assoc-in producer [:c6-report :artifact-template :artifact-id]
+                              {:digest-ref 1})
+            forged (assoc result :producer altered
+                          :producer-id (bootstrap/p15-s23-c6c10-canonical-digest
+                                        selector altered))]
+        (is (= "U02-VERIFY"
+               (:id (refusal #(application/validate-checked-core-evidence
+                               forged evidence)))))))
+    (testing "U05 rejects rehashed unknown receipt fields and inconsistent producer tables"
+      (doseq [altered [(assoc producer :unregistered-private-field true)
+                       (assoc producer :physical-id nil)
+                       (update-in producer
+                                  [:binding-producer-tables :resolution-index-projection
+                                   "definitions"]
+                                  conj digest)]]
+        (let [forged (assoc result :producer altered
+                            :producer-id (bootstrap/p15-s23-c6c10-canonical-digest
+                                          selector altered))]
+          (is (= "U02-VERIFY"
+                 (:id (refusal #(application/validate-checked-core-evidence
+                                 forged evidence))))))))
+    (testing "malformed owner and builder parent keys are refused before digest projection"
+      (doseq [parents [(-> (:parents core)
+                           (update :owners #(-> % (dissoc :reader) (assoc :unexpected digest))))
+                       (update (:parents core) :builder dissoc :plan)]]
+        (let [altered (assoc-in producer [:checked-core :parents] parents)
+              forged (assoc result :producer altered
+                            :producer-id (bootstrap/p15-s23-c6c10-canonical-digest
+                                          selector altered))]
+          (is (= "U02-VERIFY"
+                 (:id (refusal #(application/validate-checked-core-evidence
+                                 forged evidence))))))))
+    (let [plan (:plan preauthorization)
+          pass-rows (get-in plan ["evidence" "passes"])
+          c6-row (first (filter #(= "C6" (get % "stage")) pass-rows))
+          export-row (first (filter #(= "export" (get % "stage")) pass-rows))
+          evidence-id (get-in plan ["integrity" "evidenceId"])
+          plan-requests (get plan "requests")]
+      (is (= "uniform.checked-core.preauthorization-plan" (get plan "kind")))
+      (is (= "proposal" (get plan "status")))
+      (is (= "none" (get plan "authority")))
+      (is (= digest (get plan "studyPackageDigest")))
+      (is (= (get-in evidence [:report "producerReport" "id"]) (get c6-row "digest")))
+      (is (= (uc01/sha256 (uc01/canonical-bytes (get plan "exportJoin")))
+             (get export-row "digest")))
+      (is (= (uc01/identity "evidence" (get plan "evidence")) evidence-id))
+      (is (= ["js-ts" "silicon-i64"] (mapv #(get % "target") plan-requests)))
+      (is (= (mapv #(assoc % "evidenceId" evidence-id) (get package "requests"))
+             plan-requests))
+      (is (= (mapv #(uc01/identity "request" %) plan-requests) (get plan "requestIds")))
+      (is (= {:status :proposal :authority :none :source-freshness :not-checked
+              :digest (:digest preauthorization) :plan-id (:plan-id preauthorization)
+              :evidence-id evidence-id :request-ids (get plan "requestIds")}
+             (application/validate-checked-core-preauthorization
+              result evidence preauthorization)))
+      (testing "rehashed plan changes are rejected"
+        (let [tampered (assoc-in plan ["integrity" "evidenceId"] digest)]
+          (is (= "U02-VERIFY"
+                 (:id (refusal #(application/validate-checked-core-preauthorization
+                                result evidence (reseal-plan tampered))))))))
+      (testing "report and owner updates alter both derived request IDs"
+        (doseq [field ["digest" "producer"]]
+          (let [changed (update-in plan ["evidence" "passes"]
+                                   (fn [rows]
+                                     (mapv #(if (= "C6" (get % "stage"))
+                                              (assoc % field digest) %) rows)))
+                next-evidence-id (uc01/identity "evidence" (get changed "evidence"))
+                next-requests (mapv #(assoc % "evidenceId" next-evidence-id)
+                                    (get changed "requests"))
+                next-ids (mapv #(uc01/identity "request" %) next-requests)]
+            (is (= 2 (count (remove true? (map = next-ids (get plan "requestIds")))))
+                field))))
+      (testing "canonical map order keeps the export input list stable"
+        (let [reverse-array-map #(into (array-map) (reverse (seq %)))
+              reordered-report
+              (-> (:report evidence)
+                  (update "ownerHashes" reverse-array-map)
+                  (update "builderPins" reverse-array-map)
+                  (update-in ["producerReport" "ownerHashes"] reverse-array-map)
+                  (update-in ["producerReport" "builderPins"] reverse-array-map))
+              reordered-evidence (reseal-evidence reordered-report)]
+          (is (java.util.Arrays/equals ^bytes (:bytes evidence)
+                                       ^bytes (:bytes reordered-evidence)))
+          (is (= {:status :proposal :authority :none :source-freshness :not-checked
+                  :digest (:digest preauthorization) :plan-id (:plan-id preauthorization)
+                  :evidence-id evidence-id :request-ids (get plan "requestIds")}
+                 (application/validate-checked-core-preauthorization
+                  result reordered-evidence preauthorization)))))
+    (testing "sidecar tampering is rejected after its bytes and identity are recomputed"
+      (let [report (:report evidence)
+            mutations
+            [[(assoc-in report ["sites" 0 "tag"] "local") "site tag"]
+             [(update-in report ["sites" 0 "producerFacts"] dissoc "effects") "missing effects"]
+             [(update-in report ["sites" 0 "producerFacts" "effects"] conj "io") "effect"]
+             [(update-in report ["sites" 0 "producerFacts"] dissoc "capabilities") "missing capabilities"]
+             [(update-in report ["sites" 0 "producerFacts"] dissoc "checks") "missing checks"]
+             [(assoc-in report ["sites" 0 "producerFacts" "ownership"] "borrow") "ownership"]
+             [(assoc-in report ["sites" 0 "producerFacts" "lifetime"] "static") "lifetime"]
+             [(assoc-in report ["sites" 0 "producerFacts" "safety"] "unsafe") "safety"]
+             [(assoc-in report ["sites" 0 "producerFacts" "type"] "Bool") "type"]
+             [(update report "builderPins" assoc "builder" digest) "builder pin"]
+             [(update report "ownerHashes" assoc "reader" digest) "owner hash"]
+             [(assoc-in report ["producerReport" "diagnostics"] ["invented"]) "diagnostics"]
+             [(assoc-in report ["subjects" "sourceDigest"] digest) "source digest"]
+             [(assoc-in report ["bindings" 0 "producerMapping" "bindingId"] digest) "binding mapping"]
+             [(assoc-in report ["requests" 0 "requestId"] digest) "request identity"]
+             [(update report "requests" #(vec (reverse %))) "request order"]]]
+        (doseq [[tampered label] mutations]
+          (is (not= report tampered) label)
+          (let [error (refusal #(application/validate-checked-core-evidence
+                                 result (reseal-evidence tampered)))]
+            (is (= "U02-VERIFY" (:id error)) label)
+            (is (not= :validated (:status error)) label)))))
+    (testing "malformed private sidecar values become stable refusals"
+      (is (= "U02-VERIFY"
+             (:id (refusal #(application/validate-checked-core-evidence
+                             result (assoc evidence :report true)))))))
+    (is (java.util.Arrays/equals ^bytes bytes ^bytes (:bytes checked-core))
+        "the sidecar leaves UC01 bytes unchanged")
     (check-producer-reports result)
     (is (= [["n2"] ["n3"] ["n4"] ["n5"]]
            (mapv (fn [row] (mapv #(get % "canonicalNode") (get row "uses")))
@@ -119,7 +270,12 @@
     (is (= (:source parents) (get-in producer [:physical "bindings" 0 "digest"])))
     (is (= (get-in package ["integrity" "sourceId"]) (get-in producer [:physical "sourceId"])))
     (is (not (str/includes? (String. ^bytes bytes "UTF-8") (get-in producer [:physical "workspace"]))))
-    (is (= :passed (:status (application/verify-checked-core-export! selector result))))
+    (let [verified (application/verify-checked-core-evidence!
+                    selector result evidence preauthorization)]
+      (is (= :proposal (:status verified)))
+      (is (= :passed (:source-freshness verified)))
+      (is (= :none (:authority verified)))
+      (is (= (:plan-id preauthorization) (:plan-id verified))))
     (testing "a receipt from the original location cannot authorize an identical copy"
       (with-source (slurp selector :encoding "UTF-8")
         (fn [path]
@@ -166,8 +322,8 @@
       (let [altered (assoc-in producer [:checked-core :function :body :body :ordinal] 2)
             forged (assoc result :producer altered
                           :producer-id (bootstrap/p15-s23-c6c10-canonical-digest selector altered))]
-        (is (= :exact-fresh-source-export
-               (:missing-fact (refusal #(application/verify-checked-core-export! selector forged)))))))))
+        (is (= :exact-c6-report-subject
+               (:missing-fact (refusal #(application/verify-checked-core-export! selector forged))))))))))
 
 (deftest explicit-consumer-request-validates-package-without-producer-receipt
   (let [{:keys [package bytes]} (application/export-checked-core selector)
