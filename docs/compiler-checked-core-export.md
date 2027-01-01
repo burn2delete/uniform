@@ -127,9 +127,15 @@ independent of the UC01 package bytes.
 The two-argument validator checks the supplied sidecar's exact encoding,
 identity, ordered request bindings, producer report tuple, site and binder
 facts, and joins to that supplied producer record and UC01 package. Its U05
-record check rejects unknown private producer fields, replays the stored
-producer views, and reprojects the BindingReport from its stored producer
-tables. Its result reports `:source-freshness :not-checked`. It does not
+record check recomputes the C6 artifact ID from the semantic record before
+ID substitution, replays the single digest request and checks both target
+admissions. It reconstructs the complete ordered identity report, resolver
+coordinates, lexical tables and BindingReport. In particular, a different
+in-scope read, literal value or child order cannot pass by rehashing a legal
+package. The validator checks the physical receipt against the source and
+provenance fields using its supplied path and file key. It does not access
+the file or establish that those local observations are authentic.
+Its result reports `:source-freshness :not-checked`. It does not
 authenticate a producer record against current source. The four-argument
 verifier first performs a fresh source replay, then validates the supplied
 sidecar and preauthorization plan and reports `:source-freshness :passed`.

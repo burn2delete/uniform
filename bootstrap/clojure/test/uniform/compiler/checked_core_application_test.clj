@@ -4,6 +4,10 @@
             [uniform.bootstrap :as bootstrap]
             [uniform.c2-pass-cache :as cache]
             [uniform.compiler.application :as application]
+            [uniform.compiler.checked-core-binding-report :as bindings]
+            [uniform.compiler.checked-core-export :as export]
+            [uniform.compiler.checked-core-identity :as identities]
+            [uniform.compiler.selector-evidence :as selector-evidence]
             [uniform.compiler.uc01 :as uc01])
   (:import [java.nio.file Files]
            [java.nio.file.attribute FileAttribute]))
@@ -30,6 +34,110 @@
   (let [bytes (uc01/canonical-bytes plan)]
     {:plan plan :bytes bytes :digest (uc01/sha256 bytes)
      :plan-id (uc01/identity "uniform-checked-core-preauthorization-plan" plan)}))
+
+(defn- reseal-producer [result producer]
+  ;; Rebind both complete reports, including the identity rows which
+  ;; consume the binding report. An outer-digest refusal is insufficient.
+  (let [binding (bindings/project (:binding-producer-tables producer) (:package result))
+        previous (:binding-report-digest producer)
+        rebind (fn [row]
+                 (update row "inputs" #(mapv (fn [id] (if (= id previous) (:digest binding) id)) %)))
+        report (update (:identity-report producer) "rows" #(mapv rebind %))
+        changed (assoc producer :binding-report (:report binding)
+                       :binding-report-digest (:digest binding)
+                       :identity-report report
+                       :identity-report-digest (uc01/sha256 (uc01/canonical-bytes report)))]
+    (assoc result :producer changed
+           :producer-id (bootstrap/p15-s23-c6c10-canonical-digest selector changed))))
+
+(defn- rebind-core [result core]
+  ;; The changed graph is still a legal UC01 program. Regenerate its
+  ;; envelope and both request IDs while holding the C6 producer fixed.
+  (let [old (:package result)
+        id (uc01/identity "core" core)
+        evidence (assoc (get old "evidence") "coreId" id)
+        links {"coreId" id "evidenceId" (uc01/identity "evidence" evidence)}
+        requests (mapv #(merge % links) (get old "requests"))
+        package (-> old (assoc "core" core "evidence" evidence "requests" requests)
+                    (update "integrity" merge links))
+        bytes (uc01/canonical-bytes package)
+        candidate {:package package :bytes bytes :digest (uc01/sha256 bytes)
+                   :request-ids (mapv #(uc01/identity "request" %) requests)}]
+    (is (export/verify-package candidate))
+    (reseal-producer candidate
+                     (-> (:producer result)
+                         (assoc :requests (selector-evidence/commitments candidate)
+                                :package-digest (:digest candidate))
+                         (assoc-in [:binding-producer-tables :core-id] id)
+                         (assoc-in [:identity-report "coreId"] id)))))
+
+(defn- check-local-reprojection [result evidence]
+  (let [{:keys [producer package digest]} result
+        check (fn [changed]
+                (let [candidate (reseal-producer result changed)
+                      p (:producer candidate)
+                      wrapper (reseal-evidence
+                               (-> (:report evidence)
+                                   (assoc "identityReport" (:identity-report p)
+                                          "bindingReport" (:binding-report p))
+                                   (update "subjects" assoc
+                                           "bindingReportId" (:binding-report-digest p)
+                                           "identityReportId" (:identity-report-digest p)
+                                           "producerId" (:producer-id candidate))))]
+                  (:missing-fact
+                   (refusal #(application/validate-checked-core-evidence candidate wrapper)))))]
+    (testing "the C6 root must hash request zero before any downstream comparison"
+      (is (= :exact-c6-artifact-id
+             (check (-> producer
+                        (assoc-in [:checked-core :artifact-id] digest)
+                        (assoc-in [:graph :root-digests] [digest]))))))
+    (testing "all identity rows and roots are reconstructed even after rehashing"
+      (doseq [[path value] [[["roots"] []] [["rows" 0 "node"] digest]
+                            [["rows" 0 "operands"] []] [["rows" 0 "inputs"] []]
+                            [["rows" 0 "rule"] "changed"]]]
+        (is (= [:u05-identity-reprojection "U03-LOCAL-REPORT"]
+               (check (assoc-in producer (into [:identity-report] path) value))) (str path)))
+      (is (= [:u05-identity-reprojection "U03-LOCAL-IDENTITIES"]
+             (check (assoc-in producer [:producer-identities 0 :node] digest)))))
+    (testing "the read and definition projections must match C5, C6 and the package"
+      (doseq [[path value] [[[:locals 0 :producer-use :symbol-index] "77"]
+                            [[:bindings 0 :mode] "move"] [[:resolved-uses] []]
+                            [[:lexical-definitions] []]]]
+        (is (= [:u05-identity-reprojection "U03-BINDING-LOCAL-TABLES"]
+               (check (assoc-in producer (into [:binding-producer-tables] path) value))) (str path))))
+    (testing "a rehashed envelope cannot change admissions, provenance or digest-graph evidence"
+      (let [physical (assoc (:physical producer) "sourceId" digest)]
+        (doseq [altered [(assoc producer :physical physical
+                                :physical-id (uc01/identity "physical" physical))
+                         (assoc-in producer [:graph :graph-proof-id] digest)
+                         (assoc-in producer [:admissions 0 :policy :safety] :unsafe)
+                         (update producer :admissions
+                                 #(mapv (fn [a] (assoc-in a [:source :byte-count] 1)) %))]]
+          (is (= :u05-producer-reprojection (check altered))))))
+    (testing "another in-scope I64 read is valid in isolation but disagrees with C6"
+      (let [core (assoc-in (get package "core") ["nodes" 3 "data" "binding"] "b2")
+            changed (rebind-core result core)]
+        (is (= [:u05-identity-reprojection "U03-LOCAL-PAYLOAD"]
+               (:missing-fact (refusal #(application/validate-checked-core-evidence
+                                         changed evidence)))))))
+    (testing "the local comparison independently checks the order of if and let edges"
+      (doseq [[path value reason] [[["nodes" 1 "data" "then"] "n4" "U03-IF-PAYLOAD"]
+                                   [["nodes" 0 "data" "body"] "n1" "U03-LET-PAYLOAD"]]]
+        (let [core (assoc-in (get package "core") path value)
+              changed (-> package (assoc "core" core)
+                          (assoc-in ["integrity" "coreId"] (uc01/identity "core" core)))]
+          (is (= reason (:id (refusal #(identities/verify-local-projection!
+                                       changed producer))))))))
+    (testing "the source-facing projectors still require matching source bytes"
+      (let [input {:package package :checked-core (:checked-core producer)
+                   :resolved (get-in producer [:parent-projection :resolved])
+                   :verification (:verification producer)
+                   :binding-report-digest (:binding-report-digest producer)
+                   :source {:digest (get-in producer [:checked-core :parents :source])
+                            :function-span (get-in producer [:checked-core :function :span])
+                            :text "different"}}]
+        (is (= "U03-PRODUCER-CONTEXT" (:id (refusal #(identities/producer-identities input)))))
+        (is (= "U03-SCALAR-SHAPE" (:id (refusal #(identities/project input)))))))))
 
 (defn- check-producer-reports [{:keys [producer package]}]
   (let [{:keys [identity-report binding-report identity-report-digest binding-report-digest]} producer
@@ -94,6 +202,7 @@
         body (get-in core [:function :body])
         choice (get-in body [:bindings 0 :init])]
     (is (= :none authority))
+    (check-local-reprojection result evidence)
     (is (= "uniform.checked-core.evidence-join"
            (get-in evidence [:report "kind"])))
     (is (= "0.1.0" (get-in evidence [:report "schema"])))
@@ -324,6 +433,18 @@
                           :producer-id (bootstrap/p15-s23-c6c10-canonical-digest selector altered))]
         (is (= :exact-c6-report-subject
                (:missing-fact (refusal #(application/verify-checked-core-export! selector forged))))))))))
+
+(deftest local-literal-comparison-preserves-the-exact-i64-value
+  (with-source (str/replace (slurp selector :encoding "UTF-8")
+                            "(if flag left right)" "9007199254740993")
+    (fn [path]
+      (let [{:keys [checked-core evidence]} (application/export-checked-core-evidence path)
+            core (get-in checked-core [:package "core"])
+            changed (rebind-core checked-core
+                                 (assoc-in core ["constants" 0 "datum" "value"] "9007199254740992"))]
+        (is (= [:u05-identity-reprojection "U03-LITERAL-PAYLOAD"]
+               (:missing-fact (refusal #(application/validate-checked-core-evidence
+                                         changed evidence)))))))))
 
 (deftest explicit-consumer-request-validates-package-without-producer-receipt
   (let [{:keys [package bytes]} (application/export-checked-core selector)

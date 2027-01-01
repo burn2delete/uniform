@@ -57,14 +57,14 @@
    supplied producer record. It checks the record identity, package bytes
    and both request commitments."
   [candidate evidence]
-  (bootstrap/validate-selector-checked-core-evidence-record! candidate)
+  (bootstrap/validate-selector-checked-core-evidence-envelope! candidate)
   (selector-evidence/validate-evidence-join candidate evidence))
 
 (defn validate-checked-core-preauthorization
   "Recompute an unsigned private plan and both exact request preimages. This
    validates local consistency only and carries no target authority."
   [candidate evidence plan]
-  (bootstrap/validate-selector-checked-core-evidence-record! candidate)
+  (bootstrap/validate-selector-checked-core-evidence-envelope! candidate)
   (selector-evidence/validate-preauthorization-plan candidate evidence plan))
 
 (defn export-checked-core-evidence

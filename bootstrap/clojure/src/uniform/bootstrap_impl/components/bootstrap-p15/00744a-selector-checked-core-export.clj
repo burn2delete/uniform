@@ -4,7 +4,6 @@
 (require '[uniform.compiler.selector-evidence :as selector-evidence])
 (require '[uniform.compiler.checked-core-identity :as checked-core-identity])
 (require '[uniform.compiler.checked-core-binding-report :as checked-core-binding-report])
-(require '[uniform.compiler.uc01 :as selector-uc01])
 
 (defn- selector-owner-snapshot [owners]
   (let [directory (.getParentFile (java.io.File. ^String (get-in owners [:checked-core :source-path])))
@@ -95,6 +94,10 @@
                                    (get-in declaration [:function-binding :binding-id])})
                                 (:declarations resolved))))}))
 
+(defn- selector-artifact-preimage [template]
+  {:domain :uniform/c6-c10-checked-core-artifact-v1
+   :semantic-artifact (dissoc template :artifact-id)})
+
 (defn- selector-c6-report-subject [source-path checked-core report]
   (selector-evidence/check!
    (and (map? checked-core) (map? (:parents checked-core))
@@ -147,6 +150,14 @@
             (= checked-core (assoc (:artifact-template report) :artifact-id artifact-id))
             (= (count input-ids) (count (set input-ids))))
        :exact-c6-report-subject)
+      ;; scalar-complete hashes the semantic record before inserting its
+      ;; artifact ID. Substituting a supplied ID in the verified template
+      ;; only checks its shape. Rebuild request zero's exact preimage.
+      (selector-evidence/check!
+       (= artifact-id
+          (p15-s23-c6c10-canonical-digest
+           source-path (selector-artifact-preimage (:artifact-template report))))
+       :exact-c6-artifact-id)
       (let [raw-report-id (p15-s23-c6c10-canonical-digest source-path report)
             report-binding {:kind :uniform/selector-c6-c10-report-binding-v1
                             :report report
@@ -366,9 +377,51 @@
     :binding-report-digest :identity-report :identity-report-digest
     :identity-producer-kind :historical-c6-equivalence? :requests})
 
-(defn validate-selector-checked-core-evidence-record!
-  "Check the additional private producer projections consumed by U05.
-   This is local consistency only; source freshness remains a separate replay."
+(defn- selector-local-admissions [package checked-core]
+  ;; U01's immutable admission shape, reconstructed from the C6 policy
+  ;; and the verified portable source. Only a fresh export reopens files.
+  (let [source (get-in package ["provenance" "sources" 0])
+        m (get-in package ["core" "modules" 0])
+        policy (:policy checked-core)
+        targets [:js-ts :silicon-i64]
+        admitted (assoc (dissoc policy :exports)
+                        :edition :uniform.foundation.0 :phase :run
+                        :package (get m "package") :version (get m "version")
+                        :source-path (get source "path") :fragment :scalar-select.0)]
+    (selector-evidence/check!
+     (= {:module 'convergence.scalar :profile :core :declared-targets targets
+         :safety :safe :effects #{} :capabilities #{} :exports ['choose]}
+        policy)
+     :u05-policy)
+    (mapv (fn [target]
+            {:artifact :uniform/source-target-admission :schema-version 1
+             :status :admitted :policy admitted
+             :request {:target target :product :not-built}
+             :source {:content-hash (get source "digest")
+                      :byte-count (parse-long (get source "bytes"))}
+             :rechecks {:source :same-bytes :compiler-owners :same}})
+          targets)))
+
+(defn- selector-local-graph [producer]
+  ;; Reuse the sealed-request implementation for the exact one-node graph.
+  (let [report (:c6-report producer)
+        template (:artifact-template report)]
+    (:graph-proof
+     (p15-s23-c6c10-seal-digest-request-result!
+      "<checked-core-export>"
+      {:status :accepted :artifact-template template
+       :digest-requests [{:key 0 :ordinal 0 :algorithm :sha256
+                          :encoding :uniform/canonical-edn-v1 :depends-on []
+                          :preimage (selector-artifact-preimage template)}]
+       :digest-graph-roots (:digest-graph-roots report)
+       :digest-graph-root (:digest-graph-root report) :diagnostics []
+       :authority {:semantic-owner :uniform-source :scope :bounded-pure-c6-c10
+                   :host-role :generic-validation-hashing-and-instantiation
+                   :self-hosted? false}}))))
+
+(defn validate-selector-checked-core-evidence-envelope!
+  "Check the envelope before U05 reconstructs the binding and identity
+   projections. This internal step alone cannot validate a sidecar."
   [candidate]
   (validate-selector-checked-core-record! candidate)
   (let [producer (:producer candidate)
@@ -376,55 +429,26 @@
         checked-core (:checked-core producer)
         parent-projection (:parent-projection producer)
         resolved (:resolved parent-projection)
-        binding-tables (:binding-producer-tables producer)
-        identity-report (:identity-report producer)
-        binding-report (:binding-report producer)
-        admissions (:admissions producer)]
+        physical (get-in producer [:physical "bindings" 0])]
     (selector-evidence/check!
      (and (= selector-u05-producer-keys (set (keys producer)))
           (map? parent-projection) (map? resolved)
           (vector? (:producer-identities producer))
-          (map? binding-tables) (map? binding-report) (map? identity-report)
-          (map? (:physical producer)) (map? (:graph producer))
-          (vector? admissions) (= 2 (count admissions)) (every? map? admissions))
+          (map? (:binding-producer-tables producer)) (map? (:binding-report producer))
+          (map? (:identity-report producer)) (map? physical) (map? (:graph producer))
+          (vector? (:admissions producer)))
      :u05-producer-shape)
-    (let [views (try
-                  (checked-core-identity/producer-views
-                   {:resolved resolved :checked-core checked-core
-                    :verification (:verification producer)}
-                   (:producer-identities producer))
-                  (catch Exception _ nil))
-          binding-projection
-          (try
-            (checked-core-binding-report/project binding-tables package)
-            (catch Exception _ nil))
-          binding-bytes
-          (try (selector-uc01/canonical-bytes binding-report)
-               (catch Exception _ nil))
-          identity-digest
-          (try (selector-uc01/sha256 (selector-uc01/canonical-bytes identity-report))
-               (catch Exception _ nil))
-          physical-id
-          (try (selector-uc01/identity "physical" (:physical producer))
-               (catch Exception _ nil))
-          parent-keys [:resolution-index-projection :resolution-index-projection-id
-                       :subject-index-projection :subject-index-projection-id]
-          source-digest (get-in checked-core [:parents :source])
-          targets [:js-ts :silicon-i64]]
+    (let [location (try
+                     (checked-core-identity/physical-receipt
+                      {:path (get physical "path") :file-key (get physical "fileId")
+                       :content-hash (get-in checked-core [:parents :source])}
+                      package)
+                     (catch Exception _ nil))]
       (selector-evidence/check!
-       (and views binding-projection (bytes? binding-bytes)
-            (= (select-keys views parent-keys)
-               (select-keys binding-tables parent-keys))
-            (= (:report binding-projection) binding-report)
-            (= (:digest binding-projection) (:binding-report-digest producer))
-            (java.util.Arrays/equals
-             ^bytes (:bytes binding-projection)
-             ^bytes binding-bytes)
-            (= (:identity-report-digest producer) identity-digest)
-            (selector-uc01/digest-string? (:physical-id producer))
-            (selector-uc01/digest-string? physical-id)
-            (= (:physical-id producer) physical-id)
-            (= [(:artifact-id checked-core)] (get-in producer [:graph :root-digests]))
+       (and (= location (select-keys producer [:physical :physical-id]))
+            (= (selector-local-graph producer) (:graph producer))
+            (= #{:resolved :projection-binding :sh06-semantic-projection-id}
+               (set (keys parent-projection)))
             (= (:projection-binding resolved)
                (get-in checked-core [:parents :projection])
                (:projection-binding parent-projection))
@@ -432,19 +456,11 @@
             (= (:sh06-semantic-projection-id resolved)
                (get-in checked-core [:parents :resolution])
                (:sh06-semantic-projection-id parent-projection))
-            (= (:digest candidate) (:package-digest producer))
-            (= targets (mapv #(get-in % [:request :target]) admissions))
-            (= ["js-ts" "silicon-i64"]
-               (mapv #(get % "target") (get package "requests")))
-            (every? #(and (= :admitted (:status %))
-                          (= :not-built (get-in % [:request :product]))
-                          (= source-digest (get-in % [:source :content-hash]))) admissions)
-            (every? #(= targets (get-in % [:policy :declared-targets])) admissions)
+            (= (selector-local-admissions package checked-core) (:admissions producer))
             (= false (:historical-c6-equivalence? producer))
             (= "uniform.scalar-producer.0" (:identity-producer-kind producer)))
        :u05-producer-reprojection)
-      {:status :validated :authority :none
-       :digest (:digest candidate) :producer-id (:producer-id candidate)})))
+      true)))
 
 (defn verify-selector-checked-core!
   "Compare an in-memory export with a fresh rebuild of the actual source.

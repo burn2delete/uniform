@@ -139,6 +139,11 @@
     (span-text (:span fact) where)
     coordinate))
 
+(defn- check-source-text! [source reason]
+  (require! (and (string? (:text source))
+                 (= (:digest source) (uc01/sha256 (uc01/utf8-bytes (:text source)))))
+            reason {}))
+
 (defn- producer-context! [{:keys [checked-core verification resolved source]}]
   (let [function (:function checked-core)
         binders (producer-bindings function)
@@ -159,7 +164,6 @@
                       (get-in checked-core [:parents :resolution]))
                    (= :passed (:status verification))
                    (= :uniform-source (:semantic-authority verification))
-                   (= source-digest (uc01/sha256 (uc01/utf8-bytes (:text source))))
                    (map? (:coordinates resolved))
                    (vector? (:bindings resolved)) (vector? (:resolutions resolved))
                    (vector? (:declarations resolved)))
@@ -266,8 +270,6 @@
     (digest! (:id verification) :producer-report)
     (digest! source-digest :source)
     (require! (and (= source-digest (get-in checked-core [:parents :source]))
-                   (= source-digest
-                      (uc01/sha256 (uc01/utf8-bytes (:text source))))
                    (= source-digest (get-in package ["provenance" "sources" 0 "digest"]))
                    (= (:sh06-artifact-id resolved) (get-in checked-core [:parents :c5]))
                    (= :passed (:status verification))
@@ -424,6 +426,14 @@
                               (select-keys function [:form :syntax :span]) function-coordinate)]
     (into (into [function-entry] binding-entries) (rseq reversed))))
 
+(defn- record-identities [input]
+  (let [entries (identity-entries input (producer-context! input))]
+    (require! (= (count entries)
+                 (count (distinct (map :node entries)))
+                 (count (distinct (map :origin entries))))
+              :producer-collision {})
+    entries))
+
 (defn producer-identities
   "Return local scalar producer IDs and their exact source/Core subjects for
    the binding projection. This derivation has no portable package input;
@@ -431,12 +441,8 @@
   [input]
   (require! (every? map? (map input [:checked-core :verification :resolved :source]))
             :input-shape {})
-  (let [entries (identity-entries input (producer-context! input))]
-    (require! (= (count entries)
-                 (count (distinct (map :node entries)))
-                 (count (distinct (map :origin entries))))
-              :producer-collision {})
-    entries))
+  (check-source-text! (:source input) :producer-context)
+  (record-identities input))
 
 (defn- resolution-index-projection [resolved checked-core c5-artifact]
   (let [rows (:resolutions resolved)
@@ -563,16 +569,12 @@
           "inputs" inputs}))
      entries)))
 
-(defn project
-  "Return `{report,bytes,digest}` for the exact S02 subjects report. Inputs
-   must be the freshly replayed U02 package, checked producer, verification,
-   resolver projection and source facts. The local IDs are domain-separated
-   and never replace the UC01 package's semantic IDs."
+(defn- project-record
   [{:keys [package checked-core verification resolved source] :as input}]
   (require! (every? map? [package checked-core verification resolved source]) :input-shape {})
   (let [_ (record-facts! input)
-        raw-entries (producer-identities (select-keys input
-                                                      [:checked-core :verification :resolved :source]))
+        raw-entries (record-identities (select-keys input
+                                                   [:checked-core :verification :resolved :source]))
         views (producer-views input raw-entries)
         base-inputs (conj (input-digests input)
                           (:resolution-index-projection-id views)
@@ -597,8 +599,40 @@
                 "rows" (report-rows input producer-entries base-inputs)
                 "roots" roots}
         bytes (uc01/canonical-bytes report)]
-    {:kind report-kind :report report :bytes bytes :digest (uc01/sha256 bytes)
-     :producer-kind producer-kind :historical-c6-equivalence? false}))
+    {:identities raw-entries :views views
+     :projection {:kind report-kind :report report :bytes bytes :digest (uc01/sha256 bytes)
+                  :producer-kind producer-kind :historical-c6-equivalence? false}}))
+
+(defn project
+  "Return the exact S02 subjects report for a replayed U02 package.
+   This source-facing API always checks the text against its digest."
+  [input]
+  (check-source-text! (:source input) :scalar-shape)
+  (:projection (project-record input)))
+
+(defn verify-local-projection!
+  "Check U05's stored identities and complete ordered report by replaying
+   the same payload and projection rules used by project. Bind the portable
+   source digest and function origin without reading files. Only fresh
+   producer replay can establish correspondence with the source text."
+  [package producer]
+  (let [function-id (get-in package ["core" "functions" 0 "id"])
+        origin (get (origin-table package) function-id)
+        source {:digest (get-in package ["provenance" "sources" 0 "digest"])
+                :function-span (mapv #(parse-long (get origin %)) ["start" "end"])}
+        {:keys [identities views projection]}
+        (project-record {:package package :source source
+                         :checked-core (:checked-core producer)
+                         :verification (:verification producer)
+                         :resolved (get-in producer [:parent-projection :resolved])
+                         :binding-report-digest (:binding-report-digest producer)})]
+    (require! (= identities (:producer-identities producer)) :local-identities {})
+    (require! (= views (select-keys (:binding-producer-tables producer) (keys views)))
+              :local-views {})
+    (require! (and (= (:report projection) (:identity-report producer))
+                   (= (:digest projection) (:identity-report-digest producer)))
+              :local-report {})
+    views))
 
 (defn verify!
   "Rebuild and compare the complete report and canonical bytes from producer

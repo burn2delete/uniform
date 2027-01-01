@@ -2,6 +2,7 @@
   "Joins from authenticated reader and resolver coordinates to the pure
    selector builder. No input to this adapter grants target authority."
   (:require [clojure.string :as str]
+            [uniform.compiler.checked-core-binding-report :as checked-bindings]
             [uniform.compiler.uc01 :as uc01]))
 
 (defn check! [ok reason]
@@ -334,6 +335,9 @@
         identity-rows (into {} (map (juxt #(get % "subject") identity)
                                     (get-in producer [:identity-report "rows"])))
         binding-joins (get-in producer [:binding-report "bindingJoins"])
+        ;; Keep every occurrence. A last-wins map would hide duplicate reads.
+        reads-by-site (group-by #(get % "canonicalNode")
+                                (mapcat #(get % "uses") binding-joins))
         lifetime-scopes (into {} (map (juxt #(get % "id") #(get % "scope"))
                                       (get core "lifetimes")))
         origins (into {} (map (juxt #(get % "site") identity)
@@ -354,8 +358,7 @@
                    projected-syntax-id (get-in coordinates [(:form facts) :projected-syntax-id])
                    identity-row (get identity-rows id)
                    producer-node (get identity-row "node")
-                   read-joins (filterv #(= id (get % "canonicalNode"))
-                                       (mapcat #(get % "uses") binding-joins))
+                   read-joins (get reads-by-site id [])
                    checked-facts (producer-facts facts projected-form-id [:site id])]
                (check! (and (= id (get canonical "id"))
                             (= "site" (get identity-row "class"))
@@ -555,6 +558,20 @@
                       "sourceDigest" (get-in package ["provenance" "sources" 0 "digest"])
                       "sourceId" (get ids "sourceId")}}]
     (validate-wire-package! candidate)
+    ;; Do not trust an internally rehashed table. Replay the C5/C6
+    ;; coordinate projection, including every ordered operand and payload.
+    (let [projection (try
+                       (checked-bindings/verify-local-tables! package producer)
+                       (checked-bindings/project (:binding-producer-tables producer) package)
+                       (catch clojure.lang.ExceptionInfo e
+                         (check! false [:u05-identity-reprojection (:id (ex-data e))]))
+                       (catch Exception _
+                         (check! false :u05-identity-reprojection)))]
+      (check! (and (= (:report projection) binding-report)
+                   (= (:digest projection) (:binding-report-digest producer))
+                   (java.util.Arrays/equals ^bytes (:bytes projection)
+                                            ^bytes (uc01/canonical-bytes binding-report)))
+              :u05-binding-report))
     (check! (= producer-report-keys (set (keys producer-report)))
             :producer-report-shape)
     (let [source-digest (get-in package ["provenance" "sources" 0 "digest"])

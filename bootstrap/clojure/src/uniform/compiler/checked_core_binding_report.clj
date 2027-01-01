@@ -283,34 +283,11 @@
              :actual (select-keys entry [:class :producer-class :producer-index :node :origin])})
   entry)
 
-(defn producer-tables
-  "Validate fresh source/C5/C6 facts and form the typed producer coordinate
-   vector consumed by the S02 BindingReport projector. `identities` is the
-   U03 producer-owned identity table, in its declared deterministic order."
-  [source resolved checked-core verification package identities]
-  (let [{:keys [source-digest c5-artifact producer-core producer-report]}
-        (verify-source-link! source resolved checked-core verification)
-        producer {:checked-core checked-core :verification verification
-                  :resolved resolved :source source}
-        recomputed-identities (checked-core-identity/producer-identities producer)
-        views (checked-core-identity/producer-views producer recomputed-identities)
+(defn- binding-tables
+  [resolved checked-core package identities views link occurrences]
+  (let [{:keys [source-digest c5-artifact producer-core producer-report]} link
         resolution-projection (:resolution-index-projection views)
-        _ (require! (= identities recomputed-identities) :identity-table-replay
-                    {:provided-count (count identities)
-                     :recomputed-count (count recomputed-identities)})
-        function (:function checked-core)
-        source-parameters (:parameters source)
-        checked-parameters (:parameters function)
-        _ (require! (and (= 'choose (:name function))
-                         (= (:function-span source) (:span function))
-                         (= (:digest source) (get-in checked-core [:parents :source])))
-                    :function-source {:source-span (:function-span source)
-                                      :checked-span (:span function)})
-        _ (require! (= (count source-parameters) (count checked-parameters))
-                    :parameter-count {:source (count source-parameters)
-                                      :checked (count checked-parameters)})
-        {:keys [binders locals expression-pairs]}
-        (source-evidence resolved source function)
+        {:keys [binders locals expression-pairs]} occurrences
         _ (require! (and (map? package) (= "uniform.checked-core" (get package "kind"))
                          (= "0.1.0" (get package "schema"))
                          (vector? identities))
@@ -444,9 +421,10 @@
                                    :producer-origin (:producer-origin row)}
                    :source-order (str order) :binding-id binding-id}))
               (map-indexed vector local-expression-rows))
+        uses-by-binding (group-by :binding-id use-rows)
         _ (doseq [[index binder] (map-indexed vector binders)]
             (let [producer-id (:binding-id binder)
-                  associated (filterv #(= producer-id (:binding-id %)) use-rows)]
+                  associated (get uses-by-binding producer-id)]
               (when (seq associated)
                 (require! (= [(:binding-id binder)]
                              (vec (distinct (map #(get-in % [:producer-read :binding-id]) associated))))
@@ -464,6 +442,75 @@
      :bindings binding-rows
      :locals use-rows}))
 
+(defn producer-tables
+  "Validate fresh source/C5/C6 facts and form the typed producer coordinate
+   vector consumed by the S02 BindingReport projector. `identities` is the
+   U03 producer-owned identity table, in its declared deterministic order."
+  [source resolved checked-core verification package identities]
+  (let [link (verify-source-link! source resolved checked-core verification)
+        producer {:checked-core checked-core :verification verification
+                  :resolved resolved :source source}
+        recomputed-identities (checked-core-identity/producer-identities producer)
+        views (checked-core-identity/producer-views producer recomputed-identities)
+        function (:function checked-core)
+        source-parameters (:parameters source)
+        checked-parameters (:parameters function)]
+    (require! (= identities recomputed-identities) :identity-table-replay
+              {:provided-count (count identities)
+               :recomputed-count (count recomputed-identities)})
+    (require! (and (= 'choose (:name function))
+                   (= (:function-span source) (:span function))
+                   (= (:digest source) (get-in checked-core [:parents :source])))
+              :function-source {:source-span (:function-span source)
+                                :checked-span (:span function)})
+    (require! (= (count source-parameters) (count checked-parameters))
+              :parameter-count {:source (count source-parameters)
+                                :checked (count checked-parameters)})
+    (binding-tables resolved checked-core package identities views link
+                    (source-evidence resolved source function))))
+
+(defn- checked-occurrences [function]
+  ;; U05 checks local records without the source file. Read the C6
+  ;; occurrence coordinates after identity and payload validation. Only
+  ;; producer-tables compares these against the independent reader tree.
+  (letfn [(header [row]
+            {:type (type-name (get-in row [:facts :type]) :occurrence)
+             :span (get-in row [:facts :span])})
+          (binder [row]
+            (cond-> (assoc (header row) :name (symbol-name (:name row) :binder))
+              (:init row) (assoc :init (expression (:init row)))))
+          (expression [row]
+            (let [tag (expression-op row)
+                  site (assoc (header row) :tag tag)]
+              (case tag
+                :literal (assoc site :value (:value row))
+                :local (assoc site :name (symbol-name (:name row) :local) :ordinal (:ordinal row))
+                :if (assoc site :test (expression (:test row))
+                           :then (expression (:then row)) :else (expression (:else row)))
+                :let (assoc site :bindings (mapv binder (:bindings row))
+                            :body (expression (:body row)))
+                (reject! :unsupported-expression {:tag tag}))))]
+    {:parameters (mapv binder (:parameters function)) :body (expression (:body function))}))
+
+(defn verify-local-tables!
+  "Reconstruct U05's complete binding tables from the checked tree and
+   resolver using the same coordinate joins as the fresh producer. This
+   makes no statement about source freshness."
+  [package producer]
+  (let [views (checked-core-identity/verify-local-projection! package producer)
+        checked (:checked-core producer)
+        resolved (get-in producer [:parent-projection :resolved])
+        function (:function checked)
+        link {:source-digest (get-in checked [:parents :source])
+              :c5-artifact (:sh06-artifact-id resolved)
+              :producer-core (:artifact-id checked)
+              :producer-report (get-in producer [:verification :id])}
+        occurrences (source-evidence resolved (checked-occurrences function) function)
+        expected (binding-tables resolved checked package (:producer-identities producer)
+                                 views link occurrences)]
+    (require! (= expected (:binding-producer-tables producer)) :local-tables {})
+    true))
+
 (defn project
   "Return a canonical wire BindingReport and its exact bytes/digest.
 
@@ -475,13 +522,14 @@
                  (= (:source-id tables) (get-in package ["integrity" "sourceId"]))
                  (= (:provenance-id tables) (get-in package ["integrity" "provenanceId"])))
             :portable-identity-mismatch {})
-  (let [report
+  (let [uses-by-binding (group-by :binding-id (:locals tables))
+        report
         {"bindingJoins"
          (mapv
           (fn [binding]
             (let [producer-binding (:producer-binding binding)
                   producer-definition (:producer-definition binding)
-                  uses (filterv #(= (:binding-id producer-binding) (:binding-id %)) (:locals tables))]
+                  uses (get uses-by-binding (:binding-id producer-binding) [])]
               {"canonicalBinding" (:canonical-binding binding)
                "definingSite" (:defining-site binding)
                "lifetime" (:lifetime binding)
