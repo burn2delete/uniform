@@ -1,0 +1,6 @@
+(ns reader.example.implicit-jvm
+  (:profile :hosted) (:effects #{}) (:capabilities #{}) (:safety :safe)
+  (:exports [score]))
+
+(defn score [^I64 x]
+  #?(:jvm x :default unavailable))

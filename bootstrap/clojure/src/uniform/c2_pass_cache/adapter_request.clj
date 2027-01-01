@@ -1,6 +1,6 @@
 ;; Semantic C2 pass-cache component loaded by uniform.c2-pass-cache.
 ;; It deliberately evaluates in the facade namespace to retain private test seams.
-(def ^:private adapter-version 2)
+(def ^:private adapter-version 3)
 (def ^:private adapter-input-kind :uniform/c2-source-unit)
 (def ^:private adapter-output-kind
   :uniform/stage0-c2-reader-document-artifact)
@@ -8,11 +8,12 @@
   #{:source-unit :reader-policy :source-snapshot :project-binding
     :compiler-binding :pass-binding :dependency-binding
     :build-effect-binding :capability-binding :facet-binding
-    :profile-binding :target-binding :boundary-binding})
+    :profile-binding :target-binding :reader-selection-binding
+    :boundary-binding})
 
 (def ^:private adapter-pass-contract
   {:pass :c2-reader-cache-adapter
-   :version "2"
+   :version "3"
    :order 2
    :input adapter-input-kind
    :output adapter-output-kind
@@ -33,7 +34,8 @@
   [:source-unit :source-snapshot :reader-policy :project-binding
    :compiler-binding :pass-binding :dependency-binding
    :build-effect-binding :capability-binding :facet-binding
-   :profile-binding :target-binding :boundary-binding])
+   :profile-binding :target-binding :reader-selection-binding
+   :boundary-binding])
 
 (defn- required-validation-ops!
   [ops]

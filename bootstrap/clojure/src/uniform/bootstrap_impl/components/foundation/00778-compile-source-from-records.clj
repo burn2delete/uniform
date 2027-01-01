@@ -7,8 +7,10 @@
                         source-path source-text records)
         module (assoc (:module macro-artifact) :forms (:expanded-forms macro-artifact))
         _ (executable-profile! source-path module (:forms module))
-        _ (validate-module-effects! module)]
-    {:kind :uniform/stage0-hosted-artifact
+        _ (validate-module-effects! module)
+        evidence (p15-s23-confirm-reader-build! source-path source-text)]
+    (merge
+     {:kind :uniform/stage0-hosted-artifact
      :compiler {:owner :clojure-bootstrap
                 :stage :stage0
                 :retirement-objective :replace-with-uniform-self-hosted-compiler}
@@ -18,13 +20,15 @@
      :hosted-execution {:entrypoint 'main
                         :runtime :clojure/jvm
                         :effects (:effects module)
-                        :capabilities (:capabilities module)}}))
+                        :capabilities (:capabilities module)}}
+     evidence)))
 
 (defn compile-source
   [source-path source-text]
-  (compile-source-from-records
-   source-path source-text
-   (read-source-form-records source-path source-text)))
+  (reader-conditionals/with-request source-path nil
+    #(compile-source-from-records
+      source-path source-text
+      (read-source-form-records source-path source-text))))
 
 (defn source-path-policy-fail!
   ([source-path]
@@ -56,8 +60,8 @@
 
 (defn module-file-artifact
   [path]
-  (module-source-artifact path (slurp path)))
+  (module-source-artifact path (read-uniform-source-text path)))
 
 (defn core-file-artifact
   [path]
-  (core-source-artifact path (slurp path)))
+  (core-source-artifact path (read-uniform-source-text path)))

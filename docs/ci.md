@@ -105,6 +105,15 @@ or selector outputs are unavailable or invalid. This covers seven sequential
 watchdogs and the full Bootstrap controls within the hosted job time limit.
 [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits#existing-system-limits).
 
+Every full selection runs the three reader build suites, including full
+runs triggered by changes to CI itself. A narrower selection runs them for
+reader build inputs and examples. On the Node 20 runner, separate processes
+check selected applications, runtime-derived JVM and C artifacts, and
+runtime-derived JavaScript packages. Each has a 2,100-second watchdog.
+With all optional consumers selected, the child watchdogs total 195 minutes.
+The 205-minute hosted limit for `checked-core-runtime` leaves ten minutes
+for setup, cleanup and upload. Each child still fails on its own timeout.
+
 The JVM route applies when an authenticated PR diff contains only regular
 additions or modifications to the enumerated JVM owner, its two dedicated
 Bootstrap adapters, or its pipeline tests. The required `static` check runs

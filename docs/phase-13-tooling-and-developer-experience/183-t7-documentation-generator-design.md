@@ -32,6 +32,10 @@ Inputs include:
 
 ## Requirements
 
+- For [R2](../reader-conditionals.md), use module notes and public
+  definition metadata from the selected forms. Link each definition to
+  its original occurrence and destination. Only publish a common portable
+  signature when the checked matrix establishes that contract.
 - Generated docs MUST identify source hash, compiler version, and package version.
 - Public API docs MUST include type signatures and profile availability when known.
 - Effectful APIs MUST show effects and capabilities.

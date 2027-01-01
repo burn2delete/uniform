@@ -445,9 +445,14 @@
           ;; assembler without the executable-only main entrypoint check.
           ;; C6-C10 owns all scalar semantic admission after source binding.
           raw-plan
-          (if (or application? parameter?)
+          (cond
+            application?
+            (p15-s23-stage2-compiler-plan-from-source
+             (:emitter emitter-rule) source-path source-text nil nil :scalar-ingress)
+            parameter?
             (p15-s23-stage2-compiler-artifact-plan
              (:emitter emitter-rule) source-path source-text)
+            :else
             (p15-s23-c6c10-private-stage2-plan
              (:emitter emitter-rule) source-path source-text raw-module))
           plan

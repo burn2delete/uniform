@@ -26,7 +26,9 @@
     (mapv
      (fn [root-index form-id]
        (let [form (forms-by-id form-id)]
-         {:form (:value form)
+         {:form (if (:reader-selection artifact)
+                  (uniform.reader/rehydrate-ordered-form-tree forms-by-id form-id)
+                  (:value form))
           :kind (:kind form)
           :form-id form-id
           :span (assoc (:span form) :form-index root-index)

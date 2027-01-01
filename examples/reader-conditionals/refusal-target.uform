@@ -1,0 +1,2 @@
+(ns example (:target :js-ts))
+#?(:jvm 1)

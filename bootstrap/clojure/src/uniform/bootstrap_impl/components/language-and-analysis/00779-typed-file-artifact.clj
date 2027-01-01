@@ -2,7 +2,7 @@
 
 (defn typed-file-artifact
   [path]
-  (typed-source-artifact path (slurp path)))
+  (typed-source-artifact path (read-uniform-source-text path)))
 
 (defn safety-file-artifact
   [path]

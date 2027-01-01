@@ -1,0 +1,13 @@
+; Dependency inspection fixture. Only the selected provider reaches module analysis.
+(ns reader.example.codec
+  (:profile :hosted) (:targets #{:jvm :js-ts})
+  (:requires
+    #?([:jvm/v17 _] [example.codec.jvm17 :as impl]
+       [:jvm/v21 _] [example.codec.jvm21 :as impl]
+       :jvm/v22     [example.codec.jvm22 :as impl]
+       :jvm         [example.codec.jvm :as impl]
+       :default     [example.codec.portable :as impl]))
+  #?@(:jvm [(:imports [example.jdk :as system :profile :hosted :boundary :interop])] :default [])
+  (:effects #{}) (:capabilities #{}) (:exports [encode]) (:safety :safe))
+
+(defn encode [^I64 value] (impl/encode value))

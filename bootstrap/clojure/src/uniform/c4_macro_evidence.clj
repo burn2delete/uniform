@@ -42,20 +42,22 @@
   ([module c3-artifact macro-artifact]
    (c4-expansion-input module c3-artifact macro-artifact {}))
   ([module c3-artifact macro-artifact operation-overrides]
-   (let [{:keys [artifact-id-of]}
-         (operations operation-overrides)]
-     {:artifact :uniform/macro-expansion-input
-      :module (:module module)
-      :syntax-root (get-in c3-artifact [:syntax-object-stream 0 :syntax/id])
-      :namespace (:module module)
-      :profile (:profile module)
-      :target (:target module)
-      :macro-environment (artifact-id-of
-                          (:macro-namespace-entries macro-artifact))
-      :build-grants (get-in module [:metadata :build-grants] #{})
-      :hermetic true
-      ;; This is a host watchdog boundary, not a project expansion quota.
-      :host-safeguards {:timeout-ms 5000}})))
+   (let [{:keys [artifact-id-of]} (operations operation-overrides)
+         selection (get-in c3-artifact [:c2-reader-artifact :reader-selection])]
+     (cond->
+       {:artifact :uniform/macro-expansion-input
+        :module (:module module)
+        :syntax-root (get-in c3-artifact [:syntax-object-stream 0 :syntax/id])
+        :namespace (:module module)
+        :profile (:profile module)
+        :target (:target module)
+        :macro-environment (artifact-id-of
+                            (:macro-namespace-entries macro-artifact))
+        :build-grants (get-in module [:metadata :build-grants] #{})
+        :hermetic true
+        ;; This is a host watchdog boundary, not a project expansion quota.
+        :host-safeguards {:timeout-ms 5000}}
+       selection (assoc :reader-selection selection)))))
 
 (defn c4-expanded-syntax-stream
   ([macro-artifact]
@@ -179,7 +181,9 @@
                   :target (:target expansion-input)
                   :profile (:profile expansion-input)
                   :reader-and-namespace-config
-                  (select-keys expansion-input [:module :namespace])
+                  (cond-> (select-keys expansion-input [:module :namespace])
+                    (:reader-selection expansion-input)
+                    (assoc :reader-selection-id (get-in expansion-input [:reader-selection :identity])))
                   :replay-records []
                   :enabled-facets #{}
                   :language-version "stage0"}]

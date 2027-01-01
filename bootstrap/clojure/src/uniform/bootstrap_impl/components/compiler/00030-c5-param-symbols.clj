@@ -78,6 +78,11 @@
   [source-path source-text]
   (c5-call c5/compiler-c5-resolution-source-artifact source-path source-text))
 
+(defn compiler-c5-resolution-selected-records-artifact
+  [source-path source-text active-c2-view c4-artifact]
+  (c5-call c5/compiler-c5-resolution-selected-records-artifact
+           source-path source-text active-c2-view c4-artifact))
+
 (defn compiler-c5-resolution-file-artifact
   [path]
   (c5-call c5/compiler-c5-resolution-file-artifact path))
@@ -92,6 +97,7 @@
    :validate-ns-syntax! validate-ns-syntax!
    :parse-module parse-module
    :module-source-artifact module-source-artifact
+   :module-source-artifact-from-records module-source-artifact-from-records
    :compiler-c4-macro-source-artifact compiler-c4-macro-source-artifact
    :collect-code-symbols collect-code-symbols
    :ns-form? ns-form?
@@ -137,4 +143,6 @@
    :c5-resolution-capability-proof c5-resolution-capability-proof
    :c5-resolution-validate! c5-resolution-validate!
    :compiler-c5-resolution-source-artifact
-   compiler-c5-stage0-legacy-source-artifact})
+   compiler-c5-stage0-legacy-source-artifact
+   :compiler-c5-resolution-selected-records-artifact
+   compiler-c5-resolution-selected-records-artifact})

@@ -90,6 +90,20 @@
         sealed? (reader-pure-text/options? (:reader-options source-unit))
         sealed-data (when sealed? (reader-pure-text/returned-data! verified-result))
         pure? (reader-dispatch/pure-source? source-unit)
+        _ (when (or resource? sealed? pure?)
+            (when-let [conditional
+                       (first (filter #(contains? #{:reader-conditional :reader-splice} (:kind %))
+                                      form-tree))]
+              ;; The closed SH03 extension policies do not yet carry an
+              ;; authenticated R2 selection receipt. Refuse before visiting
+              ;; any branch's tagged literal or dispatching its handler.
+              (c2-reader-fail!
+               "C2-EXTENSION" source-path
+               {:stage :read-source :source-span (:span conditional)
+                :reader-options (:reader-options source-unit)}
+               {:reason :r2-selection-not-authorized
+                :extension-policy (get-in source-unit [:reader-options :extension-policy])
+                :form-id (:form-id conditional)})))
         tags (mapv #(symbol (sh03-reader-codepoints-text!
                              source-path (:tag-codepoints %)))
                    (filter #(= :tagged-literal (:kind %)) form-tree))
@@ -116,6 +130,9 @@
         (let [form (first remaining)
               kind (:kind form)
               child-values (mapv values (:children form))
+              child-kinds (mapv #(get-in forms-by-id [% :kind]) (:children form))
+              conditional-child? (some #{:reader-conditional :reader-splice} child-kinds)
+              splice-child? (some #{:reader-splice} child-kinds)
               _ (when (some nil? (map #(get forms-by-id %) (:children form)))
                   (sh03-reader-boundary-fail!
                    source-path :sh03-reader-form-child-link form {}))
@@ -175,8 +192,32 @@
 
                 :list (apply list child-values)
                 :vector (vec child-values)
-                :map (apply hash-map child-values)
-                :set (set child-values)
+                :map (if (odd? (count child-values))
+                       (if splice-child?
+                         {:kind :map :entries (vec child-values)}
+                         (sh03-reader-boundary-fail!
+                          source-path :sh03-reader-map-parity form
+                          {:child-count (count child-values)}))
+                       (if conditional-child?
+                         {:kind :map :entries (vec child-values)}
+                         (apply hash-map child-values)))
+                :set (if conditional-child?
+                       {:kind :set :entries (vec child-values)}
+                       (set child-values))
+
+                :reader-conditional
+                (if (= 1 (count child-values))
+                  {:kind :reader-conditional :arguments (first child-values)}
+                  (sh03-reader-boundary-fail!
+                   source-path :sh03-reader-conditional-child form
+                   {:child-count (count child-values)}))
+
+                :reader-splice
+                (if (= 1 (count child-values))
+                  {:kind :reader-splice :arguments (first child-values)}
+                  (sh03-reader-boundary-fail!
+                   source-path :sh03-reader-splice-child form
+                   {:child-count (count child-values)}))
 
                 :abbreviation
                 (let [operator ({:quote 'quote

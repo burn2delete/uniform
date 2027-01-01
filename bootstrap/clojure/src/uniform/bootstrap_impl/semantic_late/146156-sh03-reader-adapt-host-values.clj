@@ -52,6 +52,10 @@
         raw
         (= :set-open kind)
         :set
+        (contains? #{:reader-conditional :reader-splice} kind)
+        (if (= :reader-splice kind)
+          :reader-splice-open
+          :reader-conditional-open)
         (= :abbreviation kind)
         (:abbreviation token)
         (= :reader-tag kind)
@@ -71,7 +75,11 @@
         :decoded decoded,
         :source-path source-path,
         :lexeme (if (contains? #{:string :character} kind) decoded raw),
-        :kind (if (= :reader-tag kind) :tag kind),
+        :kind (case kind
+                :reader-conditional :reader-conditional-open
+                :reader-splice :reader-splice-open
+                :reader-tag :tag
+                kind),
         :trivia-before [],
         :source-id source-id,
         :span (sh03-reader-path-span source-path source-id (:span token))}

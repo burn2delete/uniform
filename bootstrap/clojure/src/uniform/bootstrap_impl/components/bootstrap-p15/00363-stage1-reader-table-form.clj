@@ -20,7 +20,8 @@
   (let [diagnostics (:diagnostics table)
         missing (remove #(contains? diagnostics %)
                         [:unexpected-close :unclosed-form :unclosed-string
-                         :unsupported-dispatch :odd-map :missing-table])]
+                         :unsupported-dispatch :odd-map :missing-table
+                         :conditional-pairs :conditional-argument])]
     (when-not (= :uniform-reader-table-v1 (:engine table))
       (stage1-reader-fail! "STAGE1READER006" source-path table
                            {:missing-fields [:engine]}))

@@ -1,0 +1,10 @@
+(ns reader.example.repeated
+  (:profile :hosted) (:target :jvm) (:exports [select])
+  (:effects #{}) (:capabilities #{}) (:safety :safe))
+
+; A repeated operand stays part of the same compound choice.
+(defn select []
+  [#?([[:jvm/v21 _] [:jvm/v21.0 _] :linux] :first
+       :jvm/v22 :later)
+   #?([[:linux :arm64] [:linux :arm64]] :match
+       :default :other)])

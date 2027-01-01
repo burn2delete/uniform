@@ -237,6 +237,10 @@
                 :revision-status :development-unadmitted
                 :effects :not-checked))
      provenance)
+   provenance
+   (merge provenance
+          (or (:reader-build shared-packet)
+              (select-keys plan [:reader-selection :portable-api])))
    provenance-hash
    (str
     "sha256:"

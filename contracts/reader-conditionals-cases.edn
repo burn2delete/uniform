@@ -1,0 +1,1248 @@
+{:schema-version 1
+ :registry-revision "uniform.platforms/1"
+ :descriptors
+ {:jvm-11 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "11" :linux nil :arm64 nil} :locked? true}
+  :jvm-17 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "17" :linux nil :arm64 nil} :locked? true}
+  :jvm-20 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "20" :linux nil :arm64 nil} :locked? true}
+  :jvm-20.9 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+             :platforms {:jvm "20.9" :linux nil :arm64 nil} :locked? true}
+  :jvm-20.10 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+              :platforms {:jvm "20.10.0" :linux nil :arm64 nil} :locked? true}
+  :jvm-20.10-normalized {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                         :platforms {:jvm "20.10" :linux nil :arm64 nil} :locked? true}
+  :jvm-21 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "21.0.0" :linux nil :arm64 nil} :locked? true}
+  :jvm-21.1 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+             :platforms {:jvm "21.1" :linux nil :arm64 nil} :locked? true}
+  :jvm-22 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "22" :linux nil :arm64 nil} :locked? true}
+  :jvm-23 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+           :platforms {:jvm "23" :linux nil :arm64 nil} :locked? true}
+  :jvm-8 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+          :platforms {:jvm "8" :linux nil :arm64 nil} :locked? true}
+  :jvm-no-version {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                   :platforms {:jvm nil :linux nil :arm64 nil} :locked? true}
+  :jvm-linux-arm64-20 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                       :platforms {:jvm "20" :linux nil :arm64 nil} :locked? true}
+  :jvm-linux-arm64-no-version {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                               :platforms {:jvm nil :linux nil :arm64 nil} :locked? true}
+  :jvm-linux-x86-64-20 {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "20" :linux nil :x86-64 nil} :locked? true}
+  :js-ts-linux-arm64-node {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+                           :platforms {:js-ts nil :node "20.20.2" :linux nil :arm64 nil}
+                           :locked? true}
+  :js-ts-linux-arm64-bun {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+                          :platforms {:js-ts nil :bun "1.2.0" :linux nil :arm64 nil}
+                          :locked? true}
+  :js-ts-macos-arm64-node {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+                           :platforms {:js-ts nil :node "20.20.2" :macos nil :arm64 nil}
+                           :locked? true}
+  :js-ts-linux-x86-64-deno {:schema-version 1 :registry "uniform.platforms/1" :target :js-ts
+                            :platforms {:js-ts nil :deno "2.0.0" :linux nil :x86-64 nil}
+                            :locked? true}
+  :jvm-unlocked {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                 :platforms {:jvm "21" :linux nil} :locked? false}
+  :jvm-wrong-registry {:schema-version 1 :registry "uniform.platforms/2" :target :jvm
+                       :platforms {:jvm "21" :linux nil} :locked? true}
+  :jvm-bad-version {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                    :platforms {:jvm "21.x" :linux nil} :locked? true}
+  :jvm-two-targets {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                    :platforms {:jvm "21" :linux nil :macos nil} :locked? true}
+  :jvm-with-build-host {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "21" :linux nil} :locked? true
+                        :build-host :macos}
+  :jvm-unknown-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                         :platforms {:jvm "21" :cuda nil} :locked? true}
+  :unknown-target {:schema-version 1 :registry "uniform.platforms/1" :target :cuda
+                   :platforms {:cuda nil} :locked? true}
+  :non-keyword-target {:schema-version 1 :registry "uniform.platforms/1" :target "jvm"
+                       :platforms {:jvm "21"} :locked? true}
+  :version-as-target {:schema-version 1 :registry "uniform.platforms/1" :target :jvm/v21
+                      :platforms {:jvm "21"} :locked? true}
+  :version-as-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "21" :linux/v5 nil} :locked? true}
+  :nonkeyword-platform {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                        :platforms {:jvm "21" "linux" nil} :locked? true}
+  :nonstring-version {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                      :platforms {:jvm 21} :locked? true}
+  :missing-destination-fact {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                             :platforms {:linux nil} :locked? true}
+  :non-target-dimension {:schema-version 1 :registry "uniform.platforms/1" :target :linux
+                         :platforms {:linux nil} :locked? true}
+  :registry-before-lock {:schema-version 1 :registry "uniform.platforms/2" :target :jvm
+                         :platforms {:jvm nil} :locked? false}
+  :unrelated-backend-fact {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                           :platforms {:jvm nil :js-ts nil} :locked? true}
+  :unsupported-target {:schema-version 1 :registry "uniform.platforms/1" :target :wasm
+                       :platforms {:wasm "1"} :locked? true}}
+
+ :registry-cases
+ [{:id "registry-closed-top-level-record"
+   :mutation [:set [:unexpected] true]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-revision"
+   :mutation [:set [:revision] ""]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-platform-map"
+   :mutation [:set [:platforms] {}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-requires-nonempty-backend-map"
+   :mutation [:set [:backends] {}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-platform-names-are-unqualified"
+   :mutation [:set [:platforms :example/os] {:dimension :os :scheme :decimal}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-default-is-not-a-platform-name"
+   :mutation [:set [:platforms :default] {:dimension :platform :scheme :decimal}]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-platform-record-is-closed"
+   :mutation [:set [:platforms :jvm :label] "JVM"]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-record-is-closed"
+   :mutation [:set [:backends :jvm :description] "extra"]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-selector-must-be-registered"
+   :mutation [:include [:backends :jvm :selectors] :unregistered]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-platforms-are-subset-of-selectors"
+   :mutation [:exclude [:backends :jvm :selectors] :linux]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-includes-its-target-selector"
+   :mutation [:exclude [:backends :jvm :selectors] :jvm]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-includes-its-target-platform"
+   :mutation [:exclude [:backends :jvm :platforms] :jvm]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "registry-backend-platforms-exclude-other-targets"
+   :mutation [:include [:backends :jvm :platforms] :js-ts]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}]
+
+ :version-cases
+ [{:id "version-normalizes-trailing-zeroes" :input "20.10.0"
+   :expect {:status :accepted :normalized "20.10"}}
+  {:id "version-normalizes-leading-zeroes" :input "00020.00010.000"
+   :expect {:status :accepted :normalized "20.10"}}
+  {:id "version-single-zero" :input "0.0.0"
+   :expect {:status :accepted :normalized "0"}}
+  {:id "version-arbitrary-magnitude"
+   :input "999999999999999999999999999999999999999999999999.10.0"
+   :expect {:status :accepted
+            :normalized "999999999999999999999999999999999999999999999999.10"}}
+  {:id "version-components-compare-numerically" :left "20.9" :right "20.10"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-arbitrary-magnitude-components-compare-numerically"
+   :left "18446744073709551616.9" :right "18446744073709551616.10"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-arbitrary-magnitude-components-order-by-length"
+   :left "999999999999999999999999999999999999999999999999.0"
+   :right "1000000000000000000000000000000000000000000000000.0"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-trailing-zeroes-compare-equal" :left "20.10" :right "20.10.0"
+   :expect {:status :accepted :comparison 0}}
+  {:id "version-compare-major-before-minor" :left "20.99" :right "21"
+   :expect {:status :accepted :comparison -1}}
+  {:id "version-rejects-empty" :input ""
+   :expect {:status :rejected :id "RC-VERSION"}}
+  {:id "version-rejects-empty-component" :input "20..10"
+   :expect {:status :rejected :id "RC-VERSION"}}
+  {:id "version-rejects-sign" :input "-1.0"
+   :expect {:status :rejected :id "RC-VERSION"}}
+  {:id "version-rejects-prerelease" :input "20.10-rc1"
+   :expect {:status :rejected :id "RC-VERSION"}}]
+
+ :descriptor-cases
+ [{:id "descriptor-reproducible-lock-is-required" :descriptor :jvm-unlocked
+   :mode :reproducible :expect {:status :rejected :id "RC-UNLOCKED"}}
+  {:id "descriptor-local-unlocked-is-allowed" :descriptor :jvm-unlocked
+   :mode :local :expect {:status :accepted :target :jvm :locked? false}}
+  {:id "descriptor-normalizes-numeric-version" :descriptor :jvm-20.10
+   :mode :reproducible :expect {:status :accepted :version "20.10"}}
+  {:id "descriptor-rejects-unknown-registry-revision" :descriptor :jvm-wrong-registry
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-malformed-version" :descriptor :jvm-bad-version
+   :mode :reproducible :expect {:status :rejected :id "RC-VERSION"}}
+  {:id "descriptor-rejects-two-target-dimensions" :descriptor :jvm-two-targets
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-keeps-compiler-host-outside-destination"
+   :descriptor :jvm-with-build-host :mode :reproducible
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-unknown-platform" :descriptor :jvm-unknown-platform
+   :mode :reproducible :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "descriptor-rejects-unknown-target" :descriptor :unknown-target
+   :mode :reproducible :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "descriptor-rejects-non-keyword-target" :descriptor :non-keyword-target
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-version-as-target" :descriptor :version-as-target
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-version-as-platform" :descriptor :version-as-platform
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-nonkeyword-platform" :descriptor :nonkeyword-platform
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-nonstring-version" :descriptor :nonstring-version
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-missing-destination-fact" :descriptor :missing-destination-fact
+   :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}
+  {:id "descriptor-rejects-non-target-dimension" :descriptor :non-target-dimension
+   :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}
+  {:id "descriptor-rejects-registry-before-lock" :descriptor :registry-before-lock
+   :mode :reproducible :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "descriptor-rejects-unrelated-backend-fact" :descriptor :unrelated-backend-fact
+   :mode :reproducible :expect {:status :rejected :id "RC-UNSUPPORTED"}}
+  {:id "descriptor-rejects-known-target-without-backend" :descriptor :unsupported-target
+   :mode :reproducible :expect {:status :rejected :id "RC-TARGET"}}]
+
+ :destination-set-cases
+ [{:id "locked-destination-matrix-begins-with-requested-product"
+   :requested-target :jvm :destinations [:jvm-21 :js-ts-linux-arm64-node]
+   :expect {:status :accepted :targets [:jvm :js-ts]}}
+  {:id "destination-matrix-rejects-empty-vector"
+   :requested-target :jvm :destinations []
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}
+  {:id "destination-matrix-rejects-first-target-mismatch"
+   :requested-target :jvm :destinations [:js-ts-linux-arm64-node :jvm-21]
+   :expect {:status :rejected :id "RC-TARGET"}}
+  {:id "destination-matrix-rejects-unlocked-entry"
+   :requested-target :jvm :destinations [:jvm-unlocked]
+   :expect {:status :rejected :id "RC-UNLOCKED"}}
+  {:id "destination-matrix-rejects-normalized-duplicate"
+   :requested-target :jvm :destinations [:jvm-20.10 :jvm-20.10-normalized]
+   :expect {:status :rejected :id "RC-DESCRIPTOR"}}]
+
+ :selection-cases
+ [{:id "jvm-11-selects-bare-platform" :descriptor :jvm-11 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 0 :value :legacy}}
+  {:id "jvm-17-selects-v17-catch-all" :descriptor :jvm-17 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 1 :value :compatible}}
+  {:id "jvm-20-selects-v17-catch-all" :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 1 :value :compatible}}
+  {:id "jvm-21-selects-v21-catch-all" :descriptor :jvm-21 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 2 :value :modern}}
+  {:id "jvm-22-exact-beats-catch-alls" :descriptor :jvm-22 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 3 :value :exact}}
+  {:id "jvm-23-selects-highest-eligible-catch-all" :descriptor :jvm-23 :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector [:jvm/v21 _]} {:selector :jvm/v22}
+              {:selector :default}]
+   :values [:legacy :compatible :modern :exact :portable]
+   :expect {:status :accepted :index 2 :value :modern}}
+  {:id "local-selection-permits-inferred-unlocked-descriptor"
+   :descriptor :jvm-unlocked :mode :local
+   :branches [{:selector :jvm} {:selector :default}]
+   :values [:local-jvm :portable]
+   :expect {:status :accepted :index 0 :value :local-jvm}}
+  {:id "exact-and-wildcard-at-same-version-exact-wins"
+   :descriptor :jvm-21 :mode :reproducible
+   :branches [{:selector [:jvm/v21 _]} {:selector :jvm/v21}
+              {:selector :jvm} {:selector :default}]
+   :values [:catch-all :exact :legacy :portable]
+   :expect {:status :accepted :index 1 :value :exact}}
+  {:id "catch-all-at-exact-boundary-applies-after-exact-version"
+   :descriptor :jvm-21.1 :mode :reproducible
+   :branches [{:selector [:jvm/v21 _]} {:selector :jvm/v21}
+              {:selector :jvm} {:selector :default}]
+   :values [:catch-all :exact :legacy :portable]
+   :expect {:status :accepted :index 0 :value :catch-all}}
+  {:id "numeric-version-ordering-20-9-before-20-10"
+   :descriptor :jvm-20.10 :mode :reproducible
+   :branches [{:selector [:jvm/v20.9 _]} {:selector [:jvm/v20.10 _]}
+              {:selector :default}]
+   :values [:older :newer :portable]
+   :expect {:status :accepted :index 1 :value :newer}}
+  {:id "numeric-version-ordering-20-9-still-selects-older"
+   :descriptor :jvm-20.9 :mode :reproducible
+   :branches [{:selector [:jvm/v20.9 _]} {:selector [:jvm/v20.10 _]}
+              {:selector :default}]
+   :values [:older :newer :portable]
+   :expect {:status :accepted :index 0 :value :older}}
+  {:id "version-normalization-selects-20-10"
+   :descriptor :jvm-20.10 :mode :reproducible
+   :branches [{:selector [:jvm/v20.10.0 _]} {:selector [:jvm/v20.9 _]}
+              {:selector :default}]
+   :values [:newer :older :portable]
+   :expect {:status :accepted :index 0 :value :newer}}
+  {:id "compound-and-macos-arm64"
+   :descriptor :js-ts-macos-arm64-node :mode :reproducible
+   :branches [{:selector [:macos :arm64]} {:selector :default}]
+   :values [:macos-arm64 :portable]
+   :expect {:status :accepted :index 0 :value :macos-arm64}}
+  {:id "compound-and-jvm-version-linux"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[:jvm/v17 _] :linux]}
+              {:selector :default}]
+   :values [:jvm17-plus-linux :portable]
+   :expect {:status :accepted :index 0 :value :jvm17-plus-linux}}
+  {:id "compound-or-node-bun-deno"
+   :descriptor :js-ts-linux-arm64-bun :mode :reproducible
+   :branches [{:selector [[:node] [:bun] [:deno]]} {:selector :default}]
+   :values [:js-runtime :portable]
+   :expect {:status :accepted :index 0 :value :js-runtime}}
+  {:id "compound-or-of-platform-conjunctions"
+   :descriptor :jvm-linux-x86-64-20 :mode :reproducible
+   :branches [{:selector [[:macos :arm64] [:linux :x86-64]]}
+              {:selector :default}]
+   :values [:linux-x86 :portable]
+   :expect {:status :accepted :index 0 :value :linux-x86}}
+  {:id "nested-or-of-conjunctions-including-wildcard"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[[:jvm/v17 _] :linux] [:macos :arm64]]}
+              {:selector :default}]
+   :values [:linux-or-macos :portable]
+   :expect {:status :accepted :index 0 :value :linux-or-macos}}
+  {:id "node-and-js-target-grouping-node-group-keeps-first-position"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :branches [{:selector :node/v18} {:selector :js-ts}
+              {:selector [:node/v20 _]} {:selector :default}]
+   :values [:node18 :js-target :node20 :portable]
+   :expect {:status :accepted :index 2 :value :node20}}
+  {:id "node-and-js-target-source-order-after-reordering"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :branches [{:selector :js-ts} {:selector :node/v18}
+              {:selector [:node/v20 _]} {:selector :default}]
+   :values [:js-target :node18 :node20 :portable]
+   :expect {:status :accepted :index 0 :value :js-target}}
+  {:id "compound-wildcard-and-platform-fails-before-fallback-on-missing-version"
+   :descriptor :jvm-linux-arm64-no-version :mode :reproducible
+   :branches [{:selector [[:jvm/v17 _] :linux] :span {:start 31 :end 55}}
+              {:selector :default}]
+   :values [:jvm17-plus-linux :portable]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 0
+            :selector [[:jvm/v17 _] :linux]
+            :source-span {:start 31 :end 55} :platform :jvm
+            :descriptor {:schema-version 1 :registry "uniform.platforms/1" :target :jvm
+                         :platforms {:jvm nil :linux nil :arm64 nil} :locked? true}}}
+  {:id "compound-missing-exact-version-identifies-platform"
+   :descriptor :jvm-linux-arm64-no-version :mode :reproducible
+   :branches [{:selector [[:macos] [:linux :jvm/v22]] :span {:start 11 :end 37}}
+              {:selector :default}]
+   :values [:conditional :portable]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 0
+            :selector [[:macos] [:linux :jvm/v22]]
+            :source-span {:start 11 :end 37} :platform :jvm}}
+  {:id "and-short-circuits-before-unvisited-missing-version"
+   :descriptor :jvm-linux-arm64-no-version :mode :reproducible
+   :branches [{:selector [:macos [:jvm/v17 _]]} {:selector :default}]
+   :values [:macos-jvm17 :portable]
+   :expect {:status :accepted :index 1 :value :portable}}
+  {:id "or-short-circuits-before-unvisited-missing-version"
+   :descriptor :jvm-linux-arm64-no-version :mode :reproducible
+   :branches [{:selector [[:linux] [[:jvm/v17 _]]]} {:selector :default}]
+   :values [:linux-or-jvm17 :portable]
+   :expect {:status :accepted :index 0 :value :linux-or-jvm17}}
+  {:id "simple-group-at-first-occurrence-precedes-later-compound"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector :jvm/v22} {:selector [:linux :arm64]}
+              {:selector :jvm} {:selector :default}]
+   :values [:exact22 :linux-arm64 :legacy :portable]
+   :expect {:status :accepted :index 2 :value :legacy}}
+  {:id "different-platform-groups-preserve-first-occurrence-order"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector :linux} {:selector :jvm} {:selector :default}]
+   :values [:linux :jvm :portable]
+   :expect {:status :accepted :index 0 :value :linux}}
+  {:id "versioned-platform-absent-does-not-require-version"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:node/v20 _]} {:selector :default}]
+   :values [:node20 :portable]
+   :expect {:status :accepted :index 1 :value :portable}}
+  {:id "versioned-platform-present-without-version-errors-before-bare"
+   :descriptor :jvm-no-version :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _]}
+              {:selector :default}]
+   :values [:legacy :compatible :portable]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 1}}
+  {:id "missing-version-points-to-first-versioned-selector-in-group"
+   :descriptor :jvm-no-version :mode :reproducible
+   :branches [{:selector :jvm} {:selector [:jvm/v17 _] :span {:start 19 :end 31}}
+              {:selector :linux} {:selector :jvm/v22 :span {:start 51 :end 59}}]
+   :values [:legacy :compatible :linux :exact]
+   :expect {:status :rejected :id "RC-MISSING-VERSION" :index 1
+            :selector [:jvm/v17 _] :source-span {:start 19 :end 31} :platform :jvm}}
+  {:id "unknown-platform-is-rejected" :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :cuda} {:selector :default}]
+   :values [:cuda :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-bare-before-nested-default"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:cuda :default]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-conjunct-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:wasm :cuda]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-alternative-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:wasm] [:cuda]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "invalid-alternative-version-before-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:wasm] [:jvm/v2.]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "valid-compound-still-checks-all-backend-support"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:jvm] [:wasm]]}] :values [:invalid]
+   :expect {:status :rejected :id "RC-UNSUPPORTED" :index 0}}
+  {:id "registered-but-unsupported-platform-is-rejected"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :wasm} {:selector :default}]
+   :values [:wasm :portable]
+   :expect {:status :rejected :id "RC-UNSUPPORTED" :index 0}}
+  {:id "no-match-without-default-is-rejected" :descriptor :jvm-8
+   :mode :reproducible :branches [{:selector :node}] :values [:node]
+   :expect {:status :rejected :id "RC-NO-MATCH"}}
+  {:id "default-is-selected-after-no-match" :descriptor :jvm-8
+   :mode :reproducible :branches [{:selector :node} {:selector :default}]
+   :values [:node :portable]
+   :expect {:status :accepted :index 1 :value :portable}}
+  {:id "default-alone-is-valid-and-selected"
+   :descriptor :jvm-8 :mode :reproducible
+   :branches [{:selector :default}] :values [:portable]
+   :expect {:status :accepted :index 0 :value :portable}}
+  {:id "default-before-next-unknown"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :default} {:selector :unknown}]
+   :values [:early :invalid]
+   :expect {:status :rejected :id "RC-DEFAULT" :index 0}}
+  {:id "repeated-default-first-is-not-final"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default} {:selector :default}]
+   :values [:good :early :second]
+   :expect {:status :rejected :id "RC-DEFAULT" :index 1}}
+  {:id "duplicate-before-next-unknown"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v21} {:selector :jvm/v21.0} {:selector :unknown}]
+   :values [:first :same :invalid]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "duplicate-before-later-default-misplacement"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :jvm} {:selector :default} {:selector :js-ts}]
+   :values [:first :same :early :valid]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "default-must-be-last-even-when-earlier-branch-matches"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default} {:selector :node}]
+   :values [:jvm :portable :node]
+   :expect {:status :rejected :id "RC-DEFAULT"}}
+  {:id "empty-branch-sequence-is-rejected" :descriptor :jvm-20
+   :mode :reproducible :branches [] :values []
+   :expect {:status :rejected :id "RC-PAIRS"}}
+  {:id "duplicate-bare-selector-is-rejected" :descriptor :jvm-20
+   :mode :reproducible
+   :branches [{:selector :jvm} {:selector :jvm} {:selector :default}]
+   :values [:first :second :portable]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "normalized-duplicate-catch-all-is-rejected" :descriptor :jvm-20
+   :mode :reproducible
+   :branches [{:selector [:jvm/v20.10 _]}
+              {:selector [:jvm/v20.10.0 _]} {:selector :default}]
+   :values [:first :second :portable]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "normalized-duplicate-exact-is-rejected" :descriptor :jvm-20
+   :mode :reproducible
+   :branches [{:selector :jvm/v20.10} {:selector :jvm/v20.10.0}
+              {:selector :default}]
+   :values [:first :second :portable]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "exact-and-wildcard-at-same-version-are-not-duplicates"
+   :descriptor :jvm-21 :mode :reproducible
+   :branches [{:selector [:jvm/v21 _]} {:selector :jvm/v21}
+              {:selector :default}]
+   :values [:wildcard :exact :portable]
+   :expect {:status :accepted :index 1 :value :exact}}
+  {:id "invalid-negation-keyword-is-unknown" :descriptor :jvm-20
+   :mode :reproducible :branches [{:selector :not} {:selector :default}]
+   :values [:negated :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "invalid-executable-predicate-is-rejected" :descriptor :jvm-20
+   :mode :reproducible :branches [{:selector (fn [x] x)} {:selector :default}]
+   :values [:predicate :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "mixed-and-or-vector-is-rejected" :descriptor :js-ts-linux-arm64-node
+   :mode :reproducible :branches [{:selector [[:node] :linux]}
+                                  {:selector :default}]
+   :values [:mixed :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "unknown-namespaced-platform-precedes-malformed-version"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :cuda/v20.x} {:selector :default}]
+   :values [:unknown :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "unknown-namespaced-wildcard-platform-precedes-malformed-version"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:cuda/v20.x _]} {:selector :default}]
+   :values [:unknown :portable]
+   :expect {:status :rejected :id "RC-UNKNOWN" :index 0}}
+  {:id "namespaced-selector-without-v-prefix-is-selector-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/release} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "exact-selector-empty-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "exact-selector-malformed-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm/v20.x} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "wildcard-empty-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:jvm/v _]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "wildcard-malformed-version-is-version-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [:jvm/v20.x _]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "compound-malformed-version-is-version-error"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[:jvm/v20.x _] :linux]} {:selector :default}]
+   :values [:malformed :portable]
+   :expect {:status :rejected :id "RC-VERSION" :index 0}}
+  {:id "mixed-vector-precedes-malformed-wildcard-version"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [[:jvm/v20.x _] [:linux]]} {:selector :default}]
+   :values [:mixed :portable]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "nested-default-is-selector-error"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector [[:default]]} {:selector :default}]
+   :values [:nested-default :fallback]
+   :expect {:status :rejected :id "RC-SELECTOR" :index 0}}
+  {:id "repeated-operands-in-compound-are-preserved"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :linux]} {:selector :default}]
+   :values [:repeated-linux :fallback]
+   :expect {:status :accepted :index 0 :value :repeated-linux}}
+  {:id "duplicate-whole-compound-selector-is-rejected"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :arm64]} {:selector [:linux :arm64]}
+              {:selector :default}]
+   :values [:first :second :fallback]
+   :expect {:status :rejected :id "RC-DUPLICATE" :index 1}}
+  {:id "earlier-compound-beats-later-matching-simple-group"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :branches [{:selector [:linux :arm64]} {:selector :jvm}
+              {:selector :default}]
+   :values [:compound :simple :fallback]
+   :expect {:status :accepted :index 0 :value :compound}}]
+
+ :permutation-properties
+ [{:id "all-jvm-simple-selector-permutations"
+   :descriptor-prefix {:schema-version 1 :registry "uniform.platforms/1"
+                       :target :jvm :locked? true}
+   :platforms {:linux nil :arm64 nil}
+   :selectors [{:selector [:jvm/v21 _] :value :modern}
+               {:selector :jvm/v22 :value :exact}
+               {:selector [:jvm/v17 _] :value :compatible}
+               {:selector :jvm :value :legacy}]
+   :requested-versions ["11" "17" "20" "21" "22" "23"]
+   :expected-by-version {"11" :legacy "17" :compatible "20" :compatible
+                         "21" :modern "22" :exact "23" :modern}
+   :permutation-count 24}
+  {:id "all-jvm-permutations-with-same-version-exact-and-wildcard"
+   :descriptor-prefix {:schema-version 1 :registry "uniform.platforms/1"
+                       :target :jvm :locked? true}
+   :platforms {:linux nil :arm64 nil}
+   :selectors [{:selector [:jvm/v21 _] :value :modern}
+               {:selector :jvm/v21 :value :exact}
+               {:selector [:jvm/v17 _] :value :compatible}
+               {:selector :jvm :value :legacy}]
+   :requested-versions ["11" "17" "20" "21" "21.1" "22" "23"]
+   :expected-by-version {"11" :legacy "17" :compatible "20" :compatible
+                         "21" :exact "21.1" :modern "22" :modern "23" :modern}
+   :permutation-count 24}]
+
+ :configuration-cases
+ [{:id "same-source-selects-by-destination-not-compiler-host"
+   :descriptors [:jvm-21 :js-ts-linux-arm64-node]
+   :branches [{:selector :jvm} {:selector :node} {:selector :default}]
+   :values [:jvm :node :portable]
+   :expect [:jvm :node]}]
+
+ :splice-cases
+ [{:id "non-empty-splice-preserves-selected-order"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :branches [{:selector :node} {:selector :default}]
+   :values [[:first :second :third] []]
+   :expect {:status :accepted :forms [:first :second :third]}}
+  {:id "empty-splice-is-valid"
+   :descriptor :js-ts-linux-arm64-bun :mode :reproducible
+   :branches [{:selector :node} {:selector :default}]
+   :values [[:node-only] []]
+   :expect {:status :accepted :forms []}}
+  {:id "splice-rejects-scalar-selected-value"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default}]
+   :values [:single-form []]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "splice-rejects-scalar-unselected-value"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector :jvm} {:selector :default}]
+   :values [[:ok] :single-form]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "incomplete-splice-pair-before-nonliteral-selector"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector (probe)} {}]
+   :values [[] []]
+   :expect {:status :rejected :id "RC-PAIRS"}}
+  {:id "splice-selector-literal-precedes-next-payload"
+   :descriptor :jvm-20 :mode :reproducible
+   :branches [{:selector (probe)} {:selector :jvm}]
+   :values [[] 7]
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "splice-no-match-is-a-selection-error"
+   :descriptor :jvm-8 :mode :reproducible
+   :branches [{:selector :node}] :values [[:node-only]]
+   :expect {:status :rejected :id "RC-NO-MATCH"}}]
+
+ :tree-cases
+ [{:id "inactive-semantic-payload-is-not-selected"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional
+          :branches [{:selector :js-ts
+                      :value {:kind :semantic-error :name :inactive-unresolved}}
+                     {:selector :jvm :value {:kind :form :value :active-jvm}}
+                     {:selector :default
+                      :value {:kind :semantic-error :name :inactive-default}}]}
+   :expect {:status :accepted :tree {:kind :form :value :active-jvm}}}
+  {:id "nested-conditional-selection-is-recursive"
+   :descriptor :jvm-linux-arm64-20 :mode :reproducible
+   :tree {:kind :conditional
+          :branches [{:selector :jvm
+                      :value {:kind :conditional
+                              :branches [{:selector [:jvm/v21 _]
+                                          :value {:kind :form :value :modern}}
+                                         {:selector :default
+                                          :value {:kind :form :value :legacy}}]}}
+                     {:selector :default :value {:kind :form :value :portable}}]}
+   :expect {:status :accepted :tree {:kind :form :value :legacy}}}
+  {:id "inactive-nested-condition-is-not-matched"
+   :descriptor :jvm-no-version :mode :reproducible
+   :tree {:kind :conditional
+          :branches [{:selector :js-ts
+                      :value {:kind :conditional
+                              :branches [{:selector [:jvm/v21 _]
+                                          :value {:kind :form :value :unreachable}}
+                                         {:selector :default
+                                          :value {:kind :form :value :unreachable-default}}]}}
+                     {:selector :jvm :value {:kind :form :value :active}}
+                     {:selector :default :value {:kind :form :value :portable}}]}
+   :expect {:status :accepted :tree {:kind :form :value :active}}}
+  {:id "malformed-selector-in-inactive-nested-branch-is-rejected"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional
+          :branches [{:selector :js-ts
+                      :value {:kind :conditional
+                              :branches [{:selector :not
+                                          :span {:start 50 :end 54}
+                                          :value {:kind :form :value :unreachable}}
+                                         {:selector :default
+                                          :value {:kind :form :value :unreachable-default}}]}}
+                     {:selector :jvm :value {:kind :form :value :active}}
+                     {:selector :default :value {:kind :form :value :portable}}]}
+   :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "quoted-conditional-is-selected-before-quote"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :quote
+          :datum {:kind :conditional
+                  :branches [{:selector :jvm :value {:kind :form :value :jvm-datum}}
+                             {:selector :js-ts :value {:kind :form :value :js-datum}}
+                             {:selector :default :value {:kind :form :value :portable}}]}}
+   :expect {:status :accepted :tree {:kind :quote
+                                     :datum {:kind :form :value :jvm-datum}}}}
+  {:id "quoted-set-preserves-equal-members-after-selection"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'#{#?(:jvm :same :js-ts :left) #?(:jvm :same :js-ts :right)}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [{:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :left}]}
+                          {:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :right}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
+  {:id "quoted-set-preserves-equal-members-after-splicing"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'#{:same #?@(:jvm [:same] :default [])}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [:same {:kind :splice
+                                 :branches [{:selector :jvm :value [:same]}
+                                            {:selector :default :value []}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
+  {:id "quoted-set-ignores-dormant-equal-members"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :source "'#{#?(:jvm :same :js-ts :left) #?(:jvm :same :js-ts :right)}"
+   :tree {:kind :quote
+          :datum {:kind :set
+                  :forms [{:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :left}]}
+                          {:kind :conditional
+                           :branches [{:selector :jvm :value :same}
+                                      {:selector :js-ts :value :right}]}]}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:left :right]}}}}
+  {:id "equal-members-await-ordinary-evaluation-checks"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#{:same #?(:jvm :same)}"
+   :tree {:kind :set
+          :forms [:same {:kind :conditional :branches [{:selector :jvm :value :same}]}]}
+   :expect {:status :accepted
+            :tree {:kind :set :forms [:same :same]}}}
+  {:id "edn-set-projection-retains-equal-selected-members"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :quote
+          :datum #{:same {:kind :conditional :branches [{:selector :jvm :value :same}]}}}
+   :expect {:status :accepted
+            :tree {:kind :quote :datum {:kind :set :forms [:same :same]}}}}
+  {:id "splice-at-many-form-position-preserves-order"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :forms [{:kind :form :value :before}
+           {:kind :splice
+            :branches [{:selector :node
+                        :value [{:kind :form :value :a}
+                                {:kind :conditional
+                                 :branches [{:selector :node
+                                             :value {:kind :form :value :nested}}
+                                            {:selector :default
+                                             :value {:kind :form :value :nested-default}}]}
+                                {:kind :form :value :b}]}
+                       {:selector :default :value []}]}
+           {:kind :form :value :after}]
+   :expect {:status :accepted
+            :forms [{:kind :form :value :before}
+                    {:kind :form :value :a}
+                    {:kind :form :value :nested}
+                    {:kind :form :value :b}
+                    {:kind :form :value :after}]}}
+  {:id "map-parity-is-valid-after-one-form-splice"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :tree {:kind :map
+          :forms [{:kind :form :value :key}
+                  {:kind :splice
+                   :branches [{:selector :node :value [{:kind :form :value :value}]}
+                              {:selector :default :value []}]}]}
+   :expect {:status :accepted
+            :tree {:kind :map
+                   :forms [{:kind :form :value :key}
+                           {:kind :form :value :value}]}}}
+  {:id "map-parity-is-checked-after-splice"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :tree {:kind :map
+          :forms [{:kind :form :value :key}
+                  {:kind :splice
+                   :branches [{:selector :node
+                               :value [{:kind :form :value :value}
+                                       {:kind :form :value :extra}]}
+                              {:selector :default :value []}]}]}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "map-parity-is-checked-without-splices"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :map :forms [{:kind :form :value :key}]}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "binding-vector-structure-is-checked-after-splice"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :tree {:kind :binding-vector
+          :forms [{:kind :binding :name binding}
+                  {:kind :splice
+                   :branches [{:selector :node
+                               :value [{:kind :form :value :init}]}
+                              {:selector :default :value []}]}]}
+   :expect {:status :accepted
+            :tree {:kind :binding-vector
+                   :forms [{:kind :binding :name binding}
+                           {:kind :form :value :init}]}}}
+  {:id "binding-vector-invalid-pattern-after-selection-is-rejected"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :tree {:kind :binding-vector
+          :forms [{:kind :form :value :literal}
+                  {:kind :form :value :init}]}
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "binding-vector-allows-destructuring"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :binding-vector
+          :forms [{:kind :vector :forms [a]} [1] {:kind :map :forms [b :b]} data]}
+   :expect {:status :accepted
+            :tree {:kind :binding-vector
+                   :forms [{:kind :vector :forms [a]} [1] {:kind :map :forms [b :b]} data]}}}
+  {:id "incomplete-pair-before-nonliteral-selector"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?((probe) 1 :jvm)"
+   :tree {:kind :conditional :branches [{:selector (probe) :value 1} {:selector :jvm}]}
+   :expect {:status :rejected :id "RC-PAIRS"}}
+  {:id "incomplete-pair-before-invalid-splice-payload"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?@(:js-ts bad :jvm)"
+   :forms [{:kind :splice :branches [{:selector :js-ts :value bad} {:selector :jvm}]}]
+   :expect {:status :rejected :id "RC-PAIRS"}}
+  {:id "inactive-splice-needs-a-sequence"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?@(:jvm [ok] :default invalid)"
+   :forms [{:kind :splice :branches [{:selector :jvm :value [ok]}
+                                    {:selector :default :value invalid}]}]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "inactive-nested-splice-needs-a-sequence-before-selector-checks"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:unknown ok :default [#?@(:default bad)])"
+   :tree {:kind :conditional
+          :branches [{:selector :unknown :value ok}
+                     {:selector :default
+                      :value [{:kind :splice :branches [{:selector :default :value bad}]}]}]}
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "inactive-unspliced-map-must-have-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional :branches [{:selector :jvm :value ok}
+                                       {:selector :default :value {:kind :map :forms [:dangling]}}]}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "earlier-binding-error-before-later-unmatched-choice"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[(let [#?@(:jvm [x])] x) #?(:js-ts lost)]"
+   :tree [(let [{:kind :splice :branches [{:selector :jvm :value [x]}]}] x)
+          {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "odd-let-vector-before-unmatched-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [x])] #?(:js-ts lost))"
+   :tree (let [{:kind :splice :branches [{:selector :jvm :value [x]}]}]
+           {:kind :conditional :branches [{:selector :js-ts :value lost}]})
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "conditional-loop-operand-before-unmatched-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(loop #?(:jvm 42) #?(:js-ts lost))"
+   :tree (loop {:kind :conditional :branches [{:selector :jvm :value 42}]}
+           {:kind :conditional :branches [{:selector :js-ts :value lost}]})
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "invalid-pattern-before-unmatched-sibling"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[(let [17 1] 0) #?(:js-ts lost)]"
+   :tree [(let [17 1] 0) {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "spliced-scalar-is-not-a-binding"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [17 1])] 0)"
+   :tree (let [{:kind :splice :branches [{:selector :jvm :value [17 1]}]}] 0)
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "selected-operator-and-annotated-bindings"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm let) ^:v [^:local #?(:jvm x) 1] x)"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value let}]}}
+          {:kind :metadata-wrapper :annotation :v
+           :target [{:kind :metadata-wrapper :annotation :local
+                     :target {:kind :conditional :branches [{:selector :jvm :value x}]}} 1]} x)
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target let}
+                   {:kind :metadata-wrapper :annotation :v
+                    :target [{:kind :metadata-wrapper :annotation :local :target x} 1]} x)}}
+  {:id "spliced-binding-destructuring"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [[x] [1] {n :n} data])] x)"
+   :tree (let [{:kind :splice
+                :branches [{:selector :jvm :value [[x] [1] {:kind :map :forms [n :n]} data]}]}] x)
+   :expect {:status :accepted :tree (let [[x] [1] {:kind :map :forms [n :n]} data] x)}}
+  {:id "earlier-map-error-before-later-unmatched-choice"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[{#?@(:jvm [:orphan])} #?(:js-ts lost)]"
+   :tree [{:kind :map :forms [{:kind :splice :branches [{:selector :jvm :value [:orphan]}]}]}
+          {:kind :conditional :branches [{:selector :js-ts :value lost}]}]
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "no-splice-in-match-scrutinee"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(match #?@(:jvm [value]) _ false)"
+   :tree (match {:kind :splice :branches [{:selector :jvm :value [value]}]} _ false)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-catch-type"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(try work (catch #?@(:jvm [String]) e e))"
+   :tree (try work (catch {:kind :splice :branches [{:selector :jvm :value [String]}]} e e))
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-catch-name"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(catch :any #?@(:jvm [err]) err)"
+   :tree (catch :any {:kind :splice :branches [{:selector :jvm :value [err]}]} err)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-when-condition"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(when #?@(:js-ts [true]) body)"
+   :tree (when {:kind :splice :branches [{:selector :js-ts :value [true]}]} body)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-thread-initial"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(-> #?@(:jvm [0]) inc)"
+   :tree (-> {:kind :splice :branches [{:selector :jvm :value [0]}]} inc)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-when"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/when #?@(:jvm [true]) ok)"
+   :tree (uniform.core/when {:kind :splice :branches [{:selector :jvm :value [true]}]} ok)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-thread"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/-> #?@(:jvm [1]) inc)"
+   :tree (uniform.core/-> {:kind :splice :branches [{:selector :jvm :value [1]}]} inc)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-qualified-defn"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(uniform.core/defn f #?@(:jvm [[x]]) x)"
+   :tree (uniform.core/defn f {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-named-fn-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn named #?@(:jvm [[x]]) x)"
+   :tree (fn named {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-selected-name-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn #?(:jvm ^:m named) #?@(:js-ts [[x]]) x)"
+   :tree (fn {:kind :conditional :branches [{:selector :jvm :value {:kind :metadata-wrapper :annotation :m :target named}}]} {:kind :splice :branches [{:selector :js-ts :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-attributed-defn-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defn f {:private true} #?@(:jvm [[x]]) x)"
+   :tree (defn f {:kind :map :forms [:private true]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-selected-defn-attributes"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm defn) f #?(:jvm {:private true}) #?@(:jvm [[x]]) x)"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value defn}]} f {:kind :conditional :branches [{:selector :jvm :value {:kind :map :forms [:private true]}}]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "no-splice-in-attributed-defmacro-parameters"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defmacro m {:hygienic true} #?@(:jvm [[x]]) x)"
+   :tree (defmacro m {:kind :map :forms [:hygienic true]} {:kind :splice :branches [{:selector :jvm :value [[x]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "splice-in-anonymous-fn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn #?(:jvm [x]) #?@(:jvm [x x]))"
+   :tree (fn {:kind :conditional :branches [{:selector :jvm :value [x]}]} {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (fn [x] x x)}}
+  {:id "splice-in-named-fn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(fn named [x] #?@(:jvm [x x]))"
+   :tree (fn named [x] {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (fn named [x] x x)}}
+  {:id "splice-in-attributed-defn-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(defn f {:private true} [x] #?@(:jvm [x x]))"
+   :tree (defn f {:kind :map :forms [:private true]} [x] {:kind :splice :branches [{:selector :jvm :value [x x]}]})
+   :expect {:status :accepted :tree (defn f {:kind :map :forms [:private true]} [x] x x)}}
+  {:id "splice-in-catch-handler-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(catch String e #?@(:jvm [log e]))"
+   :tree (catch String e {:kind :splice :branches [{:selector :jvm :value [log e]}]})
+   :expect {:status :accepted :tree (catch String e log e)}}
+  {:id "splice-in-when-body"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(when true #?@(:jvm [a b]))"
+   :tree (when true {:kind :splice :branches [{:selector :jvm :value [a b]}]})
+   :expect {:status :accepted :tree (when true a b)}}
+  {:id "splice-in-thread-steps"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(-> x #?@(:jvm [inc inc]))"
+   :tree (-> x {:kind :splice :branches [{:selector :jvm :value [inc inc]}]})
+   :expect {:status :accepted :tree (-> x inc inc)}}
+  {:id "splice-in-match-alternatives"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(match x #?@(:jvm [1 a _ b]))"
+   :tree (match x {:kind :splice :branches [{:selector :jvm :value [1 a _ b]}]})
+   :expect {:status :accepted :tree (match x 1 a _ b)}}
+  {:id "splice-in-quoted-named-fn"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote (fn named #?@(:jvm [a b])))"
+   :tree (quote (fn named {:kind :splice :branches [{:selector :jvm :value [a b]}]}))
+   :expect {:status :accepted :tree (quote (fn named a b))}}
+  {:id "nested-splice-can-insert-binding-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(let [#?@(:jvm [#?@(:jvm [x 1]) y x])] y)"
+   :tree (let [{:kind :splice
+                :branches [{:selector :jvm
+                            :value [{:kind :splice :branches [{:selector :jvm :value [x 1]}]}
+                                    y x]}]}] y)
+   :expect {:status :accepted :tree (let [x 1 y x] y)}}
+  {:id "conditional-payload-retains-single-form-slot"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?(:jvm #?@(:jvm [a b]))]"
+   :tree [{:kind :conditional
+           :branches [{:selector :jvm
+                       :value {:kind :splice :branches [{:selector :jvm :value [a b]}]}}]}]
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "selected-metadata-value-replaces-raw-alternatives"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^{:label #?(:jvm :active :default :inactive)} f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :map
+                       :forms [:label {:kind :conditional
+                                       :branches [{:selector :jvm :value :active}
+                                                  {:selector :default :value :inactive}]}]}
+          :target f}
+   :expect {:status :accepted
+            :tree {:kind :metadata-wrapper
+                   :annotation {:kind :map :forms [:label :active]} :target f}}}
+  {:id "unselected-metadata-cannot-replace-a-reader-identity"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?(:jvm :active :default :uniform.reader/form-id) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :conditional
+                       :branches [{:selector :jvm :value :active}
+                                  {:selector :default :value :uniform.reader/form-id}]}
+          :target f}
+   :expect {:status :accepted :tree {:kind :metadata-wrapper :annotation :active :target f}}}
+  {:id "reserved-key-rejected-in-selected-metadata-map"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^{#?(:jvm :uniform.reader/form-id :default :active) 1} f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :map
+                       :forms [{:kind :conditional
+                                :branches [{:selector :jvm :value :uniform.reader/form-id}
+                                           {:selector :default :value :active}]} 1]}
+          :target f}
+   :expect {:status :rejected :id "C2-METADATA"}}
+  {:id "metadata-itself-has-one-slot"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?@(:jvm [:active]) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :splice :branches [{:selector :jvm :value [:active]}]}
+          :target f}
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "conditional-metadata-needs-a-valid-selected-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^#?(:jvm 17 :default :active) f"
+   :tree {:kind :metadata-wrapper
+          :annotation {:kind :conditional
+                       :branches [{:selector :jvm :value 17}
+                                  {:selector :default :value :active}]}
+          :target f}
+   :expect {:status :rejected :id "C2-METADATA"}}
+  {:id "selected-metadata-target-must-carry-an-annotation"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "^:active #?(:jvm 17 :default f)"
+   :tree {:kind :metadata-wrapper
+          :annotation :active
+          :target {:kind :conditional
+                   :branches [{:selector :jvm :value 17}
+                              {:selector :default :value f}]}}
+   :expect {:status :rejected :id "C2-METADATA"}}
+  {:id "selected-metadata-operator-requires-one-binding-vector"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm let :default f) #?@(:jvm [[x 1]]) x)"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value let}
+                                                 {:selector :default :value f}]}}
+          {:kind :splice :branches [{:selector :jvm :value [[x 1]]}]} x)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "fixed-slot-refused-before-matching"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(if flag #?@(:js-ts [then]) else)"
+   :tree (if flag {:kind :splice :branches [{:selector :js-ts :value [then]}]} else)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "selected-operator-can-allow-several-arguments"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm f :default if) #?@(:jvm [one two]))"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value f}
+                                         {:selector :default :value if}]}
+          {:kind :splice :branches [{:selector :jvm :value [one two]}]})
+   :expect {:status :accepted :tree (f one two)}}
+  {:id "selected-quote-projects-data-with-special-form-spelling"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm quote :default f) (if #?@(:jvm [test]) then else))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value quote}
+                                                 {:selector :default :value f}]}}
+          (if {:kind :splice :branches [{:selector :jvm :value [test]}]} then else))
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target quote} (if test then else))}}
+  {:id "quoted-binding-data-has-no-executable-binder-rules"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'(let [#?@(:jvm [odd])])"
+   :tree {:kind :quote
+          :datum (let [{:kind :splice :branches [{:selector :jvm :value [odd]}]}])}
+   :expect {:status :accepted :tree {:kind :quote :datum (let [odd])}}}
+  {:id "template-binding-precedes-macro-substitution"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(syntax-quote (let [(unquote name) #?(:jvm 1 :default 2)] (do #?@(:jvm [x]) (splice-unquote body))))"
+   :tree (syntax-quote
+          (let [(unquote name) {:kind :conditional
+                                :branches [{:selector :jvm :value 1}
+                                           {:selector :default :value 2}]}]
+            (do {:kind :splice :branches [{:selector :jvm :value [x]}]} (splice-unquote body))))
+   :expect {:status :accepted
+            :tree (syntax-quote (let [(unquote name) 1] (do x (splice-unquote body))))}}
+  {:id "template-abbreviation-has-the-same-binding-context"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`(let [~name #?(:jvm 1)] (do ~@body))"
+   :tree {:kind :syntax-quote
+          :datum (let [(unquote name) {:kind :conditional :branches [{:selector :jvm :value 1}]}]
+                   (do (splice-unquote body)))}
+   :expect {:status :accepted
+            :tree {:kind :syntax-quote :datum (let [(unquote name) 1] (do (splice-unquote body)))}}}
+  {:id "selected-template-operator-under-metadata"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(^:m #?(:jvm syntax-quote :default f) (let [(unquote name) 1] name))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value syntax-quote}
+                                                 {:selector :default :value f}]}}
+          (let [(unquote name) 1] name))
+   :expect {:status :accepted
+            :tree ({:kind :metadata-wrapper :annotation :m :target syntax-quote}
+                   (let [(unquote name) 1] name))}}
+  {:id "unselected-template-operator-cannot-hide-a-bad-binding"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :source "(^:m #?(:jvm syntax-quote :default f) (let [(unquote name) 1] name))"
+   :tree ({:kind :metadata-wrapper :annotation :m
+           :target {:kind :conditional :branches [{:selector :jvm :value syntax-quote}
+                                                 {:selector :default :value f}]}}
+          (let [(unquote name) 1] name))
+   :expect {:status :rejected :id "RC-BINDING"}}
+  {:id "template-operand-requires-one-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(syntax-quote #?@(:jvm [x]))"
+   :tree (syntax-quote {:kind :splice :branches [{:selector :jvm :value [x]}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-abbreviation-requires-one-form"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`#?@(:jvm [x])"
+   :tree {:kind :syntax-quote :datum {:kind :splice :branches [{:selector :jvm :value [x]}]}}
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-map-still-requires-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "`{:a 1 #?@(:jvm [:b])}"
+   :tree {:kind :syntax-quote
+          :datum {:kind :map :forms [:a 1 {:kind :splice
+                                           :branches [{:selector :jvm :value [:b]}]}]}}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "selected-template-needs-an-operand"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(#?(:jvm syntax-quote))"
+   :tree ({:kind :conditional :branches [{:selector :jvm :value syntax-quote}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "quote-disallows-a-second-operand"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote #?(:jvm x) y)"
+   :tree (quote {:kind :conditional :branches [{:selector :jvm :value x}]} y)
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "template-as-data-does-not-impose-arity"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'(syntax-quote #?(:jvm x) y)"
+   :tree {:kind :quote :datum (syntax-quote {:kind :conditional :branches [{:selector :jvm :value x}]} y)}
+   :expect {:status :accepted :tree {:kind :quote :datum (syntax-quote x y)}}}
+  {:id "dormant-template-abbreviation-missing-its-child"
+   :descriptor :jvm-20 :mode :reproducible
+   :tree {:kind :conditional :branches [{:selector :js-ts :value {:kind :syntax-quote}}
+                                        {:selector :default :value fallback}]}
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "quote-still-requires-one-datum"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "(quote #?@(:jvm [datum]))"
+   :tree (quote {:kind :splice :branches [{:selector :jvm :value [datum]}]})
+   :expect {:status :rejected :id "RC-POSITION"}}
+  {:id "quoted-map-still-requires-whole-pairs"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "'{:a 1 #?@(:jvm [:b])}"
+   :tree {:kind :quote
+          :datum {:kind :map :forms [:a 1 {:kind :splice
+                                           :branches [{:selector :jvm :value [:b]}]}]}}
+   :expect {:status :rejected :id "RC-MAP"}}
+  {:id "dormant-nonliteral-precedes-platform-lookup"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:jvm 1 :unregistered #?([:jvm (execute)] 2))"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm :value 1}
+                     {:selector :unregistered
+                      :value {:kind :conditional
+                              :branches [{:selector [:jvm (execute)] :value 2}]}}]}
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "nonliteral-precedes-splice-error-in-the-next-pair"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?@((execute) [] :jvm 7)]"
+   :tree [{:kind :splice :branches [{:selector (execute) :value []}
+                                   {:selector :jvm :value 7}]}]
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "splice-body-shape-precedes-nonliteral-in-the-same-pair"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "[#?@((execute) 7)]"
+   :tree [{:kind :splice :branches [{:selector (execute) :value 7}]}]
+   :expect {:status :rejected :id "RC-SPLICE"}}
+  {:id "bare-symbol-grammar-follows-outer-platform-lookup"
+   :descriptor :jvm-20 :mode :reproducible
+   :source "#?(:unregistered 1 :jvm #?(flag 2))"
+   :tree {:kind :conditional
+          :branches [{:selector :unregistered :value 1}
+                     {:selector :jvm :value {:kind :conditional
+                                             :branches [{:selector flag :value 2}]}}]}
+   :expect {:status :rejected :id "RC-UNKNOWN"}}
+  {:id "splice-in-single-value-position-is-rejected"
+   :descriptor :js-ts-linux-arm64-node :mode :reproducible
+   :tree {:kind :binary
+          :left {:kind :splice
+                 :branches [{:selector :node :value [{:kind :form :value :arg}]}
+                            {:selector :default :value []}]}}
+   :expect {:status :rejected :id "RC-POSITION"}}]
+
+ :authority-cases
+ [{:id "unconditional-target-authority-is-accepted"
+   :tree {:kind :module
+          :forms [{:kind :authority-declaration :declaration :target}]}
+   :expect {:status :accepted}}
+  {:id "conditional-target-authority-rejected-even-if-inactive"
+   :tree {:kind :module
+          :forms [{:kind :conditional
+                   :branches [{:selector :js-ts :value {:kind :form :value :safe}}
+                              {:selector :jvm
+                               :value {:kind :authority-declaration
+                                       :declaration :target}}]}]}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "authority-under-a-conditional-in-an-edn-collection"
+   :tree #{{:kind :conditional
+            :branches [{:selector :jvm
+                        :value {:kind :authority-declaration :declaration :safety}}]}}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "inactive-plural-profile-declaration-is-protected"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm :value 1}
+                     {:selector :default
+                      :value {:kind :authority-declaration :declaration :profiles}}]}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}
+  {:id "nonliteral-selector-precedes-a-hidden-profile"
+   :tree {:kind :conditional
+          :branches [{:selector :jvm
+                      :value {:kind :authority-declaration :declaration :profile}}
+                     {:selector [:linux (probe)] :value 2}]}
+   :expect {:status :rejected :id "RC-SELECTOR"}}
+  {:id "conditional-capability-authority-rejected"
+   :tree {:kind :module
+          :forms [{:kind :splice
+                   :branches [{:selector :jvm
+                               :value [{:kind :authority-declaration
+                                        :declaration :capabilities}]}
+                              {:selector :default :value []}]}]}
+   :expect {:status :rejected :id "RC-AUTHORITY"}}]}

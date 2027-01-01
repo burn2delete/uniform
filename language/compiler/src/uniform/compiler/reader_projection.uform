@@ -1,0 +1,479 @@
+(ns uniform.compiler.reader-projection
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [rc-authority rc-project rc-compare-apis])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe))
+
+; Only symbol and keyword leaves carry a scalar here. No host Map or Set
+; value supplies an occurrence order.
+(defn rc-kind [nodes id]
+  (get (get nodes id) :kind))
+
+(defn rc-kids [nodes id]
+  (get (get nodes id) :children))
+
+(defn rc-scalar [nodes id]
+  (get (get nodes id) :scalar))
+
+(defn rc-operator [nodes id]
+  (loop [ref id]
+    (if (= :metadata-wrapper (rc-kind nodes ref))
+      (recur (second (rc-kids nodes ref)))
+      (rc-scalar nodes ref))))
+
+; Resolve a selected operator through projected metadata children. Raw
+; children can still contain the conditional that selected the operator.
+(defn rc-selected-value-id [nodes edges id]
+  (loop [ref id]
+    (if (= :metadata-wrapper (rc-kind nodes ref))
+      (let [children (get edges ref)]
+        (if (> (count children) 1)
+          (recur (second children))
+          nil))
+      ref)))
+
+(defn rc-selected-operator [nodes edges id]
+  (rc-scalar nodes (rc-selected-value-id nodes edges id)))
+
+(defn rc-head [nodes id]
+  (if (= :list (rc-kind nodes id))
+    (rc-operator nodes (first (rc-kids nodes id)))
+    nil))
+
+(defn rc-dispatch? [kind]
+  (if (= kind :reader-conditional) true (= kind :reader-splice)))
+
+(defn rc-fail [code id message]
+  {:status :rejected :id code :form-id id :message message})
+
+(defn rc-authority-error [id]
+  (rc-fail "RC-AUTHORITY" id
+    "Keep the namespace, profile, target, providers, capabilities and safety unconditional."))
+
+(defn rc-push-reverse [stack ids]
+  (loop [out stack n (count ids)]
+    (if (= n 0) out
+      (recur (conj out (get ids (- n 1))) (- n 1)))))
+
+(defn rc-first-dispatch [nodes root]
+  (loop [stack [root]]
+    (if (= [] stack) nil
+      (let [n (- (count stack) 1) id (get stack n)]
+        (if (rc-dispatch? (rc-kind nodes id)) id
+          (recur (rc-push-reverse (subvec stack 0 n) (rc-kids nodes id))))))))
+
+(defn rc-protected? [key]
+  (contains? #{:profile :profiles :target :targets :providers :capabilities :safety} key))
+
+; Splice children join the alternatives in source order. The visitor
+; reverses the resulting sequence exactly once when pushing its stack.
+(defn rc-append-alternatives [out children]
+  (loop [result out i 0]
+    (if (= i (count children)) result
+      (recur (conj result (get children i)) (+ i 1)))))
+
+; Inspect all alternatives capable of introducing a declaration, even
+; an inactive or spliced one. Expression bodies are opaque here.
+(defn rc-alternatives [nodes id]
+  (let [pairs (rc-kids nodes (first (rc-kids nodes id)))]
+    (loop [out [] i 1]
+      (if (>= i (count pairs)) out
+        (let [body (get pairs i)]
+          (recur
+            (if (= :reader-splice (rc-kind nodes id))
+              (rc-append-alternatives out (rc-kids nodes body))
+              (conj out body))
+            (+ i 2)))))))
+
+(defn rc-forbidden-head? [nodes id]
+  (loop [stack [id]]
+    (if (= [] stack) false
+      (let [n (- (count stack) 1) ref (get stack n)
+            tail (subvec stack 0 n) key (rc-scalar nodes ref)]
+        (if (= :metadata-wrapper (rc-kind nodes ref))
+          (recur (conj tail (second (rc-kids nodes ref))))
+          (if (rc-dispatch? (rc-kind nodes ref))
+            (recur (rc-push-reverse tail (rc-alternatives nodes ref)))
+            (if (if (rc-protected? key) true (= 'ns key))
+              true (recur tail))))))))
+
+(defn rc-hidden-authority [nodes roots]
+  (loop [stack (rc-push-reverse [] roots)]
+    (if (= [] stack) nil
+      (let [n (- (count stack) 1) id (get stack n)
+            tail (subvec stack 0 n) kind (rc-kind nodes id)]
+        (if (rc-dispatch? kind)
+          (recur (rc-push-reverse tail (rc-alternatives nodes id)))
+          (if (= kind :metadata-wrapper)
+            (recur (conj tail (second (rc-kids nodes id))))
+            (if (= kind :list)
+              (if (rc-forbidden-head? nodes (first (rc-kids nodes id)))
+                id (recur tail))
+              (recur tail))))))))
+
+(defn rc-target-error [id]
+  (rc-fail "RC-TARGET" id
+    "Request one declared destination. Shared M1 sources retain their own policy."))
+
+(defn rc-target-members [nodes ids]
+  (loop [i 0 targets #{}]
+    (if (= i (count ids)) targets
+      (let [name (rc-scalar nodes (get ids i))]
+        (if (keyword? name)
+          (if (contains? targets name) nil
+            (recur (+ i 1) (conj targets name)))
+          nil)))))
+
+(defn rc-target-clause [nodes clause]
+  (let [fields (rc-kids nodes clause) value (second fields)]
+    (if (= 2 (count fields))
+      (if (= :target (rc-head nodes clause))
+        (rc-target-members nodes [value])
+        (if (= :set (rc-kind nodes value))
+          (rc-target-members nodes (rc-kids nodes value)) nil))
+      nil)))
+
+(defn rc-check-target [declaration targets requested]
+  (if (= declaration nil)
+    (if (= requested nil)
+      {:status :accepted :target :jvm :targets #{:jvm}}
+      (if (= requested :jvm)
+        {:status :accepted :target :jvm :targets #{:jvm}}
+        (rc-target-error declaration)))
+    (if (= targets #{:js-ts :silicon-i64}) (rc-target-error declaration)
+      (let [target (if (= requested nil)
+                     (if (= 1 (count targets)) (first (vec targets)) nil)
+                     requested)]
+        (if (contains? targets target)
+          {:status :accepted :target target :targets targets}
+          (rc-target-error declaration))))))
+
+(defn rc-header-authority [nodes ns-id requested]
+  (let [fields (rc-kids nodes ns-id)]
+    (if (= :symbol (rc-kind nodes (get fields 1)))
+      (loop [i 2 declaration nil targets #{}]
+        (if (>= i (count fields))
+          (assoc (rc-check-target declaration targets requested)
+                 :portable? (= :targets (rc-head nodes declaration)))
+          (let [clause (get fields i) key (rc-head nodes clause)
+                illegal (if (rc-protected? key)
+                          (rc-first-dispatch nodes clause)
+                          (rc-hidden-authority nodes [clause]))]
+            (if (= nil illegal)
+              (if (contains? #{:target :targets} key)
+                (let [members (rc-target-clause nodes clause)]
+                  (if (= nil declaration)
+                    (if (= 0 (count members)) (rc-target-error clause)
+                      (recur (+ i 1) clause members))
+                    (rc-target-error clause)))
+                (recur (+ i 1) declaration targets))
+              (rc-authority-error illegal)))))
+      (rc-authority-error (if (> (count fields) 1) (get fields 1) ns-id)))))
+
+(defn rc-authority [nodes roots requested-target]
+  (let [id (first roots)
+        header (= 'ns (rc-head nodes id))
+        authority (if header
+                    (rc-header-authority nodes id requested-target)
+                    (let [target (if (= nil requested-target) :jvm requested-target)]
+                      {:status :accepted :target target :targets (set [target])}))]
+    (if (= :accepted (get authority :status))
+      (let [body (if header (subvec roots 1 (count roots)) roots)
+            illegal (rc-hidden-authority nodes body)]
+        (if (= nil illegal) authority (rc-authority-error illegal)))
+      authority)))
+
+; Only selected occurrences can determine the signature prefix. An optional
+; function name or attribute map shifts the parameter vector by one slot.
+(defn rc-list-many? [nodes edges prefix head i]
+  (if (contains? (set ['if 'quote 'var 'set! 'throw 'def 'syntax-quote]) head) false
+    (if (contains? (set ['defn 'uniform.core/defn 'defmacro]) head)
+      (if (> i 2)
+        (if (= i 3)
+          (= false (= :map (rc-kind nodes (rc-selected-value-id nodes edges (get prefix 2)))))
+          true)
+        false)
+      (if (= head 'fn)
+        (if (> i 1)
+          (if (= i 2)
+            (= false (= :symbol (rc-kind nodes (rc-selected-value-id nodes edges (get prefix 1)))))
+            true)
+          false)
+        (if (= head 'catch) (> i 2)
+          (if (contains? (set ['let 'loop 'ns 'match 'when 'uniform.core/when
+                               '-> 'uniform.core/->]) head)
+            (> i 1)
+            (= false (contains? #{:effects :exports :doc :metadata} head))))))))
+
+; In data, list elements are a sequence. In code, the operator itself
+; must select one form. Defer its operands until the operator and any
+; earlier operands have been completely projected. A syntax-quote
+; template is data here. C4 substitutes its macro parameters later.
+(defn rc-push-children [stack children parent kind abbrev quoted]
+  (let [is-list (= kind :list)
+        many (if is-list quoted (contains? #{:vector :map :set} kind))
+        child-quoted (if quoted true
+                       (if (= kind :abbreviation)
+                         (contains? #{:quote :syntax-quote} abbrev) false))]
+    (loop [out stack n (count children)]
+      (if (= 0 n) out
+        (let [i (- n 1)
+              slot (if is-list (if quoted nil (if (> i 0) i nil)) nil)]
+          (recur (conj out {:id (get children i) :parent parent
+                            :operator-slot slot :many many :quoted child-quoted}) i))))))
+
+(defn rc-binding-head? [head]
+  (if (= head 'let) true (= head 'loop)))
+
+(defn rc-quote-head? [head]
+  (if (= head 'quote) true (= head 'syntax-quote)))
+
+(defn rc-adjust-operand [nodes edges item]
+  (let [i (get item :operator-slot)]
+    (if (= nil i) item
+      (let [prefix (get edges (get item :parent))
+            head (rc-selected-operator nodes edges (first prefix))
+            operand (assoc (assoc item :many (rc-list-many? nodes edges prefix head i))
+                           :quoted (rc-quote-head? head))]
+        (if (= 1 i)
+          (if (rc-binding-head? head) (assoc operand :binding-operand? true) operand)
+          operand)))))
+
+; Run when the first operand has finished projecting, including any
+; dispatch or metadata around the vector. Body selection must wait.
+(defn rc-check-bindings [nodes edges parent]
+  (let [operand (get (get edges parent) 1)
+        bindings (rc-selected-value-id nodes edges operand)]
+    (if (= :vector (rc-kind nodes bindings))
+      (let [items (get edges bindings) size (count items)]
+        (if (even? size)
+          (loop [index 0]
+            (if (= index size) nil
+              (let [pattern (get items index)
+                    value (rc-selected-value-id nodes edges pattern)]
+                (if (contains? #{:symbol :vector :map} (rc-kind nodes value))
+                  (recur (+ index 2))
+                  (rc-fail "RC-BINDING" pattern "Use a symbol, vector or map as a binding pattern.")))))
+          (rc-fail "RC-BINDING" bindings "A binding needs an initializer.")))
+      (rc-fail "RC-BINDING" operand "Supply a selected binding vector."))))
+
+(defn rc-reserved-reader-metadata-key? [value]
+  (contains? #{:uniform.reader/form-id
+               :uniform.reader/ordered-occurrences
+               :uniform.macro-expansion/node-id
+               :uniform.macro-expansion/ordered-occurrence-stream
+               :uniform.macro-expansion/expansion-records
+               :uniform.macro-expansion/argument-occurrences}
+             value))
+
+(defn rc-metadata-map-valid? [nodes edges id]
+  (let [children (get edges id) size (count children)]
+    (if (even? size)
+      (loop [position 0]
+        (if (= position size) true
+          (let [key-id (get children position)
+                key-kind (rc-kind nodes key-id)
+                key-value (rc-scalar nodes key-id)]
+            (if (contains? #{:keyword :symbol} key-kind)
+              (if (rc-reserved-reader-metadata-key? key-value)
+                false
+                (recur (+ position 2)))
+              false))))
+      false)))
+
+(defn rc-metadata-valid? [nodes edges id]
+  (let [kind (rc-kind nodes id)
+        value (rc-scalar nodes id)
+        children (get edges id)]
+    (if (= :keyword kind)
+      (= false (rc-reserved-reader-metadata-key? value))
+      (if (= :symbol kind) true
+        (if (= :list kind) (> (count children) 0)
+          (if (= :map kind) (rc-metadata-map-valid? nodes edges id) false))))))
+
+(defn rc-metadata-target? [nodes id]
+  (let [kind (rc-kind nodes id)]
+    (if (= :ratio kind) (= true (get (get nodes id) :deferred-ratio?))
+      (contains? #{:symbol :list :vector :map :set :abbreviation :metadata-wrapper} kind))))
+
+(defn rc-check-list [nodes edges id children]
+  (let [head (rc-selected-operator nodes edges (first children))]
+    (if (rc-quote-head? head)
+      (if (= 2 (count children)) nil
+        (rc-fail "RC-POSITION" id "Supply exactly one form to quote or syntax-quote."))
+      (if (= 1 (count children))
+        (if (rc-binding-head? head)
+          (rc-fail "RC-BINDING" id "Supply a selected binding vector.") nil)
+        nil))))
+
+(defn rc-check-container [nodes edges id quoted]
+  (let [children (get edges id) kind (rc-kind nodes id)]
+    (if (= :metadata-wrapper kind)
+      (if (= 2 (count children))
+        (let [metadata-id (first children) target (second children)]
+          (if (rc-metadata-valid? nodes edges metadata-id)
+            (if (rc-metadata-target? nodes target) nil
+              (rc-fail "C2-METADATA" target "Select a target that can carry metadata."))
+            (rc-fail "C2-METADATA" metadata-id
+                     "Selected metadata must be a keyword, symbol, nonempty list, or valid metadata map.")))
+        (rc-fail "C2-METADATA" id
+                 "A metadata wrapper needs one metadata form and one target."))
+      (if (= :map kind)
+        (if (even? (count children)) nil
+          (rc-fail "RC-MAP" id "A selected map needs an even number of forms."))
+        (if quoted nil
+          (if (= :list kind) (rc-check-list nodes edges id children) nil))))))
+
+; Only the chosen branch is put on the work stack. A finish marker
+; captures exactly which children the conditional inserted, even when
+; another conditional occurs at the root of a branch.
+(defn rc-dispatch-step [nodes item choice stack edges decisions]
+  (let [id (get item :id) parent (get item :parent)
+        splice (= :reader-splice (rc-kind nodes id))]
+    (if (if splice (= false (get item :many)) false)
+      (rc-fail "RC-POSITION" id "A splice requires a sequence of forms.")
+      (if (= :accepted (get choice :status))
+        (let [pairs (rc-kids nodes (first (rc-kids nodes id)))
+              pos (* 2 (get choice :index))
+              branch (get pairs (+ pos 1))
+              entry {:form-id id :selector-id (get pairs pos)
+                     :index (get choice :index) :branch-id branch :splice? splice}
+              started (conj stack {:finish (count decisions) :parent parent
+                                   :offset (count (get edges parent))})
+              quoted (get item :quoted)]
+          (if splice
+            (if (contains? #{:list :vector} (rc-kind nodes branch))
+              {:stack (rc-push-children started (rc-kids nodes branch) parent :vector nil quoted)
+               :decisions (conj decisions entry)}
+              (rc-fail "RC-SPLICE" branch "Supply a list or vector for a splice."))
+            {:stack (conj started {:id branch :parent parent :many false :quoted quoted})
+             :decisions (conj decisions entry)}))
+        (assoc choice :form-id id)))))
+
+(defn rc-finish [item edges decisions]
+  (let [index (get item :finish)
+        siblings (get edges (get item :parent))
+        inserted (subvec siblings (get item :offset) (count siblings))]
+    (assoc decisions index (assoc (get decisions index) :inserted inserted))))
+
+(defn rc-project [nodes roots choices]
+  (loop [stack (rc-push-children [] roots :root :vector nil false)
+         edges {:root []} order [] decisions []]
+    (if (= [] stack)
+      {:status :accepted :edges edges :selected-occurrences order :decisions decisions}
+      (let [n (- (count stack) 1) item (rc-adjust-operand nodes edges (get stack n))
+            id (get item :id) parent (get item :parent) quoted (get item :quoted)
+            remaining (subvec stack 0 n)
+            tail (if (get item :binding-operand?)
+                   (conj remaining {:check :bindings :id parent}) remaining)
+            kind (rc-kind nodes id)]
+        (if (contains? item :finish)
+          (recur tail edges order (rc-finish item edges decisions))
+          (if (contains? item :check)
+            (let [error (if (= :bindings (get item :check))
+                          (rc-check-bindings nodes edges id)
+                          (rc-check-container nodes edges id quoted))]
+              (if (= nil error) (recur tail edges order decisions) error))
+            (if (rc-dispatch? kind)
+              (let [result (rc-dispatch-step nodes item (get choices id) tail edges decisions)]
+                (if (= :rejected (get result :status))
+                  result
+                  (recur (get result :stack) edges order (get result :decisions))))
+              (let [children (rc-kids nodes id)
+                    abbrev (get (get nodes id) :abbrev)
+                    next (if (contains? #{:list :map :metadata-wrapper} kind)
+                           (conj tail {:check true :id id :quoted quoted}) tail)
+                    updated (assoc edges parent (conj (get edges parent) id))]
+                (recur (rc-push-children next children id kind abbrev quoted)
+                  (assoc updated id []) (conj order id) decisions)))))))))
+
+(defn rc-api-keyword-set? [value]
+  (if (set? value)
+    (loop [remaining (vec value)]
+      (if (= 0 (count remaining)) true
+        (if (keyword? (first remaining))
+          (recur (vec (rest remaining))) false)))
+    false))
+
+(defn rc-api-parameter-types? [types]
+  (if (vector? types)
+    (loop [i 0]
+      (if (= i (count types)) true
+        (if (= nil (get types i)) false
+          (recur (+ i 1)))))
+    false))
+
+(defn rc-api-signature-valid? [signature]
+  (if (map? signature)
+    (let [name (get signature :name)
+          parameter-types (get signature :parameter-types)
+          result-type (get signature :result-type)
+          arity (get signature :arity)]
+      (if (symbol? name)
+        (if (rc-api-parameter-types? parameter-types)
+          (if (contains? signature :result-type)
+            (if (= nil result-type) false
+              (if (integer? arity)
+                (if (= arity (count parameter-types))
+                  (if (rc-api-keyword-set? (get signature :latent-effects))
+                    (if (rc-api-keyword-set? (get signature :throws))
+                      (rc-api-keyword-set? (get signature :capabilities)) false)
+                    false)
+                  false)
+                false))
+            false)
+          false)
+        false))
+    false))
+
+(defn rc-api-table [exports]
+  (loop [i 0 table {}]
+    (if (= i (count exports)) table
+      (let [signature (get exports i)]
+        (if (rc-api-signature-valid? signature)
+          (let [key [(get signature :name) (get signature :arity)]]
+            (if (contains? table key) nil
+              (recur (+ i 1) (assoc table key signature))))
+          nil)))))
+
+(defn rc-checked-api-table [application targets]
+  (if (map? application)
+    (let [target (get application :target)
+          exports (get application :exports)]
+      (if (keyword? target)
+        (if (contains? targets target) nil
+          (if (vector? exports)
+            (rc-api-table exports) nil))
+        nil))
+    nil))
+
+(defn rc-compare-apis [target-apis]
+  (if (vector? target-apis)
+    (if (> (count target-apis) 0)
+      (loop [i 0 targets #{} reference nil baseline nil]
+        (if (= i (count target-apis))
+          {:status :accepted :signatures reference}
+          (let [application (get target-apis i)
+                target (get application :target)
+                exports (get application :exports)
+                table (rc-checked-api-table application targets)]
+            (if (= nil table)
+              {:status :rejected :id "RC-PORTABILITY"
+               :message "Each exported name and arity needs one complete type, effect, throw and capability signature."
+               :facts {:target-index i :target target}}
+              (if (= i 0)
+                (recur (+ i 1) (conj targets target) exports table)
+                (if (= baseline table)
+                  (recur (+ i 1) (conj targets target) reference baseline)
+                  {:status :rejected :id "RC-PORTABILITY"
+                   :message "Exported names, argument and result types, arities, effects, and capabilities must match across portable targets."
+                   :facts {:target target :reference-signatures reference
+                           :observed-signatures exports}}))))))
+      {:status :rejected :id "RC-PORTABILITY"
+       :message "Portable API comparison requires checked applications for at least one target."
+       :facts {:observed target-apis}})
+    {:status :rejected :id "RC-PORTABILITY"
+     :message "Portable API comparison requires checked applications for at least one target."
+     :facts {:observed target-apis}}))

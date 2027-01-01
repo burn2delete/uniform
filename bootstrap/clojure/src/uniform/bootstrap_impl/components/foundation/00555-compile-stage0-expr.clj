@@ -178,9 +178,13 @@
   (collection-order/with-stage0-plan-cache f))
 
 (defn stage0-compiled-core-plan [source-path source-text module]
-  (collection-order/compile-plan
-   source-path source-text module
-   #(produce-stage0-compiled-core-plan source-path source-text module)))
+  (let [evidence (p15-s23-confirm-reader-build! source-path source-text)]
+    ;; Bind the *input* digest before cache lookup, even when two locked
+    ;; destinations choose identical forms. Preserve the R1 preimage.
+    (collection-order/compile-plan
+     source-path source-text (cond-> module evidence (assoc :reader-build evidence))
+     #(merge (produce-stage0-compiled-core-plan source-path source-text module)
+             evidence))))
 
 (defn execute-stage0-instructions
   [plan env instructions]

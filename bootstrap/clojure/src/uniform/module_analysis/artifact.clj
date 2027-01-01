@@ -29,21 +29,28 @@
               dependencies)
         public-api (filterv #(= :public (:visibility %)) definitions)]
     {:kind :uniform/stage0-module-artifact
-     :pass {:name :namespace-analyzer
-            :input :syntax-object-stream
-            :output :module-artifact
-            :requires [:reader]
-            :preserves [:source-spans :profile :target :effects :capabilities]
-            :rejects ["L3-NS-MISSING" "L3-PROFILE-MULTIPLE" "L3-UNKNOWN-ALIAS"
-                      "L3-AMBIGUOUS-NAME" "L3-PRIVATE-IMPORT" "L3-CROSS-PROFILE"
-                      "L3-EFFECT-WIDEN" "L3-CAPABILITY-MISSING"]}
-     :namespace-table [{:name (:module module)
-                        :package (get-in module [:metadata :package])
-                        :profile (:profile module)
-                        :target (:target module)
-                        :source-path source-path
-                        :safety (:safety module)
-                        :metadata (:metadata module)}]
+     :pass (cond-> {:name :namespace-analyzer
+                    :input :syntax-object-stream
+                    :output :module-artifact
+                    :requires [:reader]
+                    :preserves [:source-spans :profile :target :effects :capabilities]
+                    :rejects ["L3-NS-MISSING" "L3-PROFILE-MULTIPLE" "L3-UNKNOWN-ALIAS"
+                              "L3-AMBIGUOUS-NAME" "L3-PRIVATE-IMPORT" "L3-CROSS-PROFILE"
+                              "L3-EFFECT-WIDEN" "L3-CAPABILITY-MISSING"]}
+              (:target-authorization module)
+              (-> (assoc :requires [:reader :validated-destination-when-r2])
+                  (update :preserves into [:declared-targets :target-authorization])))
+     :namespace-table
+     [(cond-> {:name (:module module)
+               :package (get-in module [:metadata :package])
+               :profile (:profile module)
+               :target (:target module)
+               :source-path source-path
+               :safety (:safety module)
+               :metadata (:metadata module)}
+        (:target-authorization module)
+        (assoc :declared-targets (:declared-targets module)
+               :target-authorization (:target-authorization module)))]
      :alias-table (mapv (fn [dependency]
                           {:alias (:alias dependency)
                            :module (:module dependency)
@@ -72,22 +79,29 @@
                         (and (:profile %)
                              (not= (:profile %) (:profile module))))
                    dependencies))
-     :module-artifact {:module (:module module)
-                       :package (get-in module [:metadata :package])
-                       :profile (:profile module)
-                       :target (:target module)
-                       :exports (:exports module)
-                       :requires (mapv #(select-keys % [:module :profile :effects])
-                                       (:requires module))
-                       :imports (mapv #(select-keys % [:module :profile :effects
-                                                       :boundary])
-                                      (:imports module))
-                       :effects (:effects module)
-                       :capabilities (:capabilities module)
-                       :safety (:safety module)
-                       :source-hash source-hash
-                       :definitions definitions-hash}
-     :public-api-manifest {:module (:module module) :exports public-api}
+     :module-artifact
+     (cond-> {:module (:module module)
+              :package (get-in module [:metadata :package])
+              :profile (:profile module)
+              :target (:target module)
+              :exports (:exports module)
+              :requires (mapv #(select-keys % [:module :profile :effects])
+                              (:requires module))
+              :imports (mapv #(select-keys % [:module :profile :effects :boundary])
+                             (:imports module))
+              :effects (:effects module)
+              :capabilities (:capabilities module)
+              :safety (:safety module)
+              :source-hash source-hash
+              :definitions definitions-hash}
+       (:target-authorization module)
+       (assoc :declared-targets (:declared-targets module)
+              :target-authorization (:target-authorization module)))
+     :public-api-manifest
+     (cond-> {:module (:module module) :target (:target module) :exports public-api}
+       (:target-authorization module)
+       (assoc :declared-targets (:declared-targets module)
+              :target-authorization (:target-authorization module)))
      :definitions definitions
      :syntax-object-stream syntax
      :diagnostics []}))

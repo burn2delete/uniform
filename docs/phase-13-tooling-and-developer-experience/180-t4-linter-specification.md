@@ -36,6 +36,10 @@ Each rule has id, severity, inputs, fixability, and profile applicability.
 
 ## Requirements
 
+- [R2 reader diagnostics](../reader-conditionals.md) cover the entire
+  source. Run rules that depend on program semantics on selected roots
+  only. Keep diagnostic spans in the original file and bind target-specific
+  findings to the destination used for selection.
 - Lint diagnostics MUST include rule id, severity, source span or manifest path, and explanation.
 - Rules using compiler facts MUST name which facts they consumed.
 - Auto-fixes MUST preserve reader output or be routed through refactoring checks.

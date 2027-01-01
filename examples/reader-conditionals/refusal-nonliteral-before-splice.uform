@@ -1,0 +1,2 @@
+(ns 42)
+#?@([:cuda (probe)] [] :node 1)

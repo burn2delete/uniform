@@ -4,7 +4,15 @@
    The compiler runs on the Clojure seed host. Source policy is declared by the
    source and its target is preserved separately from that host dependency."
   (:require [uniform.bootstrap :as bootstrap]
-            [uniform.compiler.checked-core-export :as checked-core-export]))
+            [uniform.compiler.checked-core-export :as checked-core-export]
+            [uniform.reader.conditionals :as reader]))
+
+(defn with-destinations
+  "Run a build on one source using an ordered vector of locked R2 destinations.
+   The first entry is primary. Recheck all portable configurations before
+   returning or publishing the product. Compiler sources retain their own target."
+  [source-path descriptors build!]
+  (reader/with-build source-path descriptors :reproducible build!))
 
 (defn current-source-to-verified-mir
   "Compile an actual .uform source file under an explicit source policy.

@@ -1,0 +1,3 @@
+(ns reader.example.header-namespace
+  (:target :jvm)
+  #?@(:jvm [] :default [(ns hidden) (:safety :safe)]))

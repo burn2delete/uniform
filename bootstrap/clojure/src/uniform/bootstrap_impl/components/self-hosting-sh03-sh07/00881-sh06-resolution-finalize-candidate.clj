@@ -113,14 +113,24 @@
       (sh06-resolution-artifact-from-sh05-artifact
        source-path sh05-artifact module-inputs reader-source-path)))))
 
+(declare compiler-c5-resolution-source-artifact)
+
 (defn sh06-resolution-file-artifact
   ([source-path]
    (sh06-resolution-file-artifact source-path
     {:artifact :uniform/sh06-module-inputs :schema-version 1 :module-artifacts []}))
   ([source-path module-inputs]
-  (let [c2-artifact (compiler-c2-reader-file-artifact source-path)
-        source-text (c2-reader-artifact-source-text source-path c2-artifact)]
-    (sh06-resolution-source-artifact source-path source-text module-inputs))))
+   (if-not (reader-conditionals/current-request? source-path)
+     (let [c2-artifact (compiler-c2-reader-file-artifact source-path)
+           source-text (c2-reader-artifact-source-text source-path c2-artifact)]
+       (sh06-resolution-source-artifact source-path source-text module-inputs))
+     (let [{:keys [text selection]} (compiler-current-file-input source-path)]
+       (if-not selection
+         (sh06-resolution-source-artifact source-path text module-inputs)
+         (let [invocation (assoc (stage2-runtime-current-reader-invocation)
+                                 :macro-source-mode :development-current)]
+           (compiler-c5-resolution-source-artifact
+            source-path text module-inputs (:reader-source-path invocation) invocation)))))))
 
 (defn sh06-resolution-pr-str
   [_source-path artifact]

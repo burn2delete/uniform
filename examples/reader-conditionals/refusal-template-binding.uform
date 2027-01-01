@@ -1,0 +1,1 @@
+(^:m #?(:js-ts syntax-quote :default f) (let [(unquote name) 1] name))

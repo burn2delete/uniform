@@ -263,6 +263,7 @@
                     :effects :not-checked
                     :clojure-seed-boundary? true
                     :self-hosted? false}}
+        semantic-input (merge semantic-input (:reader-build packet))
         record-hash
         (str "sha256:" (sha256-hex
                          (pr-str (c-backend-canonical-value semantic-input))))]
@@ -284,7 +285,7 @@
                     (:schema context))
                  (string? (:source-path context))
                  (string? (:source-text context))
-                 (contains? #{:c :jvm} (:requested-target context))
+                 (contains? current-runtime-development-targets (:requested-target context))
                  (= (str "sha256:" (sha256-hex (:source-text context)))
                     (:source-content-hash context))
                  (= context
@@ -338,23 +339,14 @@
         (:schema context))
      (string? (:source-path context))
      (string? (:source-text context))
-     (contains? #{:c :jvm} (:requested-target context))
+     (contains? current-runtime-development-targets (:requested-target context))
      (= (str "sha256:" (sha256-hex (:source-text context)))
         (:source-content-hash context))
      (let [source-path (:source-path context)
            source-text (:source-text context)
            target (:requested-target context)
-           validate-plan!
-           (fn [candidate]
-             (case target
-               :c (do
-                    (c-backend-validate-plan! source-path target candidate)
-                    (c-backend-validate-runtime-plan! source-path target candidate))
-               :jvm (jvm-backend-validate-plan! source-path candidate)))
-           rebuilt
-           (stage2-runtime-derived-current-runtime-development-packet
-            source-path source-text target
-            {:validate-plan! validate-plan!})]
+           rebuilt (rebuild-current-runtime-development-packet
+                    source-path source-text target)]
        (and
         (= context
            (current-runtime-development-target-context

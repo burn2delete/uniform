@@ -1,0 +1,1264 @@
+(ns
+ uniform.compiler.reader-conditionals
+ (:profile :meta)
+ (:target :jvm)
+ (:exports
+  [rc-registry-validate
+   rc-version-normalize
+   rc-version-compare
+   rc-selector-compile
+   rc-selector-match
+   rc-descriptor-validate
+   rc-validate-branches
+   rc-select-branches
+   rc-prepare-choices])
+ (:effects #{})
+ (:capabilities #{})
+ (:safety :safe))
+
+(defn
+ rc-reject
+ [id message]
+ {:status :rejected, :id id, :message message})
+
+(defn
+ rc-reject-at
+ [id index message]
+ {:status :rejected, :id id, :index index, :message message})
+
+(defn
+ rc-dimension?
+ [value]
+ (contains? #{:arch :hardware :runtime :os :target :platform} value))
+
+(defn
+ rc-string-index-of
+ [value target]
+ (loop
+  [remaining value index 0]
+  (if
+   (= (count remaining) 0)
+   nil
+   (if
+    (= (str (first remaining)) target)
+    index
+    (recur (rest remaining) (+ index 1))))))
+
+(defn
+ rc-keyword-slash-index
+ [value]
+ (rc-string-index-of (str value) "/"))
+
+(defn rc-platform-key? [value]
+  (if (keyword? value)
+    (let [spelling (str value)]
+      (if (> (count spelling) 1)
+        (loop [remaining (rest spelling)]
+          (if (= 0 (count remaining)) true
+            (if (contains? #{":" "/" " " "\t" "\n" "\r"} (str (first remaining)))
+              false
+              (recur (rest remaining)))))
+        false))
+    false))
+
+(defn
+ rc-platform-record-valid?
+ [platform record]
+ (if
+  (if (rc-platform-key? platform)
+    (if (= :default platform) false (map? record)) false)
+  (if
+   (= (set (keys record)) #{:dimension :scheme})
+   (if
+    (rc-dimension? (get record :dimension))
+    (= (get record :scheme) :decimal)
+    false)
+   false)
+  false))
+
+(defn
+ rc-set-known-platforms?
+ [values platforms]
+ (if
+  (set? values)
+  (loop
+   [remaining (vec values)]
+   (if
+    (= (count remaining) 0)
+    true
+    (if
+     (contains? platforms (first remaining))
+     (recur (rest remaining))
+     false)))
+  false))
+
+(defn rc-backend-facts-valid? [backend record platforms]
+  (let [facts (get record :platforms)
+        selectors (get record :selectors)]
+    (if (contains? facts backend)
+      (loop [remaining (vec facts)]
+        (if (= 0 (count remaining))
+          true
+          (let [fact (first remaining)]
+            (if (contains? selectors fact)
+              (if (= :target (get (get platforms fact) :dimension))
+                (if (= fact backend) (recur (rest remaining)) false)
+                (recur (rest remaining)))
+              false))))
+      false)))
+
+(defn
+ rc-backend-record-valid?
+ [backend record platforms]
+ (if
+  (if (keyword? backend) (map? record) false)
+  (if
+   (= (set (keys record)) #{:selectors :platforms})
+   (if
+    (if
+     (rc-set-known-platforms? (get record :selectors) platforms)
+     (rc-set-known-platforms? (get record :platforms) platforms)
+     false)
+    (if
+     (if
+      (contains? platforms backend)
+      (= :target (get (get platforms backend) :dimension))
+      false)
+     (rc-backend-facts-valid? backend record platforms)
+     false)
+    false)
+   false)
+  false))
+
+(defn rc-registry-valid? [registry]
+  (if (map? registry)
+    (if (= (set (keys registry))
+           #{:schema-version :revision :platforms :backends})
+      (if (= (get registry :schema-version) 1)
+        (if (if (string? (get registry :revision)) (> (count (get registry :revision)) 0) false)
+          (if (map? (get registry :platforms))
+            (if (map? (get registry :backends))
+              (let [platforms (get registry :platforms)
+                    backends (get registry :backends)
+                    platform-keys (vec (keys platforms))
+                    backend-keys (vec (keys backends))]
+                (if (= (count platform-keys) 0)
+                  false
+                  (loop [remaining platform-keys]
+                    (if (= (count remaining) 0)
+                      (if (= (count backend-keys) 0)
+                        false
+                        (loop [remaining backend-keys]
+                          (if (= (count remaining) 0)
+                            true
+                            (if (rc-backend-record-valid?
+                                 (first remaining)
+                                 (get backends (first remaining))
+                                 platforms)
+                              (recur (rest remaining))
+                              false))))
+                      (if (rc-platform-record-valid?
+                           (first remaining)
+                           (get platforms (first remaining)))
+                        (recur (rest remaining))
+                        false)))))
+              false)
+            false)
+          false)
+        false)
+      false)
+    false))
+
+(defn
+ rc-registry-validate
+ [registry]
+ (if
+  (rc-registry-valid? registry)
+  {:status :accepted,
+   :registry registry,
+   :registry-revision (get registry :revision)}
+  (rc-reject
+   "RC-DESCRIPTOR"
+   "Platform registry is malformed or unsupported.")))
+
+(defn
+ rc-digit
+ [character]
+ (if
+  (= character "0")
+  0
+  (if
+   (= character "1")
+   1
+   (if
+    (= character "2")
+    2
+    (if
+     (= character "3")
+     3
+     (if
+      (= character "4")
+      4
+      (if
+       (= character "5")
+       5
+       (if
+        (= character "6")
+        6
+        (if
+         (= character "7")
+         7
+         (if (= character "8") 8 (if (= character "9") 9 nil)))))))))))
+
+(defn rc-version-split [version]
+  (if (string? version)
+    (loop [remaining version part "" parts []]
+      (if (= 0 (count remaining))
+        (if (= "" part) nil (conj parts part))
+        (let [character (str (first remaining))]
+          (if (= "." character)
+            (if (= "" part) nil (recur (rest remaining) "" (conj parts part)))
+            (if (= nil (rc-digit character)) nil
+              (recur (rest remaining) (str part character) parts))))))
+    nil))
+
+; Strip leading zeros only after checking the entire nonempty component.
+; Do not convert a decimal string to a machine-width integer.
+(defn rc-version-normalize-part [part]
+  (if (= "0" (str (first part)))
+    (loop [remaining part result ""]
+      (if (= 0 (count remaining))
+        (if (= "" result) "0" result)
+        (let [digit (str (first remaining))]
+          (if (if (= "" result) (= "0" digit) false)
+            (recur (rest remaining) result)
+            (recur (rest remaining) (str result digit))))))
+    part))
+
+(defn rc-version-trim-zero-tail [parts]
+  (loop [size (count parts)]
+    (if (if (> size 1) (= "0" (nth parts (- size 1))) false)
+      (recur (- size 1))
+      (if (= size (count parts)) parts (subvec parts 0 size)))))
+
+(defn
+ rc-version-join
+ [parts]
+ (loop
+  [index 0 result ""]
+  (if
+   (= index (count parts))
+   result
+   (recur
+    (+ index 1)
+    (str result (if (= index 0) "" ".") (nth parts index))))))
+
+(defn
+ rc-version-normalize
+ [version scheme]
+ (if
+  (= scheme :decimal)
+  (let
+   [parts (rc-version-split version)]
+   (if
+    (vector? parts)
+    (let
+     [normalized
+      (rc-version-trim-zero-tail
+       (loop
+        [index 0 result []]
+        (if
+         (= index (count parts))
+         result
+         (recur
+          (+ index 1)
+          (conj
+           result
+           (rc-version-normalize-part (nth parts index)))))))]
+     {:status :accepted,
+      :normalized (rc-version-join normalized),
+      :components normalized})
+    (rc-reject
+     "RC-VERSION"
+     "Version must be dotted nonnegative decimal components.")))
+  (rc-reject "RC-VERSION" "Platform version scheme is unsupported.")))
+
+(defn rc-version-component-compare [left right]
+  (if (= left right) 0
+    (if (< (count left) (count right)) -1
+      (if (> (count left) (count right)) 1
+        (loop [a left b right]
+          (if (= 0 (count a)) 0
+            (let [left-digit (rc-digit (str (first a)))
+                  right-digit (rc-digit (str (first b)))]
+              (if (< left-digit right-digit) -1
+                (if (> left-digit right-digit) 1
+                  (recur (rest a) (rest b)))))))))))
+
+(defn
+ rc-version-parts-compare
+ [left right]
+ (loop
+  [index 0]
+  (let
+   [left-count
+    (count (get left :components))
+    right-count
+    (count (get right :components))
+    width
+    (if (> left-count right-count) left-count right-count)]
+   (if
+    (= index width)
+    0
+    (let
+     [left-part
+      (if (< index left-count) (nth (get left :components) index) "0")
+      right-part
+      (if
+       (< index right-count)
+       (nth (get right :components) index)
+       "0")
+      comparison
+      (rc-version-component-compare left-part right-part)]
+     (if (= comparison 0) (recur (+ index 1)) comparison))))))
+
+(defn
+ rc-version-compare
+ [left right scheme]
+ (let
+  [normalized-left
+   (rc-version-normalize left scheme)
+   normalized-right
+   (rc-version-normalize right scheme)]
+  (if
+   (if
+    (= :accepted (get normalized-left :status))
+    (= :accepted (get normalized-right :status))
+    false)
+   {:status :accepted,
+    :comparison
+    (rc-version-parts-compare normalized-left normalized-right),
+    :left (get normalized-left :normalized),
+    :right (get normalized-right :normalized)}
+   (rc-reject
+    "RC-VERSION"
+    "Version cannot be compared under this platform scheme."))))
+
+(defn
+ rc-string-slice
+ [value start end]
+ (loop
+  [remaining value index 0 result ""]
+  (if
+   (= (count remaining) 0)
+   result
+   (recur
+    (rest remaining)
+    (+ index 1)
+    (if
+     (if (>= index start) (< index end) false)
+     (str result (first remaining))
+     result)))))
+
+(defn
+ rc-keyword-namespace
+ [value]
+ (let
+  [text (str value) slash (rc-keyword-slash-index value)]
+  (if (= nil slash) nil (rc-string-slice text 1 slash))))
+
+(defn
+ rc-keyword-name
+ [value]
+ (let
+  [text (str value) slash (rc-keyword-slash-index value)]
+  (if
+   (= nil slash)
+   (rc-string-slice text 1 (count text))
+   (rc-string-slice text (+ slash 1) (count text)))))
+
+(defn
+ rc-platform-lookup
+ [platform-name registry]
+ (let
+  [wanted (str ":" platform-name)]
+  (loop
+   [remaining (keys (get registry :platforms))]
+   (if
+    (= (count remaining) 0)
+    nil
+    (if
+     (= wanted (str (first remaining)))
+     (first remaining)
+     (recur (rest remaining)))))))
+
+(defn
+ rc-selector-version
+ [keyword-value registry]
+ (let
+  [platform
+   (rc-platform-lookup (rc-keyword-namespace keyword-value) registry)
+   version-name
+   (rc-keyword-name keyword-value)
+   platform-record
+   (get (get registry :platforms) platform)]
+  (if
+   (= nil platform-record)
+   (rc-reject "RC-UNKNOWN" "Selector names an unregistered platform.")
+   (if
+    (if
+     (> (count version-name) 0)
+     (= (rc-string-slice version-name 0 1) "v")
+     false)
+    (let
+     [normalized
+      (rc-version-normalize
+       (rc-string-slice version-name 1 (count version-name))
+       (get platform-record :scheme))]
+     (if
+      (= :accepted (get normalized :status))
+      {:status :accepted,
+       :selector
+       {:kind :platform,
+        :platform platform,
+        :version-kind :exact,
+        :version (get normalized :normalized)}}
+      normalized))
+    (rc-reject
+     "RC-SELECTOR"
+     "Namespaced selector must use a platform version.")))))
+
+(defn
+ rc-selector-atom
+ [value registry]
+ (if
+  (keyword? value)
+  (if
+   (if (= nil (rc-keyword-namespace value)) false true)
+   (rc-selector-version value registry)
+   (if (= :default value)
+     (rc-reject "RC-SELECTOR" "Default is only valid as the last pair selector.")
+     (if (contains? (get registry :platforms) value)
+       {:status :accepted
+        :selector {:kind :platform :platform value :version-kind :any}}
+       (rc-reject "RC-UNKNOWN" "Selector names an unregistered platform."))))
+  (rc-reject
+   "RC-SELECTOR"
+   "Selector must be a registered platform keyword or wildcard.")))
+
+(defn
+ rc-wildcard-pair?
+ [value]
+ (if
+  (vector? value)
+  (if
+   (= (count value) 2)
+   (if
+    (keyword? (first value))
+    (if
+     (if (= nil (rc-keyword-namespace (first value))) false true)
+     (if (symbol? (nth value 1)) (= (nth value 1) '_) false)
+     false)
+    false)
+   false)
+  false))
+
+(defn
+ rc-selector-atomic-input?
+ [value]
+ (if (keyword? value) true (rc-wildcard-pair? value)))
+
+(defn
+ rc-vector-all-atomic?
+ [values]
+ (loop
+  [remaining values]
+  (if
+   (= (count remaining) 0)
+   true
+   (if
+    (rc-selector-atomic-input? (first remaining))
+    (recur (rest remaining))
+    false))))
+
+(defn
+ rc-vector-all-nested?
+ [values]
+ (loop
+  [remaining values]
+  (if
+   (= (count remaining) 0)
+   true
+   (if
+    (if
+     (vector? (first remaining))
+     (if (rc-wildcard-pair? (first remaining)) false true)
+     false)
+    (recur (rest remaining))
+    false))))
+
+; A duplicate is a second normalized choice at the branch level. A
+; compound's ordered operands are retained even when they repeat.
+(defn rc-parse-selector [raw registry]
+  (if (keyword? raw)
+    (rc-selector-atom raw registry)
+    (if (vector? raw)
+      (if (= (count raw) 0)
+        (rc-reject "RC-SELECTOR" "Selector vectors cannot be empty.")
+        (if (rc-wildcard-pair? raw)
+          (let [parsed (rc-selector-version (first raw) registry)]
+            (if (= :accepted (get parsed :status))
+              {:status :accepted
+               :selector (assoc (get parsed :selector)
+                                :version-kind :inclusive-minimum)}
+              parsed))
+          (let [kind (if (rc-vector-all-atomic? raw) :and
+                       (if (rc-vector-all-nested? raw) :or nil))]
+            (if (= nil kind)
+              (rc-reject "RC-SELECTOR"
+                         "Selector vectors cannot mix atoms and nested vectors.")
+              (loop [remaining raw children []]
+                (if (= 0 (count remaining))
+                  {:status :accepted :selector {:kind kind :children children}}
+                  (let [parsed (rc-parse-selector (first remaining) registry)]
+                    (if (= :accepted (get parsed :status))
+                      (recur (rest remaining) (conj children (get parsed :selector)))
+                      parsed))))))))
+      (rc-reject "RC-SELECTOR" "Selector must be a keyword or nonempty vector."))))
+
+(defn rc-selector-compile [raw-selector registry]
+  (if (rc-registry-valid? registry)
+    (rc-parse-selector raw-selector registry)
+    (rc-reject "RC-DESCRIPTOR" "Platform registry is malformed or unsupported.")))
+
+(defn
+ rc-selector-platforms
+ [selector]
+ (if
+  (= :platform (get selector :kind))
+  [(get selector :platform)]
+  (loop
+   [remaining (get selector :children) result []]
+   (if
+    (= (count remaining) 0)
+    result
+    (let
+     [children (rc-selector-platforms (first remaining))]
+     (recur
+      (rest remaining)
+      (loop
+       [child-index 0 joined result]
+       (if
+        (= child-index (count children))
+        joined
+        (recur
+         (+ child-index 1)
+         (if
+          (contains? (set joined) (nth children child-index))
+          joined
+          (conj joined (nth children child-index))))))))))))
+
+(defn
+ rc-descriptor-platforms-validate
+ [descriptor registry target]
+ (let
+  [platform-values
+   (get descriptor :platforms)
+   backend-platforms
+   (get (get (get registry :backends) target) :platforms)
+   platform-keys
+   (vec (keys platform-values))]
+  (if
+   (if (contains? platform-values target) false true)
+   (rc-reject
+    "RC-TARGET"
+    "Descriptor platforms must include its destination target.")
+   (loop
+    [remaining
+     platform-keys
+     dimensions
+     #{}
+     normalized
+     {}
+     target-count
+     0]
+    (if
+     (= (count remaining) 0)
+     (if
+      (= target-count 1)
+      {:status :accepted,
+       :descriptor (assoc descriptor :platforms normalized),
+       :registry-revision (get registry :revision)}
+      (rc-reject
+       "RC-TARGET"
+       "Descriptor must identify exactly one destination target."))
+     (let
+      [platform
+       (first remaining)
+       record
+       (get (get registry :platforms) platform)
+       version
+       (get platform-values platform)]
+      (if
+       (if (rc-platform-key? platform) false true)
+       (rc-reject
+        "RC-DESCRIPTOR"
+        "Descriptor platform keys must be unqualified keywords. Put versions in the values.")
+       (if
+        (= nil record)
+        (rc-reject
+         "RC-UNKNOWN"
+         "Descriptor includes an unregistered platform.")
+        (let
+         [dimension (get record :dimension)]
+         (if
+          (if (contains? backend-platforms platform) false true)
+          (rc-reject
+           "RC-UNSUPPORTED"
+           "Destination backend does not support this platform descriptor.")
+          (if
+           (contains? dimensions dimension)
+           (rc-reject
+            "RC-DESCRIPTOR"
+            "Descriptor has more than one platform in a dimension.")
+           (if
+            (if (if (= nil version) true (string? version)) false true)
+            (rc-reject
+             "RC-DESCRIPTOR"
+             "Platform version must be a string or nil.")
+            (if
+             (if
+              (= dimension :target)
+              (if (= platform target) false true)
+              false)
+             (rc-reject
+              "RC-TARGET"
+              "Descriptor target and platform target disagree.")
+             (if
+              (= nil version)
+              (recur
+               (rest remaining)
+               (conj dimensions dimension)
+               (assoc normalized platform nil)
+               (if
+                (= dimension :target)
+                (+ target-count 1)
+                target-count))
+              (let
+               [parsed
+                (rc-version-normalize version (get record :scheme))]
+               (if
+                (= :accepted (get parsed :status))
+                (recur
+                 (rest remaining)
+                 (conj dimensions dimension)
+                 (assoc normalized platform (get parsed :normalized))
+                 (if
+                  (= dimension :target)
+                  (+ target-count 1)
+                  target-count))
+                (assoc
+                 parsed
+                 :id
+                 "RC-VERSION"
+                 :platform
+                 platform)))))))))))))))))
+
+(defn rc-descriptor-target [descriptor registry]
+  (let [target (get descriptor :target)]
+    (if (rc-platform-key? target)
+      (if (contains? (get registry :platforms) target)
+        (if (contains? (get registry :backends) target)
+          (if (map? (get descriptor :platforms))
+            (rc-descriptor-platforms-validate descriptor registry target)
+            (rc-reject "RC-DESCRIPTOR" "Descriptor platforms must be a map."))
+          (rc-reject "RC-TARGET" "Descriptor target has no registered reader backend."))
+        (rc-reject "RC-UNKNOWN" "Descriptor target is not registered."))
+      (rc-reject "RC-DESCRIPTOR"
+        "Descriptor target must be an unqualified keyword. Put its version in :platforms."))))
+
+(defn rc-descriptor-lock [descriptor registry mode]
+  (let [locked (get descriptor :locked?)]
+    (if (contains? #{:reproducible :local} mode)
+      (if (boolean? locked)
+        (if (if (= mode :reproducible) (= false locked) false)
+          (rc-reject "RC-UNLOCKED" "Reproducible builds require a locked destination descriptor.")
+          (rc-descriptor-target descriptor registry))
+        (rc-reject "RC-DESCRIPTOR" "Descriptor lock state must be Boolean."))
+      (rc-reject "RC-DESCRIPTOR" "Descriptor mode must be local or reproducible."))))
+
+(defn rc-descriptor-validate [descriptor registry mode]
+  (if (rc-registry-valid? registry)
+    (if (map? descriptor)
+      (if (= (set (keys descriptor)) #{:registry :schema-version :locked? :target :platforms})
+        (if (= (get descriptor :schema-version) 1)
+          (if (= (get descriptor :registry) (get registry :revision))
+            (rc-descriptor-lock descriptor registry mode)
+            (rc-reject "RC-DESCRIPTOR" "Descriptor registry revision does not match."))
+          (rc-reject "RC-DESCRIPTOR" "Descriptor schema version is unsupported."))
+        (rc-reject "RC-DESCRIPTOR" "Destination descriptor fields are incomplete or unknown."))
+      (rc-reject "RC-DESCRIPTOR" "Destination descriptor must be a map."))
+    (rc-reject "RC-DESCRIPTOR" "Platform registry is malformed or unsupported.")))
+
+(defn
+ rc-selector-supported?
+ [selector registry target]
+ (let
+  [platforms
+   (rc-selector-platforms selector)
+   supported
+   (get (get (get registry :backends) target) :selectors)]
+  (loop
+   [remaining platforms]
+   (if
+    (= (count remaining) 0)
+    nil
+    (if
+     (contains? supported (first remaining))
+     (recur (rest remaining))
+     (first remaining))))))
+
+(defn
+ rc-branch-selector
+ [branch index size registry]
+ (if
+  (map? branch)
+  (if
+   (contains? branch :selector)
+   (let [selector (get branch :selector)]
+    (if
+     (= selector :default)
+     (if
+      (= (+ index 1) size)
+      {:status :accepted, :selector {:kind :default}}
+      (rc-reject-at "RC-DEFAULT" index "Default branch must be last."))
+     (let [parsed (rc-parse-selector selector registry)]
+      (if
+       (= :accepted (get parsed :status))
+       parsed
+       (assoc parsed :index index :source-span (get branch :span))))))
+   (rc-reject-at "RC-PAIRS" index "Branch record has no selector."))
+  (rc-reject-at "RC-PAIRS" index "Branch record must be a map.")))
+
+(defn
+ rc-pair-shape
+ [branches]
+ (if
+  (vector? branches)
+  (if
+   (= (count branches) 0)
+   (rc-reject "RC-PAIRS" "Conditional must contain at least one branch.")
+   nil)
+  (rc-reject "RC-PAIRS" "Conditional branches must be a vector of branch records.")))
+
+(defn
+ rc-validate-pairs
+ [branches descriptor registry]
+ (loop
+  [index 0 seen #{} result []]
+  (if
+   (= index (count branches))
+   {:status :accepted,
+    :branches result,
+    :descriptor descriptor,
+    :registry-revision (get registry :revision)}
+   (let
+    [branch (nth branches index)
+     parsed (rc-branch-selector branch index (count branches) registry)]
+    (if
+     (= :accepted (get parsed :status))
+     (let
+      [canonical (get parsed :selector)
+       unsupported (if (= :default (get canonical :kind))
+                    nil
+                    (rc-selector-supported? canonical registry (get descriptor :target)))]
+      (if
+       (= nil unsupported)
+       (if
+        (contains? seen canonical)
+        (rc-reject-at "RC-DUPLICATE" index "Conditional repeats a normalized selector.")
+        (recur (+ index 1)
+               (conj seen canonical)
+               (conj result (assoc branch :index index :canonical-selector canonical))))
+       (rc-reject-at "RC-UNSUPPORTED" index "Destination backend does not support this selector.")))
+     parsed)))))
+
+(defn
+ rc-validate-branches
+ [branches descriptor registry]
+ (let [invalid (rc-pair-shape branches)]
+  (if
+   (= nil invalid)
+   (let [validated (rc-descriptor-validate descriptor registry :local)]
+    (if
+     (= :accepted (get validated :status))
+     (rc-validate-pairs branches (get validated :descriptor) registry)
+     validated))
+   invalid)))
+
+(defn
+ rc-atom-match
+ [selector descriptor registry]
+ (let
+  [platform
+   (get selector :platform)
+   platforms
+   (get descriptor :platforms)]
+  (if
+   (if (contains? platforms platform) false true)
+   {:status :accepted, :matches? false, :matched-platforms []}
+   (let
+    [version-kind
+     (get selector :version-kind)
+     actual
+     (get platforms platform)]
+    (if
+     (= version-kind :any)
+     {:status :accepted,
+      :matches? true,
+      :matched-platforms [platform],
+      :strategy :bare-platform}
+     (if
+      (= nil actual)
+      {:status :rejected,
+       :id "RC-MISSING-VERSION",
+       :platform platform,
+       :selector-version (get selector :version),
+       :message "Selected platform has no version for this selector."}
+      (let
+       [comparison-result
+        (rc-version-compare
+         actual
+         (get selector :version)
+         (get (get (get registry :platforms) platform) :scheme))]
+       (if
+        (if (= :accepted (get comparison-result :status)) false true)
+        comparison-result
+        (let
+         [comparison
+          (get comparison-result :comparison)
+          matches?
+          (if
+           (= version-kind :exact)
+           (= comparison 0)
+           (>= comparison 0))]
+         {:status :accepted,
+          :matches? matches?,
+          :matched-platforms (if matches? [platform] []),
+          :strategy version-kind,
+          :comparison comparison})))))))))
+
+(defn
+ rc-join-platforms
+ [left right]
+ (loop
+  [remaining right result left]
+  (if
+   (= (count remaining) 0)
+   result
+   (if
+    (contains? (set result) (first remaining))
+    (recur (rest remaining) result)
+    (recur (rest remaining) (conj result (first remaining)))))))
+
+(defn
+ rc-selector-match
+ [selector descriptor registry]
+ (if
+  (= :platform (get selector :kind))
+  (rc-atom-match selector descriptor registry)
+  (let
+   [kind (get selector :kind) children (get selector :children)]
+   (if
+    (= kind :and)
+    (loop
+     [remaining children matched []]
+     (if
+      (= (count remaining) 0)
+      {:status :accepted, :matches? true, :matched-platforms matched}
+      (let
+       [result
+        (rc-selector-match (first remaining) descriptor registry)]
+       (if
+        (if (= :accepted (get result :status)) false true)
+        result
+        (if
+         (get result :matches?)
+         (recur
+          (rest remaining)
+          (rc-join-platforms matched (get result :matched-platforms)))
+         {:status :accepted,
+          :matches? false,
+          :matched-platforms []})))))
+     (if
+      (= kind :or)
+      (loop
+       [remaining children]
+       (if
+        (= (count remaining) 0)
+        {:status :accepted, :matches? false, :matched-platforms []}
+        (let
+         [result
+          (rc-selector-match (first remaining) descriptor registry)]
+         (if
+          (if (= :accepted (get result :status)) false true)
+          result
+          (if
+           (get result :matches?)
+           result
+           (recur (rest remaining)))))))
+       (rc-reject
+        "RC-SELECTOR"
+        "Compiled selector kind is unsupported."))))))
+
+(defn
+ rc-simple-branch?
+ [branch]
+ (= :platform (get (get branch :canonical-selector) :kind)))
+
+(defn
+ rc-group-position
+ [items platform]
+ (loop
+  [index 0]
+  (if
+   (= index (count items))
+   nil
+   (if
+    (if
+     (= :simple-group (get (nth items index) :kind))
+     (= platform (get (nth items index) :platform))
+     false)
+    index
+    (recur (+ index 1))))))
+
+(defn
+ rc-selection-order
+ [branches]
+ (loop
+  [index 0 items [] default-branch nil]
+  (if
+   (= index (count branches))
+   {:items items, :default default-branch}
+   (let
+    [branch
+     (nth branches index)
+     selector
+     (get branch :canonical-selector)]
+    (if
+     (= :default (get selector :kind))
+     (recur (+ index 1) items branch)
+     (if
+      (rc-simple-branch? branch)
+      (let
+       [platform
+        (get selector :platform)
+        position
+        (rc-group-position items platform)]
+       (if
+        (if (= nil position) false true)
+        (recur
+         (+ index 1)
+         (assoc
+          items
+          position
+          (assoc
+           (nth items position)
+           :branches
+           (conj (get (nth items position) :branches) branch)))
+         default-branch)
+        (recur
+         (+ index 1)
+         (conj
+          items
+          {:kind :simple-group,
+           :platform platform,
+           :branches [branch]})
+         default-branch)))
+      (recur
+       (+ index 1)
+       (conj items {:kind :compound, :branch branch})
+       default-branch)))))))
+
+(defn
+ rc-first-branch-of-kind
+ [branches kinds]
+ (loop
+  [remaining branches]
+  (if
+   (= (count remaining) 0)
+   nil
+   (let
+    [branch (first remaining)]
+    (if
+     (contains? kinds (get (get branch :canonical-selector) :version-kind))
+     branch
+     (recur (rest remaining)))))))
+
+(defn
+ rc-select-exact
+ [branches descriptor]
+ (loop
+  [remaining branches]
+  (if
+   (= (count remaining) 0)
+   nil
+   (let
+    [branch
+     (first remaining)
+     selector
+     (get branch :canonical-selector)]
+    (if
+     (= :exact (get selector :version-kind))
+     (let
+      [result
+       (rc-version-compare
+        (get (get descriptor :platforms) (get selector :platform))
+        (get selector :version)
+        :decimal)]
+      (if
+       (if
+        (= :accepted (get result :status))
+        (= 0 (get result :comparison))
+        false)
+       (assoc
+        branch
+        :match
+        {:strategy :exact, :platform (get selector :platform)})
+       (recur (rest remaining))))
+     (recur (rest remaining)))))))
+
+(defn
+ rc-select-catchall
+ [branches descriptor]
+ (loop
+  [remaining branches best nil]
+  (if
+   (= (count remaining) 0)
+   best
+   (let
+    [branch
+     (first remaining)
+     selector
+     (get branch :canonical-selector)]
+    (if
+     (= :inclusive-minimum (get selector :version-kind))
+     (let
+      [comparison-result
+       (rc-version-compare
+        (get (get descriptor :platforms) (get selector :platform))
+        (get selector :version)
+        :decimal)
+       eligible?
+       (if
+        (= :accepted (get comparison-result :status))
+        (>= (get comparison-result :comparison) 0)
+        false)
+       better?
+       (if
+        (= nil best)
+        eligible?
+        (if
+         eligible?
+         (<
+          (get
+           (rc-version-compare
+            (get (get best :canonical-selector) :version)
+            (get selector :version)
+            :decimal)
+           :comparison)
+          0)
+         false))]
+      (recur (rest remaining) (if better? branch best)))
+     (recur (rest remaining) best))))))
+
+(defn
+ rc-select-group
+ [group descriptor]
+ (let
+  [platform
+   (get group :platform)
+   branches
+   (get group :branches)
+   platforms
+   (get descriptor :platforms)]
+  (if
+   (if (contains? platforms platform) false true)
+   {:status :accepted, :selected nil}
+   (if
+    (= nil (get platforms platform))
+    (let [versioned (rc-first-branch-of-kind branches #{:exact :inclusive-minimum})]
+     (if (= nil versioned)
+      (let [bare (rc-first-branch-of-kind branches #{:any})]
+       {:status :accepted
+        :selected (if (= nil bare) nil
+                    (assoc bare :match {:strategy :bare-platform :platform platform}))})
+      {:status :rejected
+       :id "RC-MISSING-VERSION"
+       :index (get versioned :index)
+       :source-span (get versioned :span)
+       :platform platform
+       :message "Visited platform group requires a missing version."}))
+    (let
+     [exact (rc-select-exact branches descriptor)]
+     (if
+      (if (= nil exact) false true)
+      {:status :accepted, :selected exact}
+      (let
+       [catchall (rc-select-catchall branches descriptor)]
+       (if
+        (if (= nil catchall) false true)
+        {:status :accepted,
+         :selected
+         (assoc
+          catchall
+          :match
+          {:strategy :inclusive-minimum, :platform platform})}
+        {:status :accepted,
+         :selected
+         (let
+          [bare (rc-first-branch-of-kind branches #{:any})]
+          (if
+           (if (= nil bare) false true)
+           (assoc
+            bare
+            :match
+            {:strategy :bare-platform, :platform platform})
+           nil))}))))))))
+
+(defn
+ rc-select-ordered
+ [items descriptor registry]
+ (loop
+  [remaining items]
+  (if
+   (= (count remaining) 0)
+   {:status :accepted, :selected nil}
+   (let
+    [item (first remaining)]
+    (if
+     (= :simple-group (get item :kind))
+     (let
+      [result (rc-select-group item descriptor)]
+      (if
+       (if (= :accepted (get result :status)) false true)
+       result
+       (if
+        (if (= nil (get result :selected)) false true)
+        result
+        (recur (rest remaining)))))
+     (let
+      [branch
+       (get item :branch)
+       result
+       (rc-selector-match
+        (get branch :canonical-selector)
+        descriptor
+        registry)]
+      (if
+       (if (= :accepted (get result :status)) false true)
+       (assoc
+        result
+        :index
+        (get branch :index)
+        :source-span
+        (get branch :span))
+       (if
+        (get result :matches?)
+        {:status :accepted,
+         :selected
+         (assoc
+          branch
+          :match
+          {:strategy :compound,
+           :platforms (get result :matched-platforms)})}
+        (recur (rest remaining))))))))))
+
+(defn
+ rc-select-validated
+ [validated registry]
+ (if
+  (if (= :accepted (get validated :status)) false true)
+  validated
+  (let
+   [descriptor
+    (get validated :descriptor)
+    validated-branches
+    (get validated :branches)
+    ordered
+    (rc-selection-order validated-branches)
+    result
+    (rc-select-ordered (get ordered :items) descriptor registry)
+    selected
+    (get result :selected)
+    default
+    (get ordered :default)]
+   (if
+    (if (= :accepted (get result :status)) false true)
+    (let
+     [index (get result :index)
+      failing-branch (if (integer? index) (get validated-branches index) nil)]
+     (if
+      (map? failing-branch)
+      (assoc result
+             :selector (get failing-branch :selector)
+             :canonical-selector (get failing-branch :canonical-selector)
+             :branch failing-branch
+             :descriptor descriptor
+             :registry-revision (get registry :revision))
+      (assoc result
+             :descriptor descriptor
+             :registry-revision (get registry :revision))))
+    (if
+     (if (= nil selected) false true)
+     {:status :accepted,
+      :index (get selected :index),
+      :selector (get selected :selector),
+      :canonical-selector (get selected :canonical-selector),
+      :branch selected,
+      :match (get selected :match),
+      :descriptor descriptor,
+      :registry-revision (get registry :revision)}
+     (if
+      (if (= nil default) false true)
+      {:status :accepted,
+       :index (get default :index),
+       :selector :default,
+       :canonical-selector {:kind :default},
+       :branch default,
+       :match {:strategy :default, :platforms []},
+       :descriptor descriptor,
+       :registry-revision (get registry :revision)}
+      (rc-reject
+       "RC-NO-MATCH"
+       "No conditional branch matches the destination.")))))))
+
+(defn
+ rc-select-branches
+ [branches descriptor registry]
+ (rc-select-validated (rc-validate-branches branches descriptor registry) registry))
+
+(defn
+ rc-prepare-choices
+ [pairs descriptor registry]
+ (let [validated (rc-descriptor-validate descriptor registry :local)]
+  (if
+   (= :accepted (get validated :status))
+   (loop
+    [offset 0 choices {}]
+    (if
+     (= offset (count pairs))
+     {:status :accepted, :choices choices}
+     (let
+      [entry (nth pairs offset)
+       id (nth entry 0)
+       branches (nth entry 1)
+       invalid (rc-pair-shape branches)
+       group (if (= nil invalid)
+              (rc-validate-pairs branches (get validated :descriptor) registry)
+              invalid)]
+      (if
+       (= :accepted (get group :status))
+       (recur (+ offset 1) (assoc choices id (rc-select-validated group registry)))
+       (assoc group :form-id id)))))
+   validated)))

@@ -48,7 +48,13 @@
           {:input :aliases :hash (str "sha256:" (ops/sha256-hex (pr-str (map :alias (concat (:requires module) (:imports module)))))) :invalidates [:binding-table :dependency-graph]}
           {:input :exports :hash (str "sha256:" (ops/sha256-hex (pr-str (:exports module)))) :invalidates [:public-api :package-graph]}
           {:input :package-version :hash (str "sha256:" (ops/sha256-hex (pr-str ((ops/op-fn :c5-package-record bindings/c5-package-record) module)))) :invalidates [:dependency-graph :trust-policy]}
-          {:input :profile-target :hash (str "sha256:" (ops/sha256-hex (pr-str [(:profile module) (:target module)]))) :invalidates [:profile-validation :target-lowering]}
+          {:input :profile-target :hash (str "sha256:" (ops/sha256-hex (pr-str (cond-> [(:profile module) (:target module)]
+                                                                                  (:target-authorization module)
+                                                                                  (conj (:declared-targets module)
+                                                                                        (:target-authorization module))))))
+           :invalidates (cond-> [:profile-validation :target-lowering]
+                          (:target-authorization module)
+                          (conj :portable-api-comparison))}
           {:input :macro-expansion :hash (:artifact-id c4-artifact) :invalidates [:binding-table :type-check :effect-check]}
           {:input :binding-identities :hash (str "sha256:" (ops/sha256-hex (pr-str (:namespace-bindings binding-table)))) :invalidates [:incremental-cache :lsp-index]}
           {:input :dependency-graph :hash (str "sha256:" (ops/sha256-hex (pr-str (:edges dependency-graph)))) :invalidates [:package-graph :capability-check]}]

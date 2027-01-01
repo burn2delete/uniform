@@ -846,7 +846,10 @@
           ;; exceptions are not reclassified as host builtin failures.
           ((deref (get operations :artifact-invoke))
            runtime (deref (get operations :artifact-function)) [value]))
-        (= 1 argument-count)
+        ;; The declared-input bridge authenticates the exact instruction and
+        ;; invocation scope. Keep it on the scoped generic path below.
+        (and (= 1 argument-count)
+             (not (.equals ^clojure.lang.Symbol 'build-read-declared-input function)))
         (let [value
               ((deref (get operations :execute-value-scoped))
                runtime plan env (nth argument-instructions 0) :recur-inside-builtin-argument public-invocation-scope)]

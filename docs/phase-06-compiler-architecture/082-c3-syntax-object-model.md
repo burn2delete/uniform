@@ -16,6 +16,12 @@ self-hosting all operate on syntax objects rather than raw lists.
 
 ## Requirements
 
+- For [R2](../reader-conditionals.md), create syntax objects from the
+  active C2 view only. Preserve sparse source IDs and original spans.
+  Authenticate the complete SH-03 envelope, replay the projection and
+  verify the active semantic binding. Include selection identity in the
+  reader-result and C2 digest inputs while retaining SH-04's closed schema.
+
 - Every syntax object must have a stable syntax id, form kind, source or
   generated span, origin chain, namespace context, compile phase, profile
   context, metadata, and hygiene context.

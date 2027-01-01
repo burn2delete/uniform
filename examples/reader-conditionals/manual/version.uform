@@ -1,0 +1,11 @@
+(ns reader.example.version
+  (:profile :hosted)
+  (:target :jvm)
+  (:exports [main])
+  (:effects #{:io/write})
+  (:capabilities #{:io/stdout})
+  (:safety :safe))
+
+(defn main []
+  (let [version "exact"]
+    (println version)))

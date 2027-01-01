@@ -43,6 +43,10 @@ locations.
 
 ## Requirements
 
+- Commands that accept an [R2 destination](../reader-conditionals.md)
+  MUST distinguish the compiler host from the requested product. An
+  explicit lock supplies all destination facts. Reject a conflicting
+  target or an incomplete portable build matrix before publishing a product.
 - Commands MUST accept explicit project, profile, target, package, and output format options where relevant.
 - Commands MUST return stable exit codes.
 - Commands MUST support JSON output for automation when they produce diagnostics or reports.

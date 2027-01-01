@@ -5,6 +5,7 @@
             [uniform.cli.commands.compiler :as compiler-commands]
             [uniform.cli.commands.platform :as platform-commands]
             [uniform.cli.compile-command :as compile-command]
+            [uniform.cli.destination :as destination]
             [uniform.stage0-output :as stage0-output]))
 
 (def ^:private path-commands
@@ -15,7 +16,7 @@
 (def ^:private special-commands
   #{"help" "--help" "-h" "--version" "version"
     "--assert-seedless-release" "assert-seedless-release" "target-policy"
-    "test" "self-host" "compile" "check" "run" "run-compiled" "build"})
+    "test" "self-host" "compile" "check" "run" "run-compiled" "build" "inspect" "fmt"})
 
 (defn- invoke
   [resolve-operation operation & arguments]
@@ -74,8 +75,7 @@
                       'p18-t04-run-runtime-derived-c-file! request)))
       (run-stage0! resolve-operation 'run-file path))))
 
-(defn dispatch!
-  "Dispatches arguments. Returns false only when the command is unknown."
+(defn- dispatch-command!
   [resolve-operation arguments]
   (let [[command path] arguments]
     (if (contains? special-commands command)
@@ -99,6 +99,10 @@
           (invoke resolve-operation
                   'p18-t04-public-self-host-verify-command! arguments)
           "compile" (compile-command/run! resolve-operation arguments)
+          "inspect" (prn ((requiring-resolve 'uniform.tooling.reader-conditionals/inspect-file!)
+                           path))
+          "fmt" (print ((requiring-resolve 'uniform.tooling.reader-conditionals/format-file)
+                         path))
           "target-policy"
           (compile-command/run-target-policy! resolve-operation arguments)
           "check"
@@ -111,3 +115,8 @@
           (run-stage0! resolve-operation 'run-compiled-file path))
         true)
       (dispatch-generic! resolve-operation command path))))
+
+(defn dispatch!
+  "Dispatches arguments. Returns false only when the command is unknown."
+  [resolve-operation arguments]
+  (destination/with-options! arguments #(dispatch-command! resolve-operation %)))
