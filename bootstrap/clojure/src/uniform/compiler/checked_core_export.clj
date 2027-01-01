@@ -498,6 +498,9 @@
 (defn- verify-node-table! [core]
   (let [nodes (get core "nodes")
         constants (get core "constants")
+        _ (require! (and (vector? nodes) (seq nodes) (vector? constants)
+                         (table-ids? "n" nodes) (table-ids? "c" constants))
+                    :table-order {})
         constant-index (into {} (map (juxt #(get % "id") clojure.core/identity) constants))
         node-position (into {} (map-indexed (fn [i node] [(get node "id") i]) nodes))
         allowed-tags #{"if" "let" "literal" "local"}
@@ -513,16 +516,12 @@
                             "let" ["continuation"]
                             "literal" []
                             "local" []}]
-    (require! (and (vector? nodes) (seq nodes) (vector? constants)
-                   (table-ids? "n" nodes) (table-ids? "c" constants))
-              :table-order {})
     (doseq [[index node] (map-indexed vector nodes)]
       (closed-keys! node #{"checks" "data" "effects" "exits" "flow" "id"
                            "optimizations" "requires" "resources" "safety" "tag" "type"}
                     :node)
       (let [tag (get node "tag")
-            data (get node "data")
-            references (all-references node)]
+            data (get node "data")]
         (require! (contains? allowed-tags tag) :node-tag {:tag tag :site (get node "id")})
         (closed-keys! data (get keys-by-tag tag) [:node-data tag])
         (require! (and (contains? #{"Bool" "I64"} (get node "type"))
@@ -543,26 +542,28 @@
         (when (= "literal" tag)
           (require! (contains? constant-index (get data "constant"))
                     :literal-constant {:site (get node "id") :constant (get data "constant")}))
-        (doseq [child references]
-          (require! (and (string? child)
-                         (integer? (get node-position child))
-                         (< index (get node-position child)))
-                    :node-edge-order {:site (get node "id") :child child}))
-        (let [positions (mapv node-position references)]
-          (require! (= positions (vec (sort positions)))
-                    :node-child-order {:site (get node "id") :children references}))))
+        (let [references (all-references node)]
+          (doseq [child references]
+            (require! (and (string? child)
+                           (integer? (get node-position child))
+                           (< index (get node-position child)))
+                      :node-edge-order {:site (get node "id") :child child}))
+          (let [positions (mapv node-position references)]
+            (require! (= positions (vec (sort positions)))
+                      :node-child-order {:site (get node "id") :children references})))))
     (doseq [constant constants]
       (closed-keys! constant #{"datum" "id" "type"} :constant)
       (let [type (get constant "type")
-            datum (get constant "datum")]
+            datum (get constant "datum")
+            datum-shape? (and (map? datum) (= #{"tag" "value"} (set (keys datum))))]
         (require! (contains? #{"Bool" "I64"} type) :constant-type {:constant constant})
         (if (= "Bool" type)
-          (require! (and (= #{"tag" "value"} (set (keys datum)))
+          (require! (and datum-shape?
                          (= "bool" (get datum "tag"))
                          (instance? Boolean (get datum "value")))
                     :boolean-constant {:constant constant})
           (let [value (get datum "value")]
-            (require! (and (= #{"tag" "value"} (set (keys datum)))
+            (require! (and datum-shape?
                            (= "int" (get datum "tag"))
                            (string? value)
                            (re-matches #"(?:0|[1-9][0-9]*|-[1-9][0-9]*)" value)
@@ -599,12 +600,12 @@
   (let [nodes (get core "nodes")
         node-index (into {} (map (juxt #(get % "id") clojure.core/identity) nodes))
         binders (get core "bindings")
+        _ (require! (and (vector? binders) (table-ids? "b" binders)
+                         (<= 3 (count binders))) :binding-table {})
         binder-index (into {} (map (juxt #(get % "id") clojure.core/identity) binders))
         constants (into {} (map (juxt #(get % "id") clojure.core/identity)
                                 (get core "constants")))
         root (get-in core ["functions" 0 "cases" 0 "body"])]
-    (require! (and (vector? binders) (table-ids? "b" binders)
-                   (<= 3 (count binders))) :binding-table {})
     (doseq [[i binder] (map-indexed vector binders)]
       (closed-keys! binder #{"id" "lifetime" "mode" "role" "site" "type"} :binding)
       (require! (and (= "l0" (get binder "lifetime"))
@@ -908,3 +909,166 @@
                        (= (set (map #(get % "id") nodes)) reached))
                   :node-closure {:nodes (count nodes) :reachable (count reached)})
         true))))
+
+(def ^:private entry-target-profiles
+  {"js-ts" "js.checked.0"
+   "silicon-i64" "silicon.inet-i64-uma64.0"})
+
+(defn- reject-entry! [code data]
+  (throw (ex-info (str "Checked Core entry " (name code))
+                  (assoc data :id (str "U04-" (str/upper-case (name code)))))))
+
+(defn- require-entry! [condition code data]
+  (when-not condition (reject-entry! code data)))
+
+(def ^:private entry-request-keys
+  #{:module :export :entry :target :profile :parameter-types :result-type})
+
+(defn- checked-entry-request! [request]
+  (require-entry! (and (map? request) (nil? (meta request))
+                       (= entry-request-keys (set (keys request)))
+                       (every? keyword? (keys request)))
+                  :request-shape {})
+  (require-entry! (every? #(string? (get request %))
+                          [:module :export :entry :target :profile :result-type])
+                  :request-string-fields {})
+  (require-entry! (and (vector? (:parameter-types request))
+                       (nil? (meta (:parameter-types request)))
+                       (every? string? (:parameter-types request)))
+                  :parameter-types-shape {})
+  (require-entry! (= (get entry-target-profiles (:target request)) (:profile request))
+                  :target-profile {})
+  (require-entry! (= ["Bool" "I64" "I64"] (:parameter-types request))
+                  :parameter-types {})
+  (require-entry! (= "I64" (:result-type request))
+                  :result-type {})
+  request)
+
+(defn- one-entry-match! [rows predicate code data]
+  (let [matches (filterv predicate rows)]
+    (require-entry! (= 1 (count matches)) code (assoc data :matches (count matches)))
+    (first matches)))
+
+(defn- selected-entry-graph! [package request]
+  (let [core (get package "core")
+        module (one-entry-match! (get core "modules")
+                                 #(= (:module request) (get % "name"))
+                                 :module-selection {})
+        export (one-entry-match! (get module "exports")
+                                 #(= (:export request) (get % "name"))
+                                 :export-selection {})
+        declaration-id (get export "declaration")
+        declaration (one-entry-match! (get core "declarations")
+                                      #(= declaration-id (get % "id"))
+                                      :declaration-selection {})
+        entry (one-entry-match! (get core "entries")
+                                #(= (:entry request) (get % "id"))
+                                :entry-selection {})
+        function-id (get declaration "function")
+        function (one-entry-match! (get core "functions")
+                                   #(= function-id (get % "id"))
+                                   :function-selection {})
+        case-ordinal (parse-natural! (get entry "case") :entry-case "entry.case")
+        cases (get function "cases")
+        _ (require-entry! (and (vector? cases) (< case-ordinal (count cases)))
+                          :case-selection {})
+        selected-case (nth cases (int case-ordinal))
+        signature (get entry "signature")
+        function-type (one-entry-match! (get core "types")
+                                        #(= (get function "type") (get % "id"))
+                                        :function-type {})
+        nodes (get core "nodes")
+        binders (get core "bindings")
+        binder-index (into {} (map (juxt #(get % "id") clojure.core/identity) binders))
+        node-rows (mapv (fn [node]
+                          (cond-> {:site (get node "id")
+                                   :tag (get node "tag")
+                                   :type (get node "type")
+                                   :references (all-references node)}
+                            (= "local" (get node "tag"))
+                            (assoc :binding (get-in node ["data" "binding"]))
+                            (= "let" (get node "tag"))
+                            (assoc :definitions
+                                   (mapv (fn [binding]
+                                           {:binding (get binding "binder")
+                                            :initializer (get binding "init")})
+                                         (get-in node ["data" "bindings"])))
+                            (= "literal" (get node "tag"))
+                            (assoc :constant (get-in node ["data" "constant"]))))
+                        nodes)
+        reads (mapv (fn [node]
+                      {:site (get node "id")
+                       :binding (get-in node ["data" "binding"])
+                       :type (get node "type")})
+                    (filter #(= "local" (get % "tag")) nodes))
+        bindings (mapv (fn [binding]
+                         {:id (get binding "id") :role (get binding "role")
+                          :site (get binding "site") :type (get binding "type")
+                          :mode (get binding "mode") :lifetime (get binding "lifetime")})
+                       binders)
+        parameters (mapv (fn [ordinal binder-id]
+                           (let [binding (get binder-index binder-id)]
+                             {:ordinal ordinal :binding binder-id
+                              :site (get binding "site")
+                              :type (get binding "type")}))
+                         (range) (get selected-case "params"))
+        target-request (one-entry-match! (get package "requests")
+                                         #(= (:target request) (get % "target"))
+                                         :target-selection {})]
+    (require-entry! (= (:export request) (get declaration "name"))
+                    :export-declaration-name {})
+    (require-entry! (= (get module "id") (get declaration "module") (get function "module"))
+                    :module-ownership {})
+    (require-entry! (= declaration-id (get entry "declaration"))
+                    :entry-declaration {})
+    (require-entry! (= signature (get selected-case "signature")
+                       (first (get function-type "signatures")))
+                    :signature-link {})
+    (require-entry! (= (:parameter-types request) (get signature "params")
+                       (mapv :type parameters))
+                    :parameter-order {})
+    (require-entry! (= (:result-type request) (get signature "result"))
+                    :result-type {})
+    (require-entry! (= (:entry request) (get target-request "entry"))
+                    :request-entry {})
+    (require-entry! (= (:profile request) (get target-request "profile"))
+                    :request-profile {})
+    {:module-id (get module "id") :entry-id (:entry request)
+     :declaration-id declaration-id :function-id function-id
+     :case-id (get selected-case "target")
+     :request-id (uc01/identity "request" target-request)
+     :core-id (get-in package ["integrity" "coreId"])
+     :parameters parameters :result-type (:result-type request)
+     :bindings bindings
+     :graph {:root (get selected-case "body") :sites node-rows :reads reads}}))
+
+(defn- validate-entry-request* [package-bytes package request require-bytes?]
+  (checked-entry-request! request)
+  (require-entry! (and (map? package) (nil? (meta package))
+                       (vector? (get package "requests")))
+                  :package-shape {})
+  (let [canonical (uc01/canonical-bytes package)
+        _ (when require-bytes?
+            (require-entry! (and (instance? (class (byte-array 0)) package-bytes)
+                                 (java.util.Arrays/equals ^bytes canonical ^bytes package-bytes))
+                            :package-bytes {}))
+        requests (get package "requests")
+        checked {:package package :bytes canonical :digest (uc01/sha256 canonical)
+                 :request-ids (mapv #(uc01/identity "request" %) requests)}]
+    (verify-package checked)
+    (assoc (selected-entry-graph! package request)
+           :status :validated :target (:target request) :profile (:profile request)
+           :package-digest (uc01/sha256 canonical) :authority :none)))
+
+(defn validate-entry-request
+  "Validate an explicit scalar entry request against one decoded Checked Core
+   package. No producer receipt is accepted or consulted. The two-argument
+   form re-encodes the decoded value canonically; the three-argument form also
+   requires the exact supplied package bytes to equal that encoding. Both forms
+   return only a reconstructed selection and binding graph. They grant no
+   execution permission and do not connect the package to source bytes or
+   prove the compiler's source-preservation claim."
+  ([package request]
+   (validate-entry-request* nil package request false))
+  ([package-bytes package request]
+   (validate-entry-request* package-bytes package request true)))

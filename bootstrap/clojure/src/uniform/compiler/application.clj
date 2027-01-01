@@ -4,6 +4,7 @@
    The compiler runs on the Clojure seed host. Source policy is declared by the
    source and its target is preserved separately from that host dependency."
   (:require [uniform.bootstrap :as bootstrap]
+            [uniform.compiler.checked-core-export :as checked-core-export]
             [uniform.reader.conditionals :as reader]))
 
 (defn with-destinations
@@ -48,6 +49,19 @@
    packages, source or producer evidence. This is an offline replay."
   [source-path candidate]
   (bootstrap/verify-selector-checked-core! source-path candidate))
+
+(defn verify-checked-core-entry
+  "Validate one explicit scalar entry request against a decoded Checked Core
+   package, independently of the source exporter and its local producer
+   receipt. The request names module, export, entry, target, profile and the
+   ordered parameter/result types. This consumer check returns graph facts
+   and carries no execution authority. A caller that retains the original
+   bytes should use the three-argument form to bind validation to the exact
+   canonical byte sequence."
+  ([package request]
+   (checked-core-export/validate-entry-request package request))
+  ([package-bytes package request]
+   (checked-core-export/validate-entry-request package-bytes package request)))
 
 (defn current-source-to-js-module
   "Compile hosted/safe :js-ts source and atomically publish a standalone module.

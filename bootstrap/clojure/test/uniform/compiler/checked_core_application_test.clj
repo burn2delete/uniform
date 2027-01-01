@@ -169,6 +169,22 @@
         (is (= :exact-fresh-source-export
                (:missing-fact (refusal #(application/verify-checked-core-export! selector forged)))))))))
 
+(deftest explicit-consumer-request-validates-package-without-producer-receipt
+  (let [{:keys [package bytes]} (application/export-checked-core selector)
+        request {:module "convergence.scalar" :export "choose" :entry "e0"
+                 :target "silicon-i64" :profile "silicon.inet-i64-uma64.0"
+                 :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+        checked (application/verify-checked-core-entry bytes package request)]
+    (is (= :validated (:status checked)))
+    (is (= :none (:authority checked)))
+    (is (= ["b0" "b1" "b2"] (mapv :binding (:parameters checked))))
+    (is (= ["n2" "n3" "n4" "n5"]
+           (mapv :site (get-in checked [:graph :reads]))))
+    (is (not (contains? checked :producer)))
+    (is (uc01/digest-string? (:request-id checked)))
+    (is (uc01/digest-string? (:core-id checked)))
+    (is (= (uc01/sha256 bytes) (:package-digest checked)))))
+
 (deftest source-authority-before-construction
   (let [text (slurp selector :encoding "UTF-8")]
     (doseq [[before after]
@@ -221,10 +237,23 @@
                             "(let [x (let [y left] y) z x] z)")
     (fn [path]
       (let [x (application/export-checked-core path)
+            graph (application/verify-checked-core-entry
+                   (:bytes x) (:package x)
+                   {:module "convergence.scalar" :export "choose" :entry "e0"
+                    :target "silicon-i64" :profile "silicon.inet-i64-uma64.0"
+                    :parameter-types ["Bool" "I64" "I64"] :result-type "I64"})
+            sites (get-in graph [:graph :sites])
             joins (get-in x [:producer :binding-report "bindingJoins"])]
         (check-producer-reports x)
         (is (= ["b3" "b4" "b5"] (mapv #(get % "canonicalBinding") (drop 3 joins))))
         (is (= ["n0" "n1" "n0"] (mapv #(get % "definingSite") (drop 3 joins))))
+        (is (= [{:binding "b3" :initializer "n1"}
+                {:binding "b5" :initializer "n4"}]
+               (:definitions (first sites))))
+        (is (= [{:binding "b4" :initializer "n2"}]
+               (:definitions (second sites))))
+        (is (= ["b0" "b1" "b2" "b3" "b4" "b5"]
+               (mapv :id (:bindings graph))))
         (is (= [["n4"] ["n3"] ["n5"]]
                (mapv (fn [row] (mapv #(get % "canonicalNode") (get row "uses")))
                      (drop 3 joins))))))))
@@ -236,6 +265,12 @@
     (with-source text
       (fn [path]
         (let [x (application/export-checked-core path)
+              entry-check
+              (application/verify-checked-core-entry
+               (:bytes x) (:package x)
+               {:module "convergence.scalar" :export "choose" :entry "e0"
+                :target "silicon-i64" :profile "silicon.inet-i64-uma64.0"
+                :parameter-types ["Bool" "I64" "I64"] :result-type "I64"})
               f (get-in x [:producer :checked-core :function])
               [initial last-binding] (get-in f [:body :bindings])
               uses [(get-in initial [:init :use]) (get-in last-binding [:init :then :use])
@@ -248,7 +283,9 @@
           (is (= [(get-in f [:parameters 1 :binding]) (:binding initial) (:binding last-binding)]
                  uses))
           (is (= ["b1" "b3" "b4"]
-                 (mapv #(get-in x [:package "core" "nodes" % "data" "binding"]) [1 4 6]))))))))
+                 (mapv #(get-in x [:package "core" "nodes" % "data" "binding"]) [1 4 6])))
+          (is (= ["b1" "b0" "b3" "b2" "b4"]
+                 (mapv :binding (get-in entry-check [:graph :reads])))))))))
 
 (deftest shared-selector-graph-rejects-reader-specialization
   (let [text (str/replace (slurp selector :encoding "UTF-8")

@@ -185,6 +185,55 @@ The [existing MIR](compiler-compositional-scalar-mir.md) and
 [JavaScript module](compiler-checked-js-modules.md) APIs retain their
 single-target requirements.
 
+## Explicit consumer entry validation
+
+`uniform.compiler.application/verify-checked-core-entry` exposes the WP-U04
+consumer check over the decoded package alone. It does not accept or inspect
+the local producer receipt or the U03 reports. The package descriptor used
+for this check includes an explicit entry request. It is a closed map with
+string values and an ordered vector of types. A Silicon request looks like
+this.
+
+```clojure
+{:module "convergence.scalar"
+ :export "choose"
+ :entry "e0"
+ :target "silicon-i64"
+ :profile "silicon.inet-i64-uma64.0"
+ :parameter-types ["Bool" "I64" "I64"]
+ :result-type "I64"}
+```
+
+The JavaScript request uses `:target "js-ts"` and `:profile "js.checked.0"`.
+The two-argument form recanonicalizes the decoded package. Keep the original
+bytes and use the three-argument form to check exact canonical encoding.
+
+```clojure
+(application/verify-checked-core-entry package request)
+(application/verify-checked-core-entry package-bytes package request)
+```
+
+Validation explicitly follows the requested module export, declaration,
+function, entry and case. It compares the entry, case and function type
+signatures and their parameter bindings in order. It independently checks the
+nominal node and binding tables, all static node references, both conditional
+branches and sequential `let` scopes. The returned `:graph` lists every
+static site in table order, each site's ordered references, and each local
+read's binding ID and type. `:parameters` records each ordinal and its binding
+ID, defining case and type. A let site also lists each `{binding, initializer}`
+pair in source order. A literal site names its constant. The result includes
+the selected request ID, Core ID and package digest. These are static sites,
+and one static site may be reached in many dynamic invocations.
+
+The check rejects an unknown or mismatched selection with a stable `U04-*`
+diagnostic. Structural, scope and type failures retain the package validator's
+`U02-*` diagnostic. It reports validation facts with `:authority :none` and
+does not compile, lower, install or run the program. This package-only check
+cannot tie a same-typed in-scope read to the source spelling. Source-to-Core
+identity correspondence remains a separate producer/source proof obligation.
+When using the two-argument form, the caller's decoder must already have
+enforced strict canonical UC01 decoding.
+
 ## Regression checks
 
 ```sh

@@ -125,6 +125,13 @@ Separate an atom and a group into alternatives explicitly. For example,
 use `[[:linux] [:macos :arm64]]` for Linux or ARM64 macOS. A mixed vector
 such as `[:linux [:macos :arm64]]` is ambiguous and rejected.
 
+### Select a provider once
+
+When the destination fixes which library to use, select it in `:requires`
+and keep one alias. Callers can use `(impl/encode value)` on every target.
+See [Select the platform difference once](https://github.com/burn2delete/uniform-specs/blob/2e83c2f0b1db944cc813bcb754daee0a7a54dcd8/IDIOMATIC-LISP.md#1-select-the-platform-difference-once)
+for the shared Lisp rule and its review checklist.
+
 ```clojure
 (ns example.codec
   (:profile :hosted)
@@ -139,12 +146,32 @@ such as `[:linux [:macos :arm64]]` is ambiguous and rejected.
 
 Here, `:default []` explicitly inserts zero entries. Only the selected
 dependencies reach resolution. This fragment illustrates the namespace
-grammar. The [Stage2 bundle example](../examples/reader-conditionals/dependencies/main.uform)
+grammar.
+
+Inspect the [codec fixture](../examples/reader-conditionals/codec.uform),
+which also has an exact JVM 22 provider and a JVM-only import.
+
+```sh
+clojure -M:uniform inspect examples/reader-conditionals/codec.uform \
+  --destination examples/reader-conditionals/jvm.edn
+clojure -M:uniform inspect examples/reader-conditionals/codec.uform \
+  --destination examples/reader-conditionals/node.edn
+```
+
+Compare `:selected-dependencies` and `:exports`. JVM 22 selects
+`example.codec.jvm22` and imports `example.jdk`. Node selects
+`example.codec.portable` with no imports. Both export `encode`.
+Inspection shows the reader's choice. To verify the portable API,
+[check the entire build matrix](#checked-builds).
+
+The [Stage2 bundle example](../examples/reader-conditionals/dependencies/main.uform)
 uses an actual provider and leaves the missing provider unselected.
 The development Stage2 module adapter asks its provider resolver for
 selected Uniform requirements only. Foreign imports remain interop
 edges in C5. The adapter does not grant admission to a compiled bundle.
 The checked scalar JS producer requires a self-contained module.
+
+### Splice into a sequence
 
 Splice only into a position that accepts multiple forms, including a
 top-level sequence. Each alternative must supply a list or vector. The
