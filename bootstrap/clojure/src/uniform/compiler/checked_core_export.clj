@@ -498,6 +498,9 @@
 (defn- verify-node-table! [core]
   (let [nodes (get core "nodes")
         constants (get core "constants")
+        _ (require! (and (vector? nodes) (seq nodes) (vector? constants)
+                         (table-ids? "n" nodes) (table-ids? "c" constants))
+                    :table-order {})
         constant-index (into {} (map (juxt #(get % "id") clojure.core/identity) constants))
         node-position (into {} (map-indexed (fn [i node] [(get node "id") i]) nodes))
         allowed-tags #{"if" "let" "literal" "local"}
@@ -513,16 +516,12 @@
                             "let" ["continuation"]
                             "literal" []
                             "local" []}]
-    (require! (and (vector? nodes) (seq nodes) (vector? constants)
-                   (table-ids? "n" nodes) (table-ids? "c" constants))
-              :table-order {})
     (doseq [[index node] (map-indexed vector nodes)]
       (closed-keys! node #{"checks" "data" "effects" "exits" "flow" "id"
                            "optimizations" "requires" "resources" "safety" "tag" "type"}
                     :node)
       (let [tag (get node "tag")
-            data (get node "data")
-            references (all-references node)]
+            data (get node "data")]
         (require! (contains? allowed-tags tag) :node-tag {:tag tag :site (get node "id")})
         (closed-keys! data (get keys-by-tag tag) [:node-data tag])
         (require! (and (contains? #{"Bool" "I64"} (get node "type"))
@@ -543,26 +542,28 @@
         (when (= "literal" tag)
           (require! (contains? constant-index (get data "constant"))
                     :literal-constant {:site (get node "id") :constant (get data "constant")}))
-        (doseq [child references]
-          (require! (and (string? child)
-                         (integer? (get node-position child))
-                         (< index (get node-position child)))
-                    :node-edge-order {:site (get node "id") :child child}))
-        (let [positions (mapv node-position references)]
-          (require! (= positions (vec (sort positions)))
-                    :node-child-order {:site (get node "id") :children references}))))
+        (let [references (all-references node)]
+          (doseq [child references]
+            (require! (and (string? child)
+                           (integer? (get node-position child))
+                           (< index (get node-position child)))
+                      :node-edge-order {:site (get node "id") :child child}))
+          (let [positions (mapv node-position references)]
+            (require! (= positions (vec (sort positions)))
+                      :node-child-order {:site (get node "id") :children references})))))
     (doseq [constant constants]
       (closed-keys! constant #{"datum" "id" "type"} :constant)
       (let [type (get constant "type")
-            datum (get constant "datum")]
+            datum (get constant "datum")
+            datum-shape? (and (map? datum) (= #{"tag" "value"} (set (keys datum))))]
         (require! (contains? #{"Bool" "I64"} type) :constant-type {:constant constant})
         (if (= "Bool" type)
-          (require! (and (= #{"tag" "value"} (set (keys datum)))
+          (require! (and datum-shape?
                          (= "bool" (get datum "tag"))
                          (instance? Boolean (get datum "value")))
                     :boolean-constant {:constant constant})
           (let [value (get datum "value")]
-            (require! (and (= #{"tag" "value"} (set (keys datum)))
+            (require! (and datum-shape?
                            (= "int" (get datum "tag"))
                            (string? value)
                            (re-matches #"(?:0|[1-9][0-9]*|-[1-9][0-9]*)" value)
@@ -599,12 +600,12 @@
   (let [nodes (get core "nodes")
         node-index (into {} (map (juxt #(get % "id") clojure.core/identity) nodes))
         binders (get core "bindings")
+        _ (require! (and (vector? binders) (table-ids? "b" binders)
+                         (<= 3 (count binders))) :binding-table {})
         binder-index (into {} (map (juxt #(get % "id") clojure.core/identity) binders))
         constants (into {} (map (juxt #(get % "id") clojure.core/identity)
                                 (get core "constants")))
         root (get-in core ["functions" 0 "cases" 0 "body"])]
-    (require! (and (vector? binders) (table-ids? "b" binders)
-                   (<= 3 (count binders))) :binding-table {})
     (doseq [[i binder] (map-indexed vector binders)]
       (closed-keys! binder #{"id" "lifetime" "mode" "role" "site" "type"} :binding)
       (require! (and (= "l0" (get binder "lifetime"))
@@ -928,8 +929,8 @@
                        (= entry-request-keys (set (keys request)))
                        (every? keyword? (keys request)))
                   :request-shape {})
-  (require-entry! (every? string?
-                           (map request [:module :export :entry :target :profile :result-type]))
+  (require-entry! (every? #(string? (get request %))
+                          [:module :export :entry :target :profile :result-type])
                   :request-string-fields {})
   (require-entry! (and (vector? (:parameter-types request))
                        (nil? (meta (:parameter-types request)))

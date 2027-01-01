@@ -263,6 +263,37 @@
            (:status (export/validate-entry-request
                      package (selector-entry-request "js-ts" "js.checked.0")))))))
 
+;; Records implement the closed map protocol without being callable.
+(defrecord EntryRequest [module export entry target profile parameter-types result-type])
+
+(deftest explicit-request-fields-use-map-lookup
+  (let [{:keys [package bytes]} (export/project (selector-input))
+        request (selector-entry-request)
+        record (map->EntryRequest request)]
+    (is (= (export/validate-entry-request package request)
+           (export/validate-entry-request bytes package record)))
+    (is (catches-id? "U04-REQUEST-STRING-FIELDS"
+                     #(export/validate-entry-request package (assoc record :profile false))))))
+
+(deftest entry-validation-checks-table-shapes-before-traversing-them
+  (let [package (:package (export/project (selector-input)))
+        request (selector-entry-request)]
+    (doseq [[path id] [[["nodes"] "U02-TABLE-ORDER"]
+                       [["constants"] "U02-TABLE-ORDER"]
+                       [["bindings"] "U02-BINDING-TABLE"]
+                       [["nodes" 0 "data" "bindings"] "U02-LET-BINDINGS"]]
+            bad [true false nil "wrong" {}]]
+      (let [{:keys [bytes package]} (rehashed-result (assoc-in package (into ["core"] path) bad))]
+        (is (catches-u02? id #(export/validate-entry-request bytes package request))
+            (pr-str [path bad]))))
+    (doseq [[ty id] [["Bool" "U02-BOOLEAN-CONSTANT"] ["I64" "U02-INTEGER-CONSTANT"]]
+            bad [true false nil "wrong" []]]
+      (let [row {"id" "c0" "type" ty "datum" bad}
+            malformed (assoc-in package ["core" "constants"] [row])
+            checked (rehashed-result malformed)]
+        (is (catches-u02? id #(export/validate-entry-request (:package checked) request))
+            (pr-str [ty bad]))))))
+
 (deftest explicit-entry-request-refuses-wrong-selection-and-coercions
   (let [package (:package (export/project (selector-input)))
         base (selector-entry-request)]
