@@ -102,10 +102,112 @@ producer coordinates. Portable identities use their own namespaces. Keep
 the reports with the exact source and compiler receipt for local replay.
 Changing either report and recomputing the hashes still fails fresh replay.
 
+### Produce and check the private evidence join
+
+`export-checked-core-evidence` returns the same candidate as
+`export-checked-core` plus a separately encoded
+`uniform.checked-core.evidence-join/0.1.0` sidecar. The producer export has
+already completed its fresh C6-C10 replay before this report is built. The
+sidecar records that actual verifier result, including its check list and
+diagnostics, and joins the producer's ordered site and binder facts to the
+portable `nN` and `bN` records. It also carries the exact two ordered target
+requests, producer and source identities, report digests, and owner and
+builder pins. Its canonical bytes and `uniform-evidence-join` identity are
+independent of the UC01 package bytes.
+
+```clojure
+(let [{:keys [checked-core evidence preauthorization authority]}
+      (application/export-checked-core-evidence source-path)]
+  (assert (= :none authority))
+  (application/validate-checked-core-evidence checked-core evidence)
+  (application/verify-checked-core-evidence!
+   source-path checked-core evidence preauthorization))
+```
+
+The two-argument validator checks the supplied sidecar's exact encoding,
+identity, ordered request bindings, producer report tuple, site and binder
+facts, and joins to that supplied producer record and UC01 package. Its U05
+record check recomputes the C6 artifact ID from the semantic record before
+ID substitution, replays the single digest request and checks both target
+admissions. It reconstructs the complete ordered identity report, resolver
+coordinates, lexical tables and BindingReport. In particular, a different
+in-scope read, literal value or child order cannot pass by rehashing a legal
+package. The validator checks the physical receipt against the source and
+provenance fields using its supplied path and file key. It does not access
+the file or establish that those local observations are authentic.
+Its result reports `:source-freshness :not-checked`. It does not
+authenticate a producer record against current source. The four-argument
+verifier first performs a fresh source replay, then validates the supplied
+sidecar and preauthorization plan and reports `:source-freshness :passed`.
+Neither API grants target or execution authority. The sidecar's
+`"status" "validated"` describes these local joins. It is not a release
+status, signature, compiler-correctness theorem, or execution grant.
+Keep the sidecar separate from the portable study package and do not insert it
+into the UC01 `evidence` ledger.
+
+The scalar sidecar's complete site and binding tables preserve static source
+order. Each row copies the actual checked producer facts for type, effects,
+capabilities, exits, ownership, lifetime, safety, checks and span, and names
+the producer form and syntax identities. The source digest is linked to both
+the package provenance record and the checked producer's source parent. Every
+request wrapper retains the unchanged request object and its exact request
+identity in JS-then-Silicon order. Recomputing sidecar bytes and hashes after
+changing a type, annotation, owner pin, report diagnostic, binding mapping,
+request, or source digest does not make the altered sidecar match its supplied
+producer and package.
+
+### Detached preauthorization plan
+
+The export returns a second, private companion at `:preauthorization` with
+kind `uniform.checked-core.preauthorization-plan` and schema `0.1.0`. Its
+closed fields are `authority`, `evidence`, `exportJoin`, `integrity`, `kind`,
+`requests`, `requestIds`, `schema`, `status`, and `studyPackageDigest`. It is
+not the UC01 package and does not change the 9,443 study bytes. Its status is
+`proposal`. Its authority is `none`. The existing study trust remains
+`design`, the evidence seal remains null, and both request seals remain null
+with empty grants.
+
+The plan projects the C6 and export rows into a copy of the study evidence
+ledger, then recomputes `integrity.evidenceId = ID("evidence", evidence)`.
+The C6 row names the one actual C6 digest request, its version, owner and
+ordered input closure, and uses the raw verifier report ID as its digest. The
+raw verifier request count is one. Its root is the exact `{:digest-ref 0}`
+reference resolved to the checked artifact ID. This request is separate from
+the plan's two target requests. The export row digest is the raw SHA-256
+of the canonical `exportJoin` projection. That projection binds the ordered
+site and binding joins, source/Core/provenance identities, producer core and
+report binding, and owner/builder pins. It excludes request identities,
+evidence ID, package digest, producer receipt ID, binding/identity report IDs,
+MIR and target products, so its digest cannot depend on the requests it helps
+authorize. The study's two complete request maps are copied in JS-then-Silicon
+order. Each changes only `evidenceId`, and both request IDs are recomputed over
+their full maps.
+
+The local C6 report binding commits to the exact raw verifier report, its raw
+report identity, report version, ordered resolved input closure, owner source
+hashes and builder pins. The local parent registry has closed owner and builder
+key sets and accepts only string digests. This check ties the producer report
+to the actual C6 invocation without changing the historical report identity
+used by the existing binding and identity reports.
+
+`validate-checked-core-preauthorization` accepts three arguments and
+recomputes the plan evidence, export projection, evidence ID, and both ordered
+request preimages. `verify-checked-core-evidence!` accepts four arguments and
+adds one fresh source replay. It returns `:status :proposal`, `:authority
+:none`, source freshness, plan digest/ID, evidence ID, request IDs, and the
+sidecar digest/ID. These are consistency and replay results only. They do not
+seal a request, start a target driver, or claim semantic correctness. The
+existing C7-C10 pass rows remain `required/unassigned`. The export join
+preserves their observed facts without fabricating separate pass reports.
+
 ### Resolve producer references
 
-The local receipt is now version 2. Re-export version 1 receipts from source.
-The portable schema, package bytes and request policy stay unchanged.
+The private receipt is version 2 and remains tied to the exact source digest,
+owner revisions and builder pins in its parent projection. Re-export version
+1 receipts from source. Earlier version 2 receipts that predate the
+raw C6 report and binding fields are also insufficient for U05, so re-export
+those from source. U03 compatibility controls require the current v2 producer
+views. The portable schema, package bytes and request policy stay unchanged.
 `:binding-producer-tables` holds the two versioned views below. Each
 `artifact` in a typed producer reference names the corresponding view,
 whose header binds it to the original verified producer.
@@ -233,6 +335,12 @@ cannot tie a same-typed in-scope read to the source spelling. Source-to-Core
 identity correspondence remains a separate producer/source proof obligation.
 When using the two-argument form, the caller's decoder must already have
 enforced strict canonical UC01 decoding.
+
+The direct package verifier checks that the request table is a vector before
+counting or traversing it. A malformed non-vector returns the stable
+`U02-REQUEST-COUNT` refusal with `expected: vector` and no count value, rather
+than leaking a host collection exception or class name. A vector with the
+wrong number of requests returns the same diagnostic with its observed count.
 
 ## Regression checks
 

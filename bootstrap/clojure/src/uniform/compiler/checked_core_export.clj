@@ -844,8 +844,11 @@
     (verify-binding-scope! core)
     (verify-provenance! core provenance)
     (verify-evidence! core evidence)
-    (require! (and (vector? requests) (= 2 (count requests))) :request-count
-              {:count (count requests)})
+    ;; Do not count non-vectors when constructing a refusal. A Boolean, for
+    ;; example, would throw UnsupportedOperationException before U02 can report it.
+    (require! (vector? requests) :request-count
+              {:expected :vector})
+    (require! (= 2 (count requests)) :request-count {:count (count requests)})
     (doseq [request requests]
       (closed-keys! request
                     #{"audience" "authority" "coreId" "entry" "evidenceId" "generation"

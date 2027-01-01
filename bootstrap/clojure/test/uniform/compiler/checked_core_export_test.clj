@@ -294,6 +294,42 @@
         (is (catches-u02? id #(export/validate-entry-request (:package checked) request))
             (pr-str [ty bad]))))))
 
+(deftest direct-package-verifier-turns-malformed-collections-into-u02-refusals
+  (let [result (export/project (selector-input))
+        package (:package result)
+        verify-package-with
+        (fn [candidate]
+          (let [bytes (uc01/canonical-bytes candidate)]
+            (export/verify-package
+             (assoc result :package candidate :bytes bytes
+                    :digest (uc01/sha256 bytes)))))]
+    (testing "the direct producer API checks request vectors before count or traversal"
+      (doseq [requests [true false nil "wrong" {}]]
+        (let [error (try
+                      (verify-package-with (assoc package "requests" requests))
+                      nil
+                      (catch clojure.lang.ExceptionInfo e (ex-data e)))]
+          (is (= "U02-REQUEST-COUNT" (:id error)) (pr-str requests))
+          (is (= :vector (:expected error)) (pr-str requests))
+          (is (not (contains? error :count)) (pr-str requests))
+          (is (not (contains? error :type)) (pr-str requests)))))
+    (testing "a vector with the wrong cardinality retains its observed count"
+      (let [error (try
+                    (verify-package-with (assoc package "requests" []))
+                    nil
+                    (catch clojure.lang.ExceptionInfo e (ex-data e)))]
+        (is (= "U02-REQUEST-COUNT" (:id error)))
+        (is (= 0 (:count error)))))
+    (testing "canonical core tables remain on the diagnostic path when called directly"
+      (doseq [[path expected-id]
+              [[["core" "nodes"] "U02-TABLE-ORDER"]
+               [["core" "constants"] "U02-TABLE-ORDER"]
+               [["core" "bindings"] "U02-BINDING-TABLE"]]
+              malformed [true false nil "wrong" {}]]
+        (is (catches-u02? expected-id
+                          #(verify-package-with (assoc-in package path malformed)))
+            (pr-str [path malformed]))))))
+
 (deftest explicit-entry-request-refuses-wrong-selection-and-coercions
   (let [package (:package (export/project (selector-input)))
         base (selector-entry-request)]
