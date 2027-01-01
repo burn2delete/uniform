@@ -74,6 +74,10 @@ records the second-pass review standard and phase status.
 
 ## Implementation Principles
 
+- Use [Idiomatic Lisp in Uniform implementations](https://github.com/burn2delete/uniform-specs/blob/main/IDIOMATIC-LISP.md)
+  when writing or reviewing `.uform` code. See the
+  [provider example](docs/reader-conditionals.md#select-a-provider-once)
+  for choices fixed by the build destination.
 - Follow `D2` milestone ordering. Each implementation milestone must compile or
   emit something real and reject something real.
 - Keep the distinction between profile, target, backend, runtime, effect,

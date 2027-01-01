@@ -33,6 +33,12 @@ Compiler modules must declare:
 Pure analysis and transformation modules should be pure unless they explicitly
 need compiler artifact IO.
 
+If a compiler module needs different libraries on different platforms,
+prefer to [select the provider once](../reader-conditionals.md#select-a-provider-once)
+with an [R2 reader conditional](../phase-01-core-language/011-l1-surface-syntax-specification.md#r2-conditional-dispatch).
+That choice is fixed when the module is built. A compiler that emits for
+several targets still chooses the backend from each program's build request.
+
 ## Requirements
 
 - Compiler modules MUST run under `:meta` or a narrower bootstrap profile.
