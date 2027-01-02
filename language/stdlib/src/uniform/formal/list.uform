@@ -1,0 +1,59 @@
+(ns uniform.formal.list
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq refl eq-congr]]
+             [uniform.formal.nat :refer [Nat zero succ]])
+  (:exports [List nil-list cons-list Option none some length append
+             append-nil-right append-assoc]))
+
+(definductive List [A (Type 0)]
+  :sort (Type 0)
+  (nil-list [])
+  (cons-list [hd A tl (List A)]))
+
+(definductive Option [A (Type 0)]
+  :sort (Type 0)
+  (none [])
+  (some [val A]))
+
+(defrec length [A (Type 0) xs (List A)]
+  {:decreasing xs}
+  Nat
+  (match xs
+    :motive (fn [_ (List A)] Nat)
+    [(nil-list) (zero)]
+    [(cons-list _ tl) (succ (length A tl))]))
+
+(defrec append [A (Type 0) xs (List A) ys (List A)]
+  {:decreasing xs}
+  (List A)
+  (match xs
+    :motive (fn [_ (List A)] (List A))
+    [(nil-list) ys]
+    [(cons-list hd tl) (cons-list A hd (append A tl ys))]))
+
+(defrec append-nil-right [A (Type 0) xs (List A)]
+  {:decreasing xs}
+  (Eq (List A) (append A xs (nil-list A)) xs)
+  (match xs
+    :motive (fn [l (List A)] (Eq (List A) (append A l (nil-list A)) l))
+    [(nil-list) (refl (List A) (nil-list A))]
+    [(cons-list hd tl)
+     (eq-congr (List A) (List A) (fn [r (List A)] (cons-list A hd r))
+               (append A tl (nil-list A)) tl (append-nil-right A tl))]))
+
+(defrec append-assoc [A (Type 0) xs (List A) ys (List A) zs (List A)]
+  {:decreasing xs}
+  (Eq (List A) (append A (append A xs ys) zs) (append A xs (append A ys zs)))
+  (match xs
+    :motive (fn [l (List A)]
+              (Eq (List A) (append A (append A l ys) zs) (append A l (append A ys zs))))
+    [(nil-list) (refl (List A) (append A ys zs))]
+    [(cons-list hd tl)
+     (eq-congr (List A) (List A) (fn [r (List A)] (cons-list A hd r))
+               (append A (append A tl ys) zs) (append A tl (append A ys zs))
+               (append-assoc A tl ys zs))]))

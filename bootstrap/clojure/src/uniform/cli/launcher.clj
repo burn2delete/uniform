@@ -11,7 +11,7 @@
 (def ^:private bootstrap-command-names
   (into #{"--assert-seedless-release" "assert-seedless-release"
           "test" "self-host" "compile" "target-policy" "check" "run"
-          "run-compiled" "build" "inspect" "fmt"}
+          "run-compiled" "build" "inspect" "fmt" "prove"}
         (concat (keys bootstrap-commands/path-commands)
                 (keys bootstrap-commands/no-argument-commands)
                 (keys bootstrap-commands/optional-path-commands)

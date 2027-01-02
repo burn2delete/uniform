@@ -1,0 +1,69 @@
+(ns uniform.formal.logic
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:exports [False True tt And and-intro Or inl inr Not Exists ex-intro
+             Eq refl ex-falso eq-sym eq-trans eq-congr]))
+
+(definductive False []
+  :sort Prop)
+
+(definductive True []
+  :sort Prop
+  (tt []))
+
+(definductive And [P Prop Q Prop]
+  :sort Prop
+  (and-intro [p P q Q]))
+
+(definductive Or [P Prop Q Prop]
+  :sort Prop
+  (inl [p P])
+  (inr [q Q]))
+
+(def Not
+  (-> Prop Prop)
+  (fn [P Prop] (-> P False)))
+
+(definductive Exists [A (Type 0) P (-> A Prop)]
+  :sort Prop
+  (ex-intro [w A pf (P w)]))
+
+(definductive Eq [A (Type 0)]
+  :indices [x A y A]
+  :sort Prop
+  (refl [x A] x x))
+
+(defthm ex-falso
+  (forall [P Prop h False] P)
+  (fn [P Prop h False]
+    (match h
+      :motive (fn [_ False] P))))
+
+(defthm eq-sym
+  (forall [A (Type 0) a A b A h (Eq A a b)]
+    (Eq A b a))
+  (fn [A (Type 0) a A b A h (Eq A a b)]
+    (match h
+      :motive (fn [x A y A _ (Eq A x y)] (Eq A y x))
+      [(refl x) (refl A x)])))
+
+(defthm eq-trans
+  (forall [A (Type 0) a A b A c A h1 (Eq A a b) h2 (Eq A b c)]
+    (Eq A a c))
+  (fn [A (Type 0) a A b A c A h1 (Eq A a b) h2 (Eq A b c)]
+    ((match h1
+       :motive (fn [x A y A _ (Eq A x y)] (-> (Eq A y c) (Eq A x c)))
+       [(refl x) (fn [h (Eq A x c)] h)])
+     h2)))
+
+(defthm eq-congr
+  (forall [A (Type 0) B (Type 0) f (-> A B) a A b A h (Eq A a b)]
+    (Eq B (f a) (f b)))
+  (fn [A (Type 0) B (Type 0) f (-> A B) a A b A h (Eq A a b)]
+    (match h
+      :motive (fn [x A y A _ (Eq A x y)] (Eq B (f x) (f y)))
+      [(refl x) (refl B (f x))])))

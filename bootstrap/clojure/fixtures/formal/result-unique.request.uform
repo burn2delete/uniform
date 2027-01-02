@@ -1,0 +1,29 @@
+(ns formal.examples.result-unique
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq eq-sym eq-trans eq-congr]])
+  (:metadata {:assumptions []
+              :libraries {uniform.formal.logic "sha256:7f1ef402779419f0f1b9190891ef8c3ac9190a29ac23112a1e191866cab4ffbf"}}))
+
+(definductive Outcome [E (Type 0) A (Type 0)]
+  :sort (Type 0)
+  (failure [err E])
+  (success [value A]))
+
+(def project
+  (forall [E (Type 0) A (Type 0) fallback A r (Outcome E A)] A)
+  (fn [E (Type 0) A (Type 0) fallback A r (Outcome E A)]
+    (match r
+      :motive (fn [_ (Outcome E A)] A)
+      [(failure e) fallback]
+      [(success v) v])))
+
+(claim result-unique
+  (forall [E (Type 0) A (Type 0) r (Outcome E A) left A right A
+           p (Eq (Outcome E A) r (success E A left))
+           q (Eq (Outcome E A) r (success E A right))]
+    (Eq A left right)))

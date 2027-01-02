@@ -1,0 +1,26 @@
+(ns formal.examples.nat-equality
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq refl eq-congr]])
+  (:metadata {:assumptions []
+              :libraries {uniform.formal.logic "sha256:7f1ef402779419f0f1b9190891ef8c3ac9190a29ac23112a1e191866cab4ffbf"}}))
+
+(definductive Nat []
+  :sort (Type 0)
+  (zero [])
+  (succ [n Nat]))
+
+(defrec add [m Nat n Nat]
+  {:decreasing m}
+  Nat
+  (match m
+    :motive (fn [_ Nat] Nat)
+    [(zero) n]
+    [(succ k) (succ (add k n))]))
+
+(claim add-zero-left (forall [n Nat] (Eq Nat (add (zero) n) n)))
+(claim add-zero-right (forall [n Nat] (Eq Nat (add n (zero)) n)))

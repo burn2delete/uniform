@@ -1,0 +1,46 @@
+(ns uniform.formal.bool
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq refl]])
+  (:exports [Bool btrue bfalse bnot band bor bnot-involutive]))
+
+(definductive Bool []
+  :sort (Type 0)
+  (btrue [])
+  (bfalse []))
+
+(def bnot
+  (-> Bool Bool)
+  (fn [b Bool]
+    (match b
+      :motive (fn [_ Bool] Bool)
+      [(btrue) (bfalse)]
+      [(bfalse) (btrue)])))
+
+(def band
+  (-> Bool Bool Bool)
+  (fn [a Bool b Bool]
+    (match a
+      :motive (fn [_ Bool] Bool)
+      [(btrue) b]
+      [(bfalse) (bfalse)])))
+
+(def bor
+  (-> Bool Bool Bool)
+  (fn [a Bool b Bool]
+    (match a
+      :motive (fn [_ Bool] Bool)
+      [(btrue) (btrue)]
+      [(bfalse) b])))
+
+(defthm bnot-involutive
+  (forall [b Bool] (Eq Bool (bnot (bnot b)) b))
+  (fn [b Bool]
+    (match b
+      :motive (fn [x Bool] (Eq Bool (bnot (bnot x)) x))
+      [(btrue) (refl Bool (btrue))]
+      [(bfalse) (refl Bool (bfalse))])))

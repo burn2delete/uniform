@@ -1323,6 +1323,7 @@
                ["compiler-controls" 240
                 (command "2g" "-M:dev-test"
                          "--namespace" "uniform.compiler-probe-test"
+                         "--namespace" "uniform.formal.replay-test"
                          "--namespace" "uniform.stage2-plan-compiler-test")]
                ["syntax-regression" 600
                 (command "2g" "-M:dev-test"

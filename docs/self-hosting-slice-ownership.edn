@@ -333,6 +333,7 @@
   "language/compiler/src/uniform/compiler/c16_incremental_compilation_design.uform" :sh-incremental
   "language/compiler/src/uniform/compiler/c17_compiler_plugin_pass_api.uform" :sh-pass-api
   "language/compiler/src/uniform/compiler/c18_compiler_verification_pass_correctness.uform" :sh-verification
+  "language/compiler/src/uniform/formal/kernel.uform" :sh-verification
   "language/compiler/src/uniform/compiler/authenticated_envelope.uform" :sh-envelope
   "bootstrap/uniform/src/uniform/compiler/c3_syntax_object_model.uform" :sh-syntax
   "language/compiler/src/uniform/compiler/c4_macro_expansion_engine.uform" :sh-macro

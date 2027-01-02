@@ -103,7 +103,9 @@
    "  uniform --version\n"
    "  uniform help\n"
    (when-not packaged-jvm-cli?
-     (str "  uniform inspect <file.uform> [--destination <file.edn>]\n"
+     (str "  uniform prove PROOF.uform --request REQUEST.uform [--library LIB.uform]... [--replay RECEIPT.edn]\n"
+          "    (source-only formal proof replay, no safety check elision)\n"
+          "  uniform inspect <file.uform> [--destination <file.edn>]\n"
           "  uniform fmt <file.uform> [--destination <file.edn>]\n"
           "    (print formatted source with all branches and comments)\n"
           "  Add --destination <file.edn> to read, check, run, run-compiled or compile.\n"

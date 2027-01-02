@@ -1,0 +1,30 @@
+(ns formal.examples.imported-proofs
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq refl]]
+             [uniform.formal.nat :refer [Nat zero succ add add-comm add-zero-right]]
+             [uniform.formal.bool :refer [Bool bnot bnot-involutive]]
+             [uniform.formal.list :refer [List append nil-list append-nil-right length]])
+  (:metadata
+    {:assumptions []
+     :libraries
+     {uniform.formal.logic "sha256:7f1ef402779419f0f1b9190891ef8c3ac9190a29ac23112a1e191866cab4ffbf"
+      uniform.formal.nat "sha256:e315c4ce13016c183f9c897e90b9ec1de5369d89f72ced5486201e7ee0ce5960"
+      uniform.formal.bool "sha256:4b805a68b4e97a1fa34adcb7fa24fe915d9f9c920c00bf4e48306b6edbf74905"
+      uniform.formal.list "sha256:bf8b02547e7e62610ebc2737d955d5162463499c02dc5f6ca6fb9c6fd8a9362f"}}))
+
+(claim imported-add-zero-right (forall [n Nat] (Eq Nat (add n (zero)) n)))
+(claim imported-add-comm-example
+  (forall [a Nat b Nat] (Eq Nat (add a b) (add b a))))
+(claim imported-bnot-twice (forall [x Bool] (Eq Bool (bnot (bnot x)) x)))
+(claim imported-list-append-nil
+  (forall [xs (List Nat)] (Eq (List Nat) (append Nat xs (nil-list Nat)) xs)))
+(claim imported-list-length-nil (Eq Nat (length Nat (nil-list Nat)) (zero)))
+(claim decide-ground-add
+  (Eq Nat (add (succ (succ (zero))) (succ (succ (succ (zero)))))
+          (succ (succ (succ (succ (succ (zero))))))))
+(claim imp-id (forall [P Prop] (-> P P)))
