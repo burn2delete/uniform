@@ -29,6 +29,37 @@ I64 and Bool, checked addition, eager bindings, branches, and fixed-arity
 nonrecursive calls. The emitted Node module accepts its own runtime inputs.
 [Checked scalar JavaScript modules](compiler-checked-js-modules.md)
 
+## Uniform One integration
+
+The [master build order](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#build-order)
+numbers system tests separately from [D2 milestones](implementation-roadmap.md#milestone-alignment)
+and [component outcomes](component-roadmaps/README.md#integration-outcomes).
+The cross-repository replays need the named sibling checkouts.
+
+- **Steps 1-3, OS M0.** Language checks the OS startup source against
+  Computer's board grant. Run `clojure -Srepro -M tools/sim_boot_test.clj`
+  with those inputs. The [stage-0 projection](../proofs/sim-boot/README.md)
+  emits a non-deployable receipt. Removing the interrupt provider must
+  give `P7-MMIO` before assembly. Give Silicon the receipt and projection
+  to reproduce the ROM and [boot traces](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#first-build).
+  Next compare the same image across reset on one FPGA bitstream with
+  Computer and OS. Simulator output alone leaves M0 open.
+- **Checked Core in parallel.** Convergence can replay the
+  [prepared job](compiler-checked-core-export.md#prepared-multi-target-job-boundary)
+  for `choose.uform`. Check the JS C11 receipt, forward the original UC01
+  bytes to Silicon and reject an unrelated job with `U07-JOB`. Compare
+  both consumers' observations and refusals under one lock for
+  [M1A](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope).
+  Forwarding alone proves neither execution nor the M1B theorem.
+- **Step 6, OS M4.** Language supplies the SDK and diagnostics.
+  Native Compiler supplies the compiler, runtime, library and build
+  inputs. On the standalone kit from step 5, build and debug an app, reject an
+  undeclared effect, rebuild the compiler twice, compare canonical
+  outputs and boot the locally rebuilt OS. Repeat on U1 at steps 8-10
+  with source manifests and offline recovery. The Linux rebuild below,
+  on-device self-hosting and the P15/P18 release proofs each need
+  their own evidence.
+
 ## What the compiler still needs to build itself
 
 1. **Type-check, effect-check, ownership-check, safety-check, build/optimize/verify MIR, lower/verify Linux x86_64 LLVM IR, emit/verify ELF64 relocatable objects + B13 bundles, verify SH-21 meta-compiler legality, and archive/verify the SH-19 native runtime ABI + frontend library for the compiler's own frontend modules.** The
