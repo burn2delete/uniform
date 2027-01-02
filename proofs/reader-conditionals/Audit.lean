@@ -6,6 +6,17 @@ run_cmd do
   let env ← getEnv
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut required := [
+    ``Uniform.ReaderConditionals.Grammar.changed_is_miss,
+    ``Uniform.ReaderConditionals.Grammar.identity_change_is_miss,
+    ``Uniform.ReaderConditionals.Grammar.unstable_is_discarded,
+    ``Uniform.ReaderConditionals.Grammar.hit_checks_validation,
+    ``Uniform.ReaderConditionals.Grammar.bypass_discards,
+    ``Uniform.ReaderConditionals.Grammar.failure_discards,
+    ``Uniform.ReaderConditionals.Grammar.reuses_exact_extraction,
+    ``Uniform.ReaderConditionals.Grammar.step_eq_fresh,
+    ``Uniform.ReaderConditionals.Grammar.step_preserves,
+    ``Uniform.ReaderConditionals.Grammar.trace_eq_fresh,
+    ``Uniform.ReaderConditionals.Grammar.separate_invocations,
     ``Uniform.ReaderConditionals.Receipt.verifyReceipt_sound,
     ``Uniform.ReaderConditionals.Receipt.accepted_tree_matches_model_eq,
     ``Uniform.ReaderConditionals.Receipt.authorityReceiptMatches_sound,
@@ -62,7 +73,7 @@ run_cmd do
     ``Uniform.ReaderConditionals.VersionReceipt.accepted_sound,
     ``Uniform.ReaderConditionals.VersionReceipt.rejection_iff]
   let requiredCount := required.length
-  let audited := [`Receipt, `ReplacementSound, `ApiIndex, `MatrixReceipt,
+  let audited := [`Receipt, `Grammar, `ReplacementSound, `ApiIndex, `MatrixReceipt,
     `VersionRefinement, `VersionReceipt, `Implementation]
   let mut modules := 0
   let mut count := 0

@@ -8,6 +8,7 @@
             [uniform.digest :as digest]
             [uniform.module-analysis.definitions :as definitions]
             [uniform.reader.conditionals :as reader-conditionals]
+            [uniform.reader.grammar :as grammar]
             [uniform.source-unit :as source-unit])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files Path Paths]))
@@ -438,8 +439,7 @@
      :editor-data {:semantic-tokens tokens
                    :diagnostics (mapv #(editor-diagnostic source-text %) diagnostics)}}))
 
-(defn inspect-file!
-  "Read and inspect a file using the ambient destination descriptor."
+(defn- inspect-file*
   [source-path]
   (try
     (ensure-uniform-source-path! source-path)
@@ -485,6 +485,11 @@
          :lint-input (lint-input source-path nil nil [diagnostic])
          :editor-data {:semantic-tokens []
                        :diagnostics [(editor-diagnostic "" diagnostic)]}}))))
+
+(defn inspect-file!
+  "Read and inspect a file using the ambient destination descriptor."
+  [source-path]
+  (grammar/with-scope #(inspect-file* source-path)))
 
 (defn- expected-indent [stack first-significant]
   (if (and (seq stack) (contains? closing-delimiters first-significant)
@@ -595,8 +600,7 @@
           [type (subs source-text start end)])
         (scan-token-ranges source-text)))
 
-(defn format-file
-  "Return formatted source text for a file; the file itself is never rewritten."
+(defn- format-file*
   [source-path]
   (ensure-uniform-source-path! source-path)
   (let [source-text (source-string source-path)
@@ -610,3 +614,8 @@
                       {:id "RC-TOOLING-ROUNDTRIP"
                        :source-span {:source (str source-path)}})))
     formatted))
+
+(defn format-file
+  "Return formatted source text for a file; the file itself is never rewritten."
+  [source-path]
+  (grammar/with-scope #(format-file* source-path)))

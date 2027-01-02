@@ -28,7 +28,7 @@
       output)))
 
 (def ^:private implementation-modules
-  ["Receipt" "ReplacementSound" "ApiIndex" "MatrixReceipt"
+  ["Receipt" "Grammar" "ReplacementSound" "ApiIndex" "MatrixReceipt"
    "VersionRefinement" "VersionReceipt" "Implementation"])
 
 (defn- replay-kernel! [^java.io.File build-root kernel]
@@ -128,6 +128,36 @@
         (throw (ex-info "The reader replay accepted an altered application receipt"
                         {:field field :reason reason}))))))
 
+(defn- hosted-observation [path text]
+  (reader-conditionals/with-fresh-receipts
+    (fn []
+      (let [result (try
+                     {:selected (reader-conditionals/read-views! path text)}
+                     (catch clojure.lang.ExceptionInfo e
+                       {:diagnostic (ex-data e) :message (ex-message e)
+                        :raw (reader-conditionals/read-lossless-views! path text)}))]
+        (assoc result :seed-selection-receipt (reader-conditionals/receipt-for path text))))))
+
+(defn- check-grammar-replay! [path text]
+  ;; Compare the pre-optimization table port, first read and actual reuse.
+  ;; Keep the ordinary and authenticated receipt indexes independent.
+  (let [port #'bootstrap/compatibility-reader-table
+        normal @port
+        observe #(hosted-observation path text)
+        direct (with-redefs-fn {port bootstrap/stage1-reader-table} observe)
+        tables (atom [])
+        recording (fn [] (let [t (normal)] (swap! tables conj t) t))
+        [cold warm] (with-redefs-fn {port recording} #(vector (observe) (observe)))]
+    (when-not (and (<= 2 (count @tables))
+                   (every? #(identical? (first @tables) %) (rest @tables))
+                   (= direct cold warm)
+                   ;; Clojure equality ignores metadata on forms.
+                   (binding [*print-meta* true *print-length* nil *print-level* nil]
+                     (apply = (map pr-str [direct cold warm]))))
+      (throw (ex-info "Hosted grammar replay diverged or missed reuse"
+                      {:path path :table-reads (count @tables)})))
+    warm))
+
 (defn- run-check-on-build!
   [source-path descriptor-path backend mode lean-bin build-root expected & [application-selection]]
   (let [input-path (.toFile (java.nio.file.Files/createTempFile
@@ -150,17 +180,7 @@
               source-path descriptors mode
               (fn []
                 (let [normalized (reader-conditionals/destination)
-                      seed-result
-                      (reader-conditionals/with-fresh-receipts
-                        (fn []
-                          (try
-                            {:selected (reader-conditionals/read-views! source-path source-text)
-                             :seed-selection-receipt
-                             (reader-conditionals/receipt-for source-path source-text)}
-                            (catch clojure.lang.ExceptionInfo exception
-                              {:diagnostic (ex-data exception)
-                               :seed-selection-receipt
-                               (reader-conditionals/receipt-for source-path source-text)}))))
+                      seed-result (check-grammar-replay! source-path source-text)
                       active-result
                       (reader-conditionals/with-fresh-receipts
                         (fn []
@@ -211,10 +231,7 @@
                   input))
               (let [diagnostic (:diagnostic result)
                     active-diagnostic (:active-diagnostic result)
-                    original
-                    (reader-conditionals/with-build
-                      source-path descriptors mode
-                      #(reader-conditionals/read-lossless-views! source-path source-text))]
+                    original (:raw result)]
                 (when-not (reader-diagnostic? diagnostic)
                   (throw (ex-info "production read failed outside the reader selection contract"
                                   {:diagnostic diagnostic})))
