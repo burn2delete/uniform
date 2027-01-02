@@ -1,0 +1,21 @@
+(ns formal.examples.result-unique
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:request-sha256 "sha256:5385968fc5d2508b20c427db8b32ca3cf7748d4d8cbf7e22fbc81101676f41e4"}))
+
+(defthm result-unique
+  (forall [E (Type 0) A (Type 0) r (Outcome E A) left A right A
+           p (Eq (Outcome E A) r (success E A left))
+           q (Eq (Outcome E A) r (success E A right))]
+    (Eq A left right))
+  (fn [E (Type 0) A (Type 0) r (Outcome E A) left A right A
+       p (Eq (Outcome E A) r (success E A left))
+       q (Eq (Outcome E A) r (success E A right))]
+    (eq-congr (Outcome E A) A (project E A left) (success E A left) (success E A right)
+      (eq-trans (Outcome E A) (success E A left) r (success E A right)
+        (eq-sym (Outcome E A) r (success E A left) p)
+        q))))

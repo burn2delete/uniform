@@ -1,0 +1,37 @@
+(ns formal.examples.imported-proofs
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:request-sha256 "sha256:75b4f84b4a75be99742b1ce05022e678b72e791bf11a4a779ed7dcd4d2f6fe46"}))
+
+(defthm imported-add-zero-right
+  (forall [n Nat] (Eq Nat (add n (zero)) n))
+  (by (intro n) (exact (add-zero-right n))))
+
+(defthm imported-add-comm-example
+  (forall [a Nat b Nat] (Eq Nat (add a b) (add b a)))
+  (by (intros a b) (exact (add-comm a b))))
+
+(defthm imported-bnot-twice
+  (forall [x Bool] (Eq Bool (bnot (bnot x)) x))
+  (by (intro x) (exact (bnot-involutive x))))
+
+(defthm imported-list-append-nil
+  (forall [xs (List Nat)] (Eq (List Nat) (append Nat xs (nil-list Nat)) xs))
+  (by (intro xs) (exact (append-nil-right Nat xs))))
+
+(defthm imported-list-length-nil
+  (Eq Nat (length Nat (nil-list Nat)) (zero))
+  (by rfl))
+
+(defthm decide-ground-add
+  (Eq Nat (add (succ (succ (zero))) (succ (succ (succ (zero)))))
+          (succ (succ (succ (succ (succ (zero)))))))
+  (by decide))
+
+(defthm imp-id
+  (forall [P Prop] (-> P P))
+  (by (intro P) (intro hp) assumption))

@@ -29,6 +29,13 @@ I64 and Bool, checked addition, eager bindings, branches, and fixed-arity
 nonrecursive calls. The emitted Node module accepts its own runtime inputs.
 [Checked scalar JavaScript modules](compiler-checked-js-modules.md)
 
+The source command [`bin/uniform prove`](formal-proof.md#try-the-examples)
+replays explicit Uniform proofs of result uniqueness and arithmetic identities
+through the JVM Stage2 executor. A receipt for another goal fails with
+`DOM19-STALE`. The [Formal Proof plan](https://github.com/burn2delete/uniform-specs/blob/main/FORMAL-PROOF-ROADMAP.md)
+tracks independent checker verification and bootstrap. The Clojure seed,
+Lean gates and runtime checks remain in place.
+
 ## Uniform One integration
 
 The [master build order](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#build-order)

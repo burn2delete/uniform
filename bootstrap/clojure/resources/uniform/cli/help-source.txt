@@ -3,6 +3,8 @@ uniform bootstrap-hosted command
 Usage:
   uniform --version
   uniform help
+  uniform prove PROOF.uform --request REQUEST.uform [--library LIB.uform]... [--replay RECEIPT.edn]
+    (source-only formal proof replay, no safety check elision)
   uniform inspect <file.uform> [--destination <file.edn>]
   uniform fmt <file.uform> [--destination <file.edn>]
     (print formatted source with all branches and comments)

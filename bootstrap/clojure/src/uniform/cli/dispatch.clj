@@ -124,6 +124,10 @@
   ;; projections. Never manufacture a singleton destination from the first
   ;; --target. Its closed option grammar rejects --destination itself.
   (cond
+    (= "prove" (first arguments))
+    (do (print ((requiring-resolve 'uniform.formal.cli/prove!) (rest arguments)))
+        true)
+
     (compile-request/checked-targets? arguments)
     (dispatch-command! resolve-operation arguments)
 

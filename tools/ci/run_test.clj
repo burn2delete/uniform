@@ -4901,6 +4901,7 @@
       (is (= [["compiler-controls" 240
                (ci/command "2g" "-M:dev-test"
                            "--namespace" "uniform.compiler-probe-test"
+                           "--namespace" "uniform.formal.replay-test"
                            "--namespace" "uniform.stage2-plan-compiler-test")]]
              (filterv #(= "compiler-controls" (first %)) ordinary-catalog)))
       (is (not (has-input-controls? ordinary-reader)))

@@ -1,0 +1,781 @@
+; Explicit, monomorphic fragment of the M5 Uniform kernel (6416bd188).
+; One entry point starts with an empty signature and replays all declarations.
+; The caller owns the model, imports, policy and requested propositions.
+; The proof input cannot add definitions, axioms, or kernel configuration.
+;
+; D9, L5, L14, L17, P12, SAFE15, DOM19, TEST11. See docs/formal-proof.md.
+(ns uniform.formal.kernel
+  (:profile :meta)
+  (:target :jvm)
+  (:exports [replay])
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:metadata {:kernel :uniform.proof/explicit-v1
+              :clojure-seed-boundary? true
+              :self-hosted? false}))
+
+; This compiler-artifact subset has if, let and loop/recur. Use data for
+; diagnostics. No fallback to a second implementation when a rule fails.
+(defn failure [diagnostic message]
+  {:diagnostic diagnostic :message message})
+
+(defn malformed [message]
+  (failure "P12-PROOF" message))
+
+(defn mismatch [message]
+  (failure "L5-TYPE-MISMATCH" message))
+
+(defn totality [message]
+  (failure "P12-TOTALITY" message))
+
+(defn failed? [result]
+  (contains? result :diagnostic))
+
+(defn both [p q] (if p q false))
+(defn either [p q] (if p true q))
+(defn different? [a b] (if (= a b) false true))
+(defn done? [xs] (= 0 (count xs)))
+
+(defn append [xs ys]
+  (loop [result xs more ys]
+    (if (done? more)
+      result
+      (recur (conj result (first more)) (rest more)))))
+
+(defn unique? [xs] (= (count xs) (count (set xs))))
+
+(defn names [entries]
+  (loop [remaining entries result []]
+    (if (done? remaining)
+      result
+      (recur (rest remaining) (conj result (get (first remaining) :name))))))
+
+(defn zip [ks vs]
+  (loop [keys-left ks values-left vs result {}]
+    (if (done? keys-left)
+      result
+      (recur (rest keys-left) (rest values-left)
+             (assoc result (first keys-left) (first values-left))))))
+
+; Sort 0 is Prop. Type 0 lives in Type 1. Inferred levels are concrete.
+(defn sort-term [level]
+  {:op :sort :level level})
+
+(defn var-term [name]
+  {:op :var :name name})
+
+(defn const-term [name]
+  {:op :const :name name})
+
+(defn binder [op param domain body]
+  (if (= op :pi)
+    {:op :pi :param param :domain domain :codomain body}
+    {:op :lam :param param :domain domain :body body}))
+
+(defn inside [term]
+  (if (= :pi (get term :op)) (get term :codomain) (get term :body)))
+
+(defn bind-all [op entries body]
+  (loop [i (count entries) result body]
+    (if (= 0 i)
+      result
+      (let [entry (nth entries (- i 1))]
+        (recur (- i 1) (binder op (get entry :name) (get entry :type) result))))))
+
+(defn app-term [f x] {:op :app :fn f :arg x})
+
+(defn apply-all [head args]
+  (loop [remaining args result head]
+    (if (done? remaining)
+      result
+      (recur (rest remaining) (app-term result (first remaining))))))
+
+(defn spine [term]
+  (loop [cur term args (list)]
+    (if (= (get cur :op) :app)
+      (recur (get cur :fn) (conj args (get cur :arg)))
+      [cur (vec args)])))
+
+(defn match-term [scrutinee motive cases]
+  {:op :match :scrutinee scrutinee :motive motive :cases cases})
+
+; Simultaneous, capture-avoiding substitution. Internal fresh names are
+; integers. Parsed binders and references use symbols exclusively.
+(defn free [term bound result]
+  (let [op (get term :op)]
+    (if (= op :var)
+      (if (contains? bound (get term :name)) result (conj result (get term :name)))
+      (if (either (= op :lam) (= op :pi))
+        (free (inside term) (conj bound (get term :param))
+              (free (get term :domain) bound result))
+        (if (= op :app)
+          (free (get term :arg) bound (free (get term :fn) bound result))
+          (if (= op :match)
+            (loop [cases (get term :cases)
+                   acc (free (get term :motive) bound (free (get term :scrutinee) bound result))]
+              (if (done? cases)
+                acc
+                (let [branch (first cases)]
+                  (recur (rest cases)
+                         (free (get branch :body) (append bound (get branch :params)) acc)))))
+            result))))))
+
+(defn fresh [avoid]
+  (loop [n 0]
+    (if (contains? avoid n) (recur (+ n 1)) n)))
+
+(defn under [params body replacements used]
+  (let [avoid (free body #{} (append (append used params) (keys replacements)))]
+    (loop [remaining params taken avoid out [] mapping replacements]
+      (if (done? remaining)
+        [out mapping]
+        (let [name (first remaining)
+              next-name (if (contains? used name) (fresh taken) name)]
+          (recur (rest remaining) (conj taken next-name)
+                 (conj out next-name) (assoc mapping name (var-term next-name))))))))
+
+(defn subst-cases [cases replacements used]
+  (loop [remaining cases result []]
+    (if (done? remaining)
+      result
+      (let [branch (first remaining)
+            body (get branch :body)
+            scoped (under (get branch :params) body replacements used)]
+        (recur (rest remaining)
+               (conj result {:ctor (get branch :ctor)
+                             :params (first scoped)
+                             :body (rewrite body (second scoped) (append used (first scoped)))}))))))
+
+(defn rewrite [term replacements used]
+  (let [op (get term :op)]
+    (if (= op :var)
+      (get replacements (get term :name) term)
+      (if (= op :app)
+        (app-term (rewrite (get term :fn) replacements used)
+                  (rewrite (get term :arg) replacements used))
+        (if (either (= op :pi) (= op :lam))
+          (let [scoped (under [(get term :param)] (inside term) replacements used)
+                param (first (first scoped))]
+            (binder op param (rewrite (get term :domain) replacements used)
+                    (rewrite (inside term) (second scoped) (conj used param))))
+          (if (= op :match)
+            (match-term (rewrite (get term :scrutinee) replacements used)
+                        (rewrite (get term :motive) replacements used)
+                        (subst-cases (get term :cases) replacements used))
+            term))))))
+
+(defn substitute [term replacements]
+  (if (done? replacements)
+    term
+    (loop [remaining (keys replacements) used #{}]
+      (if (done? remaining)
+        (rewrite term replacements used)
+        (recur (rest remaining) (free (get replacements (first remaining)) #{} used))))))
+
+(defn subst [term param value]
+  (if (= value (var-term param)) term (substitute term {param value})))
+
+; Only data from the explicit term language may reach substitution. In
+; particular, a proof cannot smuggle an erased term or a precomputed type.
+(defn name? [x]
+  (if (symbol? x)
+    (if (unqualified-symbol? x)
+      (= false (contains? #{'sorry 'admit 'axiom 'hole 'by 'oracle 'Prop 'Type 'Sort
+                            'forall 'Pi 'fn '-> 'match 'def 'defrec 'defaxiom 'claim
+                            'deflemma 'defthm 'definductive} x))
+      false)
+    false))
+
+(defn names? [xs]
+  (if (vector? xs)
+    (loop [more xs]
+      (if (done? more)
+        (unique? xs)
+        (if (name? (first more)) (recur (rest more)) false)))
+    false))
+
+(defn cases? [cases]
+  (if (vector? cases)
+    (loop [more cases]
+      (if (done? more)
+        true
+        (let [branch (first more)]
+          (if (exact-keyword-keys? branch #{:ctor :params :body})
+            (if (both (name? (get branch :ctor)) (names? (get branch :params)))
+              (if (term? (get branch :body)) (recur (rest more)) false)
+              false)
+            false))))
+    false))
+
+(defn term? [t]
+  (if (map? t)
+    (let [op (get t :op)]
+      (if (either (= op :var) (= op :const))
+        (both (exact-keyword-keys? t #{:op :name})
+              (both (name? (get t :name)) (different? '_ (get t :name))))
+        (if (= op :sort)
+          (both (exact-keyword-keys? t #{:op :level})
+                (contains? #{0 1} (get t :level)))
+          (if (either (= op :lam) (= op :pi))
+            (if (exact-keyword-keys? t (if (= op :lam)
+                                         #{:op :param :domain :body}
+                                         #{:op :param :domain :codomain}))
+              (if (name? (get t :param))
+                (both (term? (get t :domain)) (term? (inside t)))
+                false)
+              false)
+            (if (= op :app)
+              (if (exact-keyword-keys? t #{:op :fn :arg})
+                (both (term? (get t :fn)) (term? (get t :arg)))
+                false)
+              (if (= op :match)
+                (if (exact-keyword-keys? t #{:op :scrutinee :motive :cases})
+                  (if (cases? (get t :cases))
+                    (both (term? (get t :scrutinee)) (term? (get t :motive)))
+                    false)
+                  false)
+                false))))))
+    false))
+
+; Only well-typed terms are reduced. A recursive declaration stays opaque
+; while its body is checked. A recursive call unfolds on a constructor.
+(defn find-entry [entries key name]
+  (loop [remaining entries]
+    (if (done? remaining)
+      nil
+      (if (= (get (first remaining) key) name)
+        (first remaining)
+        (recur (rest remaining))))))
+
+(defn constructor? [env head]
+  (if (= :const (get head :op))
+    (= :ctor (get (get env (get head :name)) :kind))
+    false))
+
+(defn reduce-match [env term]
+  (let [scrutinee (whnf env (get term :scrutinee))
+        parts (spine scrutinee)
+        head (first parts)]
+    (if (constructor? env head)
+      (let [branch (find-entry (get term :cases) :ctor (get head :name))
+            params (get branch :params)
+            args (second parts)
+            fields (subvec args (- (count args) (count params)) (count args))]
+        (substitute (get branch :body) (zip params fields)))
+      (assoc term :scrutinee scrutinee))))
+
+(defn reduce-app [env term]
+  (let [f (whnf env (get term :fn))
+        arg (get term :arg)]
+    (if (= :lam (get f :op))
+      (subst (get f :body) (get f :param) arg)
+      (let [application (app-term f arg)
+            parts (spine application)
+            head (first parts)
+            args (second parts)
+            entry (if (= :const (get head :op)) (get env (get head :name)) nil)]
+        (if (= :defrec (get entry :kind))
+          (let [i (get entry :decreasing-index)]
+            (if (> (count args) i)
+              (let [decreasing (whnf env (nth args i))]
+                (if (constructor? env (first (spine decreasing)))
+                  (apply-all (get entry :value) args)
+                  application))
+              application))
+          application)))))
+
+(defn whnf [env term]
+  (loop [cur term]
+    (let [op (get cur :op)]
+      (if (= op :const)
+        (let [entry (get env (get cur :name))]
+          (if (= :def (get entry :kind))
+            (recur (get entry :value))
+            cur))
+        (if (either (= op :app) (= op :match))
+          (let [reduced (if (= op :app) (reduce-app env cur) (reduce-match env cur))]
+            (if (= reduced cur) cur (recur reduced)))
+          cur)))))
+
+; Conversion is deliberately intensional. No proof irrelevance, eta,
+; erasure, failed-inference approximation or solver result is a rule here.
+(defn binder-equal? [env left right]
+  (if (convertible? env (get left :domain) (get right :domain))
+    (let [v (var-term (fresh (free left #{} (free right #{} #{}))))]
+      (convertible? env (subst (inside left) (get left :param) v)
+                        (subst (inside right) (get right :param) v)))
+    false))
+
+(defn convertible? [env t1 t2]
+  (if (= t1 t2)
+    true
+    (let [a (whnf env t1)
+          b (whnf env t2)
+          op (get a :op)]
+      (if (= a b)
+        true
+        (if (different? op (get b :op))
+          false
+          (if (= op :app)
+            (if (convertible? env (get a :fn) (get b :fn))
+              (convertible? env (get a :arg) (get b :arg))
+              false)
+            (if (either (= op :pi) (= op :lam))
+              (binder-equal? env a b)
+              false)))))))
+
+(defn check-type [env ctx term expected]
+  (let [actual (infer-type env ctx term)]
+    (if (failed? actual)
+      actual
+      (if (convertible? env actual expected)
+        actual
+        (mismatch "The inferred type differs from the required type")))))
+
+(defn infer-sort [env ctx term]
+  (let [actual (infer-type env ctx term)]
+    (if (failed? actual)
+      actual
+      (let [ty (whnf env actual)]
+        (if (= :sort (get ty :op))
+          ty
+          (failure "P12-UNIVERSE" "Expected a proposition or a type"))))))
+
+(defn product-sort [domain codomain]
+  (let [a (get domain :level) b (get codomain :level)]
+    (if (= 0 b) codomain (if (> a b) domain codomain))))
+
+(defn infer-binder [env ctx term]
+  (let [param (get term :param)
+        domain (get term :domain)
+        domain-sort (infer-sort env ctx domain)]
+    (if (failed? domain-sort)
+      domain-sort
+      (let [name (if (contains? ctx param)
+                   (fresh (free (inside term) #{} (set (keys ctx))))
+                   param)
+            body (subst (inside term) param (var-term name))
+            extended (assoc ctx name domain)]
+        (if (= :pi (get term :op))
+          (let [result (infer-sort env extended body)]
+            (if (failed? result) result (product-sort domain-sort result)))
+          (let [result (infer-type env extended body)]
+            (if (failed? result) result (binder :pi name domain result))))))))
+
+(defn infer-app [env ctx term]
+  (let [f (infer-type env ctx (get term :fn))]
+    (if (failed? f)
+      f
+      (let [ty (whnf env f)
+            arg (get term :arg)]
+        (if (= :pi (get ty :op))
+          (let [chk (check-type env ctx arg (get ty :domain))]
+            (if (failed? chk) chk (subst (inside ty) (get ty :param) arg)))
+          (mismatch "Expected a function in application"))))))
+
+(defn infer-type [env ctx term]
+  (let [op (get term :op)
+        name (get term :name)]
+    (if (= op :sort)
+      (sort-term (+ 1 (get term :level)))
+      (if (= op :var)
+        (get ctx name (mismatch (str "Unbound variable " name)))
+        (if (= op :const)
+          (get (get env name) :type (mismatch (str "Unknown declaration " name)))
+          (if (either (= op :pi) (= op :lam))
+            (infer-binder env ctx term)
+            (if (= op :app)
+              (infer-app env ctx term)
+              (if (= op :match)
+                (infer-match env ctx term)
+                (malformed "Unsupported term")))))))))
+
+; Check a motive at fresh indices and a fresh scrutinee. Checking only its
+; application at the actual argument would leave the other cases untyped.
+(defn instantiate [entries ctx substitution]
+  (loop [remaining entries local ctx mapping substitution args []]
+    (if (done? remaining)
+      {:ctx local :mapping mapping :args args}
+      (let [entry (first remaining)
+            x (fresh (set (keys local)))
+            ty (substitute (get entry :type) mapping)]
+        (recur (rest remaining) (assoc local x ty)
+               (assoc mapping (get entry :name) (var-term x))
+               (conj args (var-term x)))))))
+
+(defn check-motive [env ctx ind params motive]
+  (let [instance (instantiate (get ind :indices) ctx (zip (names (get ind :params)) params))
+        indices (get instance :args)
+        ty (apply-all (const-term (get ind :name)) (append params indices))
+        local (get instance :ctx)
+        x (fresh (set (keys local)))
+        target (infer-sort env (assoc local x ty)
+                           (apply-all motive (conj indices (var-term x))))]
+    (if (failed? target)
+      target
+      (if (both (= (get ind :sort) (sort-term 0)) (different? target (sort-term 0)))
+        (failure "P12-UNIVERSE" "A Prop match may eliminate only into Prop")
+        target))))
+
+(defn instantiate-all [terms mapping]
+  (loop [remaining terms result []]
+    (if (done? remaining)
+      result
+      (recur (rest remaining) (conj result (substitute (first remaining) mapping))))))
+
+(defn check-branch [env ctx ind params motive ctor branch]
+  (let [args (get branch :params)
+        fields (get ctor :fields)]
+    (if (different? (count args) (count fields))
+      (mismatch "Wrong number of constructor fields in pattern")
+      (let [instance (instantiate fields ctx (zip (names (get ind :params)) params))
+            vals (get instance :args)
+            body (substitute (get branch :body) (zip args vals))
+            indices (instantiate-all (get ctor :result-indices) (get instance :mapping))
+            value (apply-all (const-term (get ctor :name)) (append params vals))]
+        (check-type env (get instance :ctx) body (apply-all motive (conj indices value)))))))
+
+(defn check-cases [env ctx ind args term]
+  (let [params (subvec args 0 (count (get ind :params)))
+        indices (subvec args (count params) (count args))
+        cases (get term :cases)
+        ctors (get ind :ctors)
+        motive (get term :motive)
+        target (check-motive env ctx ind params motive)]
+    (if (failed? target)
+      target
+      (if (different? (count cases) (count ctors))
+        (totality "A match needs exactly one branch per constructor")
+        (loop [remaining ctors]
+          (if (done? remaining)
+            (apply-all motive (conj indices (get term :scrutinee)))
+            (let [ctor (first remaining)
+                  branch (find-entry cases :ctor (get ctor :name))]
+              (if branch
+                (let [check (check-branch env ctx ind params motive ctor branch)]
+                  (if (failed? check) check (recur (rest remaining))))
+                (totality (str "Missing case for " (get ctor :name)))))))))))
+
+(defn infer-match [env ctx term]
+  (let [ty (infer-type env ctx (get term :scrutinee))]
+    (if (failed? ty)
+      ty
+      (let [parts (spine (whnf env ty))
+            head (first parts)
+            args (second parts)
+            ind (if (= :const (get head :op)) (get env (get head :name)) nil)]
+        (if (= :inductive (get ind :kind))
+          (if (= (count args) (+ (count (get ind :params)) (count (get ind :indices))))
+            (check-cases env ctx ind args term)
+            (mismatch "Unsaturated inductive family"))
+          (mismatch "Expected a value of an inductive type"))))))
+
+; A telescope is checked from left to right in the already admitted
+; environment. A constructor field may additionally be the family itself
+; at the original parameters. No nested or indexed recursion in this fragment.
+(defn variables [entries]
+  (loop [remaining entries out []]
+    (if (done? remaining)
+      out
+      (recur (rest remaining) (conj out (var-term (get (first remaining) :name)))))))
+
+(defn extend-context [env ctx entries recursive-type]
+  (if (vector? entries)
+    (loop [remaining entries local ctx]
+      (if (done? remaining)
+        local
+        (let [entry (first remaining)
+              name (get entry :name)
+              ty (get entry :type)]
+          (if (both (exact-keyword-keys? entry #{:name :type}) (both (name? name) (term? ty)))
+            (if (contains? local name)
+              (malformed (str "Duplicate parameter or field " name))
+              (if (= ty recursive-type)
+                (recur (rest remaining) (assoc local name ty))
+                (let [sort (infer-sort env local ty)]
+                  (if (failed? sort)
+                    sort
+                    (if (both (different? nil recursive-type) (> (get sort :level) 1))
+                      (failure "P12-UNIVERSE" "A constructor field must be small")
+                      (recur (rest remaining) (assoc local name ty)))))))
+            (malformed "Expected a typed parameter")))))
+    (malformed "Expected a parameter vector")))
+
+(defn check-indices [env local ind terms]
+  (let [indices (get ind :indices)]
+    (if (if (vector? terms) (= (count indices) (count terms)) false)
+      (loop [remaining indices args terms replacements {}]
+        (if (done? remaining)
+          {}
+          (let [index (first remaining)
+                arg (first args)
+                ty (substitute (get index :type) replacements)]
+            (if (term? arg)
+              (let [check (check-type env local arg ty)]
+                (if (failed? check)
+                  check
+                  (recur (rest remaining) (rest args)
+                         (assoc replacements (get index :name) arg))))
+              (malformed "Malformed constructor index")))))
+      (mismatch "Wrong number of constructor indices"))))
+
+(defn register-ctor [prior env ctx ind ctor]
+  (let [name (get ctor :name)
+        params (get ind :params)
+        fields (get ctor :fields)
+        indices (get ctor :result-indices)
+        applied (apply-all (const-term (get ind :name)) (variables params))
+        recursive-type (if (done? (get ind :indices)) applied :no-recursion)]
+    (if (both (both (name? name) (different? name '_))
+              (exact-keyword-keys? ctor #{:name :fields :result-indices}))
+      (if (contains? env name)
+        (malformed (str "Duplicate constructor " name))
+        (let [local (extend-context prior ctx fields recursive-type)]
+          (if (failed? local)
+            local
+            (let [check (check-indices prior local ind indices)]
+              (if (failed? check)
+                check
+                (let [result (apply-all applied indices)
+                      ty (bind-all :pi (append params fields) result)]
+                  (assoc env name {:kind :ctor :type ty :inductive (get ind :name)})))))))
+      (malformed "Malformed constructor"))))
+
+(defn declare-inductive [env ind]
+  (let [name (get ind :name)
+        params (get ind :params)
+        indices (get ind :indices)
+        sort (get ind :sort)
+        ctors (get ind :ctors)]
+    (if (both (exact-keyword-keys? ind #{:kind :name :params :indices :sort :ctors})
+              (both (vector? ctors) (either (= sort (sort-term 0)) (= sort (sort-term 1)))))
+      (let [ctx (extend-context env {} params nil)
+            full (if (failed? ctx) ctx (extend-context env ctx indices nil))]
+        (if (failed? full)
+          full
+          (let [ty (bind-all :pi (append params indices) sort)]
+            (loop [remaining ctors out (assoc env name (assoc ind :type ty))]
+              (if (done? remaining)
+                out
+                (let [next-env (register-ctor env out ctx ind (first remaining))]
+                  (if (failed? next-env) next-env (recur (rest remaining) next-env))))))))
+      (malformed "Expected a monomorphic inductive in Prop or Type 0"))))
+
+; Recursive definitions match their decreasing argument at the root.
+; Every recursive occurrence must be fully applied to a direct recursive
+; field. Under another binder or match we conservatively refuse recursion.
+(defn mentions? [name term]
+  (let [op (get term :op)]
+    (if (= op :const)
+      (= name (get term :name))
+      (if (= op :app)
+        (either (mentions? name (get term :fn)) (mentions? name (get term :arg)))
+        (if (either (= op :pi) (= op :lam))
+          (either (mentions? name (get term :domain)) (mentions? name (inside term)))
+          (if (= op :match)
+            (if (either (mentions? name (get term :scrutinee)) (mentions? name (get term :motive)))
+              true
+              (loop [remaining (get term :cases)]
+                (if (done? remaining)
+                  false
+                  (if (mentions? name (get (first remaining) :body))
+                    true
+                    (recur (rest remaining))))))
+            false))))))
+
+(defn guarded? [name arity position smaller term]
+  (if (mentions? name term)
+    (if (= :app (get term :op))
+      (let [parts (spine term)
+            head (first parts)
+            args (second parts)
+            safe (if (= head (const-term name))
+                   (if (= (count args) arity)
+                     (contains? smaller (nth args position))
+                     false)
+                   (= false (mentions? name head)))]
+        (if safe
+          (loop [remaining args]
+            (if (done? remaining)
+              true
+              (if (guarded? name arity position smaller (first remaining))
+                (recur (rest remaining))
+                false)))
+          false))
+      false)
+    true))
+
+(defn subterms [ind branch]
+  (let [ctor (find-entry (get ind :ctors) :name (get branch :ctor))
+        recursive-type (apply-all (const-term (get ind :name)) (variables (get ind :params)))]
+    (loop [fields (get ctor :fields) params (get branch :params) smaller #{}]
+      (if (done? fields)
+        smaller
+        (recur (rest fields) (rest params)
+               (if (= recursive-type (get (first fields) :type))
+                 (conj smaller (var-term (first params)))
+                 smaller))))))
+
+(defn decreasing? [env decl position]
+  (let [name (get decl :name)
+        params (get decl :params)
+        body (get decl :body)
+        head (first (spine (get (nth params position) :type)))
+        ind (if (= :const (get head :op)) (get env (get head :name)) nil)]
+    (if (both (= :inductive (get ind :kind)) (= :match (get body :op)))
+      (if (either (different? (var-term (get decl :decreasing)) (get body :scrutinee))
+                  (mentions? name (get body :motive)))
+        false
+        (loop [remaining (get body :cases)]
+          (if (done? remaining)
+            true
+            (let [branch (first remaining)]
+              (if (guarded? name (count params) position (subterms ind branch) (get branch :body))
+                (recur (rest remaining))
+                false)))))
+      false)))
+
+(defn position-of [params name]
+  (loop [remaining params i 0]
+    (if (done? remaining)
+      nil
+      (if (= name (get (first remaining) :name)) i (recur (rest remaining) (+ 1 i))))))
+
+(defn rec-type [decl]
+  (bind-all :pi (get decl :params) (get decl :return)))
+
+(defn check-recursion [env decl theorem? local]
+  (let [name (get decl :name)
+        params (get decl :params)
+        ty (rec-type decl)
+        value (bind-all :lam params (get decl :body))
+        position (position-of params (get decl :decreasing))
+        sort (infer-sort env local (get decl :return))]
+    (if (failed? sort)
+      sort
+      (if (both theorem? (different? (sort-term 0) sort))
+        (mismatch "A recursive proof must return a proposition")
+        (let [opaque (assoc env name {:kind :opaque :type ty})
+              check (check-type opaque local (get decl :body) (get decl :return))]
+          (if (failed? check)
+            check
+            (if (if (= nil position) false (decreasing? env decl position))
+              (assoc env name {:kind (if theorem? :thm :defrec)
+                               :type ty :value value :decreasing-index position})
+              (totality "Recursive calls must decrease on direct constructor fields"))))))))
+
+(defn declare-recursive [env decl theorem?]
+  (if (both (exact-keyword-keys? decl #{:kind :name :params :return :body :decreasing})
+            (both (term? (get decl :return)) (term? (get decl :body))))
+    (let [local (extend-context env {} (get decl :params) nil)]
+      (if (failed? local) local (check-recursion env decl theorem? local)))
+    (malformed "Malformed recursive declaration")))
+
+(defn declare-definition [env decl]
+  (let [name (get decl :name)
+        ty (get decl :type)
+        value (get decl :value)]
+    (if (both (exact-keyword-keys? decl #{:kind :name :type :value})
+              (both (term? ty) (term? value)))
+      (let [sort (infer-sort env {} ty)]
+        (if (failed? sort)
+          sort
+          (if (both (= :thm (get decl :kind)) (different? sort (sort-term 0)))
+            (mismatch "Expected a proposition for this theorem")
+            (let [check (check-type env {} value ty)]
+              (if (failed? check) check (assoc env name decl))))))
+      (malformed "Malformed definition or proof"))))
+
+(defn declare [env decl]
+  (let [kind (get decl :kind)
+        name (get decl :name)]
+    (if (both (name? name) (different? name '_))
+      (if (contains? env name)
+        (malformed (str "Duplicate declaration " name))
+        (if (= :inductive kind)
+          (declare-inductive env decl)
+          (if (either (= :def kind) (= :thm kind))
+            (declare-definition env decl)
+            (if (either (= :defrec kind) (= :induction kind))
+              (declare-recursive env decl (= kind :induction))
+              (failure "P12-ASSUMPTION" "Only closed definitions and proofs may enter the signature")))))
+      (malformed "Expected an unqualified declaration name"))))
+
+; Replay only. There is no environment, assumption, solver status, digest
+; or receipt input that can discharge an obligation in place of a term.
+(defn policy? [binding]
+  (if (exact-keyword-keys? binding #{:module :request-sha256 :profile :target :effects
+                                    :capabilities :facets :safety})
+    (if (unqualified-symbol? (get binding :module))
+      (if (sha256-id? (get binding :request-sha256))
+        (= binding {:module (get binding :module) :request-sha256 (get binding :request-sha256)
+                    :profile :formal :target :proof-kernel :effects #{} :capabilities #{}
+                    :facets #{:uniform.facet.proof} :safety :safe})
+        false)
+      false)
+    false))
+
+(defn prove [env claim proof]
+  (let [name (get claim :name)
+        ty (get claim :type)
+        kind (get proof :kind)]
+    (if (both (exact-keyword-keys? claim #{:name :type}) (both (name? name) (term? ty)))
+      (if (both (= name (get proof :name)) (either (= kind :thm) (= kind :induction)))
+        (let [sort (infer-sort env {} ty)]
+          (if (= sort (sort-term 0))
+            (let [next-env (declare env proof)]
+              (if (failed? next-env)
+                next-env
+                (let [entry (get next-env name)]
+                  (if (both (= :thm (get entry :kind)) (= ty (get entry :type)))
+                    next-env
+                    (mismatch "The checked statement differs from the requested one")))))
+            (if (failed? sort) sort (mismatch "A claim must be a proposition"))))
+        (malformed "Supply a proof for the requested theorem in declaration order"))
+      (malformed "Malformed request"))))
+
+(defn replay-claims [env binding claims proofs]
+  (if (either (done? claims) (different? (count claims) (count proofs)))
+    (malformed "Expected one proof per claim and at least one claim")
+    (loop [local env i 0 checked []]
+      (if (= i (count claims))
+        {:status :checked :kernel :uniform.proof/explicit-v1 :binding binding
+         :claims checked :assumptions [] :check-elision-eligible? false}
+        (let [claim (nth claims i)
+              name (get claim :name)
+              proof (nth proofs i)
+              next-env (prove local claim proof)]
+          (if (failed? next-env)
+            (assoc (assoc next-env :claim-id name) :proof-index i)
+            (let [entry (get next-env name)
+                  row {:name name :type (get entry :type) :proof (get entry :value)
+                       :rule (get proof :kind) :axioms []}]
+              (recur next-env (+ i 1)
+                     (conj checked (if (= :induction (get proof :kind))
+                                     (assoc row :decreasing-index (get entry :decreasing-index))
+                                     row))))))))))
+
+(defn replay-definitions [request evidence]
+  (let [definitions (get request :definitions)]
+    (loop [env {} i 0]
+      (if (= i (count definitions))
+        (replay-claims env (get request :binding) (get request :claims) (get evidence :proofs))
+        (let [decl (nth definitions i)
+              next-env (declare env decl)]
+          (if (failed? next-env)
+            (assoc (assoc next-env :claim-id (get decl :name)) :definition-index i)
+            (recur next-env (+ i 1))))))))
+
+(defn replay [request evidence]
+  (if (both (exact-keyword-keys? request #{:binding :definitions :claims :assumptions})
+            (exact-keyword-keys? evidence #{:binding :proofs}))
+    (if (both (policy? (get request :binding)) (= (get request :binding) (get evidence :binding)))
+      (if (both (vector? (get request :assumptions)) (= [] (get request :assumptions)))
+        (if (both (vector? (get request :definitions))
+                  (both (vector? (get request :claims)) (vector? (get evidence :proofs))))
+          (replay-definitions request evidence)
+          (malformed "Expected ordered definitions, claims and proofs"))
+        (failure "P12-ASSUMPTION" "This kernel accepts no axioms"))
+      (failure "DOM19-STALE" "Mismatched request, namespace or proof policy"))
+    (malformed "Expected an independent request and a closed evidence record")))

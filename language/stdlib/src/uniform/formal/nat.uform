@@ -1,0 +1,72 @@
+(ns uniform.formal.nat
+  (:profile :formal)
+  (:target :proof-kernel)
+  (:facets #{:uniform.facet.proof})
+  (:effects #{})
+  (:capabilities #{})
+  (:safety :safe)
+  (:requires [uniform.formal.logic :refer [Eq refl eq-sym eq-trans eq-congr]])
+  (:exports [Nat zero succ add mul add-zero-left add-zero-right add-succ-right
+             add-comm add-assoc]))
+
+(definductive Nat []
+  :sort (Type 0)
+  (zero [])
+  (succ [n Nat]))
+
+(defrec add [m Nat n Nat]
+  {:decreasing m}
+  Nat
+  (match m
+    :motive (fn [_ Nat] Nat)
+    [(zero) n]
+    [(succ k) (succ (add k n))]))
+
+(defrec mul [m Nat n Nat]
+  {:decreasing m}
+  Nat
+  (match m
+    :motive (fn [_ Nat] Nat)
+    [(zero) (zero)]
+    [(succ k) (add n (mul k n))]))
+
+(defthm add-zero-left
+  (forall [n Nat] (Eq Nat (add (zero) n) n))
+  (by (intro n) rfl))
+
+(defrec add-zero-right [n Nat]
+  {:decreasing n}
+  (Eq Nat (add n (zero)) n)
+  (match n
+    :motive (fn [k Nat] (Eq Nat (add k (zero)) k))
+    [(zero) (refl Nat (zero))]
+    [(succ k) (eq-congr Nat Nat succ (add k (zero)) k (add-zero-right k))]))
+
+(defrec add-succ-right [m Nat n Nat]
+  {:decreasing m}
+  (Eq Nat (add m (succ n)) (succ (add m n)))
+  (match m
+    :motive (fn [k Nat] (Eq Nat (add k (succ n)) (succ (add k n))))
+    [(zero) (refl Nat (succ n))]
+    [(succ k)
+     (eq-congr Nat Nat succ (add k (succ n)) (succ (add k n)) (add-succ-right k n))]))
+
+(defrec add-comm [m Nat n Nat]
+  {:decreasing m}
+  (Eq Nat (add m n) (add n m))
+  (match m
+    :motive (fn [k Nat] (Eq Nat (add k n) (add n k)))
+    [(zero) (eq-sym Nat (add n (zero)) n (add-zero-right n))]
+    [(succ k)
+     (eq-trans Nat (succ (add k n)) (succ (add n k)) (add n (succ k))
+       (eq-congr Nat Nat succ (add k n) (add n k) (add-comm k n))
+       (eq-sym Nat (add n (succ k)) (succ (add n k)) (add-succ-right n k)))]))
+
+(defrec add-assoc [a Nat b Nat c Nat]
+  {:decreasing a}
+  (Eq Nat (add (add a b) c) (add a (add b c)))
+  (match a
+    :motive (fn [k Nat] (Eq Nat (add (add k b) c) (add k (add b c))))
+    [(zero) (refl Nat (add b c))]
+    [(succ k)
+     (eq-congr Nat Nat succ (add (add k b) c) (add k (add b c)) (add-assoc k b c))]))
