@@ -3890,6 +3890,13 @@
                                  "uniform.backend.js-checked-mir-test/scalar-module-discovery-and-explicit-policy-ordering"
                                  "uniform.backend.js-checked-mir-test/scalar-module-rejects-unsupported-source-extension"
                                  "uniform.backend.js-checked-mir-test/checked-add-requires-original-guard"
+                                 "uniform.backend.js-checked-mir-test/canonical-selector-has-one-live-checked-js-handoff"
+                                 "uniform.backend.js-checked-mir-test/canonical-selector-map-uses-utf8-spans-and-utf16-positions"
+                                 "uniform.compiler.checked-targets-test/checked-target-grammar-is-closed-and-separate"
+                                 "uniform.compiler.checked-targets-test/checked-target-refusals-before-compilation"
+                                 "uniform.compiler.checked-targets-test/target-artifact-uc01-carriers"
+                                 "uniform.compiler.checked-targets-test/checked-target-publication-is-atomic-on-late-refusal"
+                                 "uniform.compiler.checked-targets-test/silicon-images-require-the-selected-request-calendar-and-fresh-replay"
                                  "uniform.backend.js-checked-guard-test/checked-add-requires-original-guard"}]
       (is (:progress? c7-tests))
       (let [{:keys [progress? selected]} (owner-selection b6-selection)]
@@ -3928,6 +3935,9 @@
                   "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
                   "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
                   "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
+                  "bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj"
+                  "bootstrap/clojure/src/uniform/compiler/checked_targets.clj"
+                  "bootstrap/clojure/src/uniform/compiler/silicon_target.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
                   "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
                   "bootstrap/clojure/src/uniform/c2_pass_cache/source_snapshot.clj"
@@ -3936,6 +3946,12 @@
             :let [selection (ci/stage-selection [{:path path :status "M"
                                                   :old-mode "100644" :new-mode "100644"}])]]
       (is (some #{"checked-core-runtime=true"} (ci/selection-output-lines selection)) path)
+      (let [commands (ci/commands-for-selection "checked-core-runtime" selection)
+            targets (some (fn [[id _ argv]] (when (= "checked-js-b6-owner-regression" id) argv))
+                          commands)
+            cases (set (:selected (dev-test-command-selection targets)))]
+        (is (contains? cases "uniform.compiler.checked-targets-test/silicon-images-require-the-selected-request-calendar-and-fresh-replay") path)
+        (is (contains? cases "uniform.backend.js-checked-mir-test/canonical-selector-has-one-live-checked-js-handoff") path))
       (is (every? (checks selection)
                   ["uniform.compiler.checked-core-application-test"
                    "uniform.compiler.checked-core-binding-report-test"

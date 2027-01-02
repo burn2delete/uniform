@@ -26204,18 +26204,43 @@
 (deftest public-check-accepts-uniform-authored-b6-javascript-typescript-backend-design
   (let [source-path
         "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"
-        artifact (bootstrap/check-file-artifact source-path)
-        cli-result (run-bin "bin/uniform" "check" source-path)]
+        check-owner (requiring-resolve 'uniform.backend.js-checked-mir/check-owner-source!)
+        {:keys [artifact metadata]} (check-owner source-path)
+        cli-result (run-thin-bin "bin/uniform" "check" source-path "--checked-js-owner")]
+    (is (= [:b6 :development-current :development-unadmitted]
+           (mapv metadata [:owner :source-mode :admission-status])))
+    (is (= 'b6-build-checked-js-program (:builder-function metadata)))
+    (is (= 'b6-verify-checked-js-program (:verifier-function metadata)))
     (is (= :uniform/stage0-module-artifact (:kind artifact)))
     (is (= 'uniform.backend.b6-javascript-typescript-backend-design
            (bootstrap/check-artifact-module-name artifact)))
     (is (= :meta (get-in artifact [:module-artifact :profile])))
     (is (= source-path (get-in artifact [:namespace-table 0 :source-path])))
-    (is (= "sha256:1e21fe3d4259639419824047a53c817f552f3b9aafbf9793984c311c21421b8d"
+    (is (= "sha256:5ea37ae1e22d2a30c93e5ed1791fdd07ca5b4ab951e36521bfb5117495f4ae68"
+           (:source-content-hash metadata)
            (get-in artifact [:module-artifact :source-hash])))
-    (is (zero? (:exit cli-result)))
-    (is (= "uniform stage0 check passed: uniform.backend.b6-javascript-typescript-backend-design\n"
-           (:out cli-result)))))
+    (is (zero? (:exit cli-result)) (:err cli-result))
+    (is (= "uniform checked JS owner passed (development): uniform.backend.b6-javascript-typescript-backend-design\n"
+           (:out cli-result)))
+    (is (= :registered-checked-js-owner
+           (:missing-fact (diagnostic-data #(check-owner "examples/checked-core/choose.uform")))))
+    ;; An explicit current development check must not refresh or relax SH03.
+    ;; Keep the ordinary CLI and API on the pinned owner for this same file.
+    (let [ordinary (run-thin-bin "bin/uniform" "check" source-path)
+          reader (java.io.File. (bootstrap/sh03-reader-resolve-source-path))]
+      (if (= bootstrap/sh03-reader-expected-source-byte-count (.length reader))
+        (do
+          (is (= (:module-artifact artifact)
+                 (:module-artifact (bootstrap/check-file-artifact source-path))))
+          (is (zero? (:exit ordinary)))
+          (is (= "uniform stage0 check passed: uniform.backend.b6-javascript-typescript-backend-design\n"
+                 (:out ordinary))))
+        (let [failure (diagnostic-data #(bootstrap/check-file-artifact source-path))]
+          (is (= "C2-HASH" (:id failure)))
+          (is (= [:exact-regular-pinned-sh03-reader-source] (:missing-fields failure)))
+          (is (= :uniform-reader-plan (get-in failure [:facts :sh03-boundary])))
+          (is (= 1 (:exit ordinary)))
+          (is (str/includes? (:err ordinary) "C2-HASH")))))))
 
 (deftest public-check-accepts-uniform-authored-b7-mlir-backend-design
   (bootstrap/p18-t06-write-final-release-artifacts!)

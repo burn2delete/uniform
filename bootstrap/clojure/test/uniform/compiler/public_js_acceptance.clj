@@ -383,6 +383,15 @@
                 (is (= {"exports" ["decide"] "values" [false true]}
                        (node-report! (:directory artifact)
                                      "console.log(JSON.stringify({exports:Object.keys(m),values:[m.decide(true),m.decide(false)]}));")))))
+            (let [owner (process! isolated
+                                  [(str wrapper-path) "check"
+                                   "language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform"
+                                   "--checked-js-owner"]
+                                  ;; Development checks explicitly select the current source CLI.
+                                  {"UNIFORM_BOOTSTRAP_ONLY" "1" "UNIFORM_PACKAGED_CLI_ONLY" "1"})]
+              (is (zero? (:exit owner)) (pr-str owner))
+              (is (= "uniform checked JS owner passed (development): uniform.backend.b6-javascript-typescript-backend-design\n"
+                     (:out owner))))
             (is (= jar-hash (sha256 (.toFile jar))) "The stale package fixture is untouched")))))))
 
 (defn run-acceptance! []

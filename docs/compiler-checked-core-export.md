@@ -564,7 +564,7 @@ Try a missing calendar, a single-target source, an unavailable driver or
 a pre-existing output. Expect a structured refusal and no new output.
 `U08-REQUEST` covers invalid API shapes and `U08-SILICON` covers driver
 refusals. Parser, source and backend failures retain their owning diagnostic.
-The [publication tests](../bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj)
+The [publication tests](../bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj)
 include a synthetic transport for both calendars. They run the actual
 image checks, alter the ROM and request, and force replay disagreement
 after JS staging. These tests need no installed assembler. The [backend tests](../bootstrap/clojure/test/uniform/backend/js_checked_mir_test.clj)
@@ -573,6 +573,7 @@ Run both and the existing public API suites with Node 20 on PATH.
 
 ```sh
 clojure -M:dev-test --namespace uniform.compiler.checked-core-application-test \
+  --namespace uniform.compiler.checked-targets-test \
   --namespace uniform.backend.js-checked-mir-test \
   --namespace uniform.compiler.application-test --namespace uniform.cli-test
 ```

@@ -521,6 +521,7 @@
                "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
                "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
                "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
+               "bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj"
                "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"]
         plan (planner/build-plan {:changed-paths (into paths tests) :context context})
         selected (planner/build-plan {:changed-paths tests :context context})]
@@ -530,6 +531,7 @@
              uniform.compiler.checked-core-binding-report-test
              uniform.compiler.checked-core-export-test
              uniform.compiler.checked-core-identity-test
+             uniform.compiler.checked-targets-test
              uniform.compiler.scalar-source-test]
            (:namespaces selected)))
     (is (every? (set (:namespaces plan)) (:namespaces selected)))

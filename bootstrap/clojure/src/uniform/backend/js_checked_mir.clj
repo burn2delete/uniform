@@ -89,6 +89,41 @@
                                          [builder verifier])
                        :seed-emitter (select-keys emitter-rule [:source-rule-hash :rule-record])})}))
 
+(defn check-owner-source!
+  "Development check for the current, registered C14/B1/B6 sources. Use
+   authenticated C2 records and the actual checked-JS plan builder. This
+   neither changes the default SH03 pin nor accepts a caller-supplied plan."
+  [path]
+  (let [[owner contract] (some (fn [[k v]]
+                                 (when (or (= path (:path v))
+                                           (= path (owner-path (:path v))))
+                                   [k v]))
+                               source-owners)]
+    (when-not (and contract (nil? (reader/destination-for path)))
+      (fail! "B1-INPUT" path :registered-checked-js-owner))
+    (let [before (snapshot! path)]
+      (when-not (= (owner-path (:path contract)) (:source-path before))
+        (fail! "B1-INPUT" path :selected-checked-js-owner))
+      (reader/with-receipts
+       (fn []
+         (let [c2 (bootstrap/compiler-c2-reader-file-artifact-current path)
+               text (bootstrap/c2-reader-artifact-source-text path c2)
+               records (bootstrap/c2-reader-artifact-top-level-records c2)
+               module (bootstrap/parse-module path (mapv :form records))
+               artifact (bootstrap/module-source-artifact-from-records path text records)
+               emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm)
+               binding (compile-owner! path emitter owner contract)
+               metadata (:metadata binding)]
+           (when-not (and (nil? (:reader-selection c2))
+                          (= (:text before) text)
+                          (= :uniform-source (get-in module [:metadata :bootstrap :owner]))
+                          (= :uniform (get-in module [:metadata :bootstrap :source-language]))
+                          (= (:source-content-hash before) (:source-content-hash metadata)
+                             (get-in artifact [:module-artifact :source-hash])))
+             (fail! "B1-INPUT" path :checked-js-owner-records))
+           (identity! path before (snapshot! path) :stable-current-target-owner)
+           {:artifact artifact :metadata metadata}))))))
+
 (defn- recheck-owners! [source-path bindings]
   (doseq [[_ binding] bindings]
     (let [metadata (:metadata binding)]

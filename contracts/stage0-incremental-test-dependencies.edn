@@ -212,6 +212,12 @@
    :jvm-group "compiler-checked-core-identity"
    :test-policy {:deterministic? true :performance? false
                  :proof? false :freshness-required? true}}
+  {:test-id "compiler-checked-targets"
+   :path "bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj"
+   :namespace uniform.compiler.checked-targets-test
+   :jvm-group "compiler-checked-targets"
+   :test-policy {:deterministic? true :performance? false
+                 :proof? false :freshness-required? true}}
   {:test-id "compiler-scalar-source"
    :path "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"
    :namespace uniform.compiler.scalar-source-test
