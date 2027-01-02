@@ -150,16 +150,59 @@
         (is (= "P7-ABI" (:id d)))
         (is (seq (:remediation d)))))))
 
+(defn projected-word
+  "Exercise the emitted scalar grammar without evaluating arbitrary host code."
+  [inputs column]
+  (letfn [(operand [x]
+            (cond
+              (integer? x) x
+              (contains? inputs x) (get inputs x)
+              :else (throw (ex-info "Unexpected boot operand" {:operand x}))))
+          (guard [x]
+            (cond
+              (#{'ready 'pending} x) (operand x)
+              (and (list? x) (= '= (first x)) (= 3 (count x)))
+              (= (operand (second x)) (operand (last x)))
+              :else (throw (ex-info "Unexpected boot guard" {:guard x}))))]
+    (loop [expr column]
+      (if (and (list? expr) (= 'if (first expr)) (= 4 (count expr)))
+        (recur (nth expr (if (guard (second expr)) 2 3)))
+        (operand expr)))))
+
 (deftest uniform-os-fixtures
   (let [p "tests/boot.uform"
         text (b/read-uniform-source-text (str os "/" p))
         parsed (reader/with-stage0-host-numeric-literals
                  #(b/c2-reader-products-clojure-oracle p text b/standard-reader-options))
-        rows (:value (first (:form-tree parsed)))]
+        rows (:value (first (:form-tree parsed)))
+        ;; Pin the original P7 stream independently of the OS fixture.
+        expected [85 256 516 257 258 260 260 260 260 259 260]
+        image (boot/build path board)
+        ports (mapv first (:inputs image))
+        program (edn/read-string (:silicon image))]
     (is (= 1 (count (:root-form-ids parsed))))
     (is (vector? rows))
     (is (every? #(and (vector? %) (= 9 (count %))) rows))
-    (is (= #{85 256 257 258 259 260 516} (set (map last rows))))))
+    (is (= expected (mapv last rows)))
+    (is (= expected
+           (mapv #(projected-word (zipmap ports (butlast %)) program) rows)))))
+
+(deftest memory-service-is-private
+  ;; A missed grant may delay the controller. It cannot add a P7
+  ;; input, a board grant, a capability or a guest instruction.
+  (doseq [[k value id] [[:missed-grants 1 "P7-ABI"]
+                        [:receipt-ticks 2 "P7-ABI"]
+                        [:effects (conj (:effects board) :memory/scrub) "P7-AUTHORITY"]
+                        [:capabilities (conj (:capabilities board) :gc/reclaim) "P7-AUTHORITY"]]]
+    (testing (str k)
+      (rejected id #(boot/build path (assoc board k value)))))
+  (doseq [[before after] [["^Bool ready" "^Bool ready ^Bool missed"]
+                          ["(cpu/retry)" "(gc/receipt)"]
+                          ["(cpu/halt)" "(if ready (cpu/halt) (gc/relocate))"]]]
+    (testing after
+      (is (str/includes? source before))
+      (with-file (str/replace source before after)
+        (fn [p] (rejected "P7-ABI" #(boot/build p board)))))))
 
 (let [{:keys [fail error]} (run-tests 'sim-boot-test)]
   (when (pos? (+ fail error)) (System/exit 1)))

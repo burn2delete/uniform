@@ -53,13 +53,12 @@ From the Specs root, with Silicon alongside it, verify the exact external
 inputs to the compiler proof before running the six-repository replay.
 
 ~~~sh
-shasum -a 256 -c <<'HASHES'
+shasum -a 256 -c <<'HASHES' && LEAN_NUM_THREADS=1 node reliability/verify.mjs --build
 17acb444cf126474a385741be4b7274f74d70ea0b5f9e6a8324494a7cd4928fe  sim-boot/evidence/compiler.json
 f20c5e5df8507adfb57219bb4dc640adbfae7a84fb2662add642ce32ed46933d  sim-boot/BootSpec.lean
 c8b8f3efce778447808233506a521b53da0504dbf80cff839ac67412340a1adf  ../uniform-silicon/uma/ecc/ProtectedRows.lean
 1cc6d9fa4202ac40e9c6e756ca94d1b0e331b5a23711b01bde660301e8a409ac  ../uniform-silicon/uma/ecc/Secded.lean
 HASHES
-LEAN_NUM_THREADS=1 node reliability/verify.mjs --build
 ~~~
 
 The replay checks `BootLowering` and `ProtectedBoot` with Lean 4.37.1 and
@@ -86,16 +85,59 @@ The controller owns sequence numbers and acknowledgements.
 Run `clojure -Srepro -M tools/sim_boot_test.clj` from this repository
 with the sibling checkouts described above. For enhancement 3, use the
 same proof inputs plus the Silicon module below. The replay used the
-[Uniform Specs runner at `aa40cb7be3`](https://github.com/burn2delete/uniform-specs/blob/aa40cb7be38becc28579a008ccd666c21c98fb70/retirement/verify.mjs).
+[Uniform Specs runner at `53e096564e`](https://github.com/burn2delete/uniform-specs/blob/53e096564efcd5724d34ea6dc9f5cb49382fd663/retirement/verify.mjs).
 From the Specs root, check both hashes and replay the six repositories.
 
 ~~~sh
-shasum -a 256 -c <<'HASHES'
+shasum -a 256 -c <<'HASHES' && LEAN_NUM_THREADS=1 node retirement/verify.mjs --build
 e45aafa8a5d729a0b35e14483b53c857e9498c86f594961a4631de368e680ebe  retirement/verify.mjs
 fd13a32fc31553b4c57962b025ce9099cc7b40b9a5cab0aaf68502ef956c9343  ../uniform-silicon/uma/ecc/Retirement.lean
 HASHES
-LEAN_NUM_THREADS=1 node retirement/verify.mjs --build
 ~~~
 
 The runner compares both packed and tiled replay with the original ROM,
 compiler receipt, handoff, boot, interruption, cut-point and pressure traces.
+
+## Bounded GC and the boot command stream
+
+[BoundedBoot.lean](BoundedBoot.lean) checks an ordered list of scalar
+projections. Each entry has a checked snapshot, a fresh serial and a
+finite schedule of interrupted sends and ACKs followed by delivery.
+With enough serial space, the returned list equals the fault-free list
+word for word. A failed snapshot withholds the command and stops the
+remaining suffix. This proof covers the projection inside one live
+epoch. The OS and memory controller own recovery and service timing.
+
+The [P7 tests](../../tools/sim_boot_test.clj) evaluate the emitted
+scalar program against all 11 OS vectors in order, including repeated
+halts. They reject extra timing pins, grant fields, capabilities and
+receipt commands. The controller can miss a grant without a new guest
+instruction or extra caller obligation. No language, reader, boot ABI
+or device behavior changes. Production remains on hold.
+
+Run `clojure -Srepro -M tools/sim_boot_test.clj` in this repository.
+Find the commit that landed enhancement 5 in a full Uniform Specs
+clone with current remote references.
+
+~~~sh
+git log -1 --first-parent --diff-filter=A --format=%H origin/main -- fault-gc/evidence.json
+~~~
+
+At that commit the [Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/main/fault-gc/README.md#reproduce)
+identifies all five sibling revisions on main. From that Specs checkout
+verify the inputs and run the full simulator and Lean 4.37.1 replay.
+
+~~~sh
+shasum -a 256 -c <<'HASHES' && LEAN_NUM_THREADS=1 node fault-gc/verify.mjs --build
+89f4679029890d105886541c5e8e10b049f971b8da493e72f4f4c8cce805ba99  fault-gc/evidence.json
+740309f068a62e65e70840c27c15724597201bcb454d954286b89294a66c2a0c  fault-gc/verify.mjs
+9a4e31bbaa0e40b79a98583c096c5e094ddf97295b08a6c9dd4f3f5b921a103f  fault-gc/boot.mjs
+dec024bd04480d0304c09699f82f5fb48bd4f996986cdb88d49482ff56fc5aac  ../uniform-silicon/uma/ecc/RetryTrace.lean
+4df4f138d968cf4ba6ef934df9c5afe930799d28a1aaa68c0b12ce009f6c4d60  ../uniform/proofs/sim-boot/BoundedBoot.lean
+HASHES
+~~~
+
+The bounded mode must reproduce the original packed and 4x16 ROM,
+compiler receipt, handoff, boot, interruption, cut-point and pressure
+traces. The private retry frame only tests internal result delivery.
+This gives no durable or external effect guarantee.
