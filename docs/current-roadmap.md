@@ -44,18 +44,23 @@ The cross-repository replays need the named sibling checkouts.
   to reproduce the ROM and [boot traces](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#first-build).
   Next compare the same image across reset on one FPGA bitstream with
   Computer and OS. Simulator output alone leaves M0 open.
-- **Checked Core in parallel.** The [prepared job](compiler-checked-core-export.md#prepared-multi-target-job-boundary)
-  for `choose.uform` gives the JS request a C11 product and verifier
-  report. Forward the original UC01 bytes to Silicon. Refuse an unrelated
-  job with `U07-JOB`. The [WP-U07 and H08-H10 comparison](https://github.com/burn2delete/uniform-specs/blob/9b98968720dc0db4960f5f0b8c50efbe506fffa5/convergence-specialization-execution/README.md)
-  covers 272 offline C11 walks and three simulated processor layers.
-  The owner [authorized WP-U06, WP-U08 and WP-H12 in parallel](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#language-compiler-and-convergence).
-  Evidence remains open. For WP-U06 run the generated public JS on the
-  same 17 packages and 16 vectors each. For WP-U08 reject crossed requests
-  and verify dispatch to the independent Silicon consumer. Preserve both
-  request identities for joint validation with the WP-H12 board proof.
-  [M1A execution and the M1B proof](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope)
-  retain their own acceptance criteria.
+- **Checked Core in parallel.** [Compile a selector](compiler-checked-core-export.md#compile-the-checked-targets)
+  with the [tested compiler](https://github.com/burn2delete/uniform/commit/64629ab6ceb1b205188a866e514b4a0f1860d71d).
+  WP-U06 emits a Node 20 module. WP-U08 dispatches distinct requests
+  over one unchanged UC01 package. The optional Silicon driver returns a
+  static ROM image. An unrelated job fails with `U07-JOB`. An unavailable driver
+  fails with `U08-SILICON` and publishes nothing.
+  The [joint replay](https://github.com/burn2delete/uniform-specs/blob/ba63f995451f93077ceb258d20514cb834504a5c/convergence-checked-targets/OBSERVATIONS.md#joint-execution-results)
+  matched 544 JS calls across 17 sources, 16 vectors and two calendars
+  to C11 and three Silicon models. All 680 invalid calls stopped before
+  entry. [WP-H12](https://github.com/burn2delete/uniform-silicon/blob/8bf4a4115a01f295418b9677cf2fd7975636cfc4/inet/refinement/README.md#what-is-quantified)
+  requires separate modeled transfer, readback and activation.
+  These three packages are complete for `scalar-select.0`.
+  [M1A and M1B remain open](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#language-compiler-and-convergence).
+  WP-I01 needs independent execution and refusal tests. In parallel,
+  WP-I02 needs the WP-U09 proof that production compilation preserves
+  bindings, source sites and branch choices through JS emission, even
+  when both arms return the same value.
 - **Step 6, OS M4.** Language supplies the SDK and diagnostics.
   Native Compiler supplies the compiler, runtime, library and build
   inputs. On the standalone kit from step 5, build and debug an app, reject an
