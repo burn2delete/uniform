@@ -49,11 +49,13 @@ The cross-repository replays need the named sibling checkouts.
   report. Forward the original UC01 bytes to Silicon. Refuse an unrelated
   job with `U07-JOB`. The [WP-U07 and H08-H10 comparison](https://github.com/burn2delete/uniform-specs/blob/9b98968720dc0db4960f5f0b8c50efbe506fffa5/convergence-specialization-execution/README.md)
   covers 272 offline C11 walks and three simulated processor layers.
-  [WP-U06 and WP-U08](https://github.com/burn2delete/uniform-specs/blob/main/convergence-specialization-execution/SCOPE.md#remaining-gates)
-  remain open. With separate authorization, compare public JS output on
-  the same 17 packages and 16 vectors each, reject crossed requests and
-  check dispatch to the independent Silicon consumer. Convergence still
-  needs [M1A execution and the M1B proof](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope).
+  The owner [authorized WP-U06, WP-U08 and WP-H12 in parallel](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#language-compiler-and-convergence).
+  Evidence remains open. For WP-U06 run the generated public JS on the
+  same 17 packages and 16 vectors each. For WP-U08 reject crossed requests
+  and verify dispatch to the independent Silicon consumer. Preserve both
+  request identities for joint validation with the WP-H12 board proof.
+  [M1A execution and the M1B proof](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope)
+  retain their own acceptance criteria.
 - **Step 6, OS M4.** Language supplies the SDK and diagnostics.
   Native Compiler supplies the compiler, runtime, library and build
   inputs. On the standalone kit from step 5, build and debug an app, reject an
