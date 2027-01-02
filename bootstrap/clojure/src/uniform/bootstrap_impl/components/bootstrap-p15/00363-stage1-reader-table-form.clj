@@ -1,11 +1,8 @@
 
 
-(defn stage1-reader-table-form
-  [source-path]
-  (let [source-file (stage1-reader-owned-source-file source-path)
-        forms (mapv :form
-                    (read-source-form-records-host-oracle
-                     source-path (slurp source-file)))
+(defn- stage1-reader-extract-table
+  [source-path text]
+  (let [forms (mapv :form (read-source-form-records-host-oracle source-path text))
         table-form (first (filter #(and (seq? %)
                                         (= 'def (first %))
                                         (= 'stage1-reader-table (second %)))
@@ -14,6 +11,11 @@
       (stage1-reader-fail! "STAGE1READER006" source-path table-form
                            {:missing-fields [:stage1-reader-table]}))
     (nth table-form 2)))
+
+(defn stage1-reader-table-form
+  [source-path]
+  (stage1-reader-extract-table
+   source-path (slurp (stage1-reader-owned-source-file source-path))))
 
 (defn stage1-reader-validate-table!
   [source-path table]

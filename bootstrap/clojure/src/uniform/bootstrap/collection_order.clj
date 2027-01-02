@@ -9,7 +9,8 @@
             [uniform.digest :as digest]
             [uniform.macro-expansion.collection :as syntax]
             [uniform.pass-cache.canonical-encode :as codec]
-            [uniform.reader :as reader]))
+            [uniform.reader :as reader]
+            [uniform.reader.grammar :as grammar]))
 
 (def builtins program/builtins)
 
@@ -345,7 +346,7 @@
   "Opt in to reuse within one caller-controlled invocation. No process-wide
   cache, path lookup, or trust in caller-supplied content IDs."
   [f]
-  (binding [*plan-cache* (atom {})] (f)))
+  (binding [*plan-cache* (atom {})] (grammar/with-scope f)))
 
 (defn- syntax-input [form]
   (cond

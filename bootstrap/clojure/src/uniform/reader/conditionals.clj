@@ -4,6 +4,7 @@
   (:require [uniform.diagnostics :as diagnostics]
             [uniform.digest :as digest]
             [uniform.reader :as reader]
+            [uniform.reader.grammar :as grammar]
             [uniform.source-unit :as source-unit])
   (:import [java.nio.charset StandardCharsets]))
 
@@ -62,7 +63,7 @@
       (binding [*request* request
                 *receipt-index* (if (and *receipt-index* (or locked (= request *request*)))
                                   *receipt-index* (atom {}))]
-        (thunk)))
+        (grammar/with-scope thunk)))
     (thunk)))
 
 ;; The plan builder reads its R1 source through the same reader. Load the
@@ -120,7 +121,7 @@
      (binding [*destination* validated
                *subject* nil *matrix* [] *request* nil
                *receipt-index* (or *receipt-index* (atom {}))]
-       (thunk)))))
+       (grammar/with-scope thunk)))))
 
 (defn with-build
   "The first descriptor is the requested product. The remaining descriptors
@@ -133,7 +134,7 @@
       (diagnostics/fail! "RC-DESCRIPTOR" "Duplicate normalized build destination." {}))
     (binding [*destination* (first matrix) *matrix* matrix *subject* (source-key source-path)
               *request* nil *receipt-index* (atom {})]
-      (thunk))))
+      (grammar/with-scope thunk))))
 
 (defn local-destination
   "Local JVM, native and C destinations inherit recognized machine facts.
@@ -189,10 +190,10 @@
 
 (defn with-receipts [thunk]
   (if *receipt-index* (thunk)
-      (binding [*receipt-index* (atom {})] (thunk))))
+      (binding [*receipt-index* (atom {})] (grammar/with-scope thunk))))
 
 (defn with-fresh-receipts [thunk]
-  (binding [*receipt-index* (atom {})] (thunk)))
+  (binding [*receipt-index* (atom {})] (grammar/with-scope thunk)))
 
 (defn selection-key [receipt]
   (-> (select-keys receipt [:source-hash :descriptor :owner-identities :declared-targets
