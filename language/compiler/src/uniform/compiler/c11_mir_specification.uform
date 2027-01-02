@@ -12049,10 +12049,12 @@
         (conj result (get (c11-scalar-node core (first remaining)) :type))))))
 
 (defn c11-scalar-source [core]
-  (get (first (get core :core-nodes)) :source))
+  (let [nodes (get core :core-nodes)]
+    (if (vector? nodes) (get (first nodes) :source) nil)))
 
 (defn c11-scalar-rejected [core mir rule missing subject expected actual]
-  (let [core-node (c11-scalar-subject-node core subject)
+  (let [nodes (get core :core-nodes)
+        core-node (if (vector? nodes) (c11-scalar-subject-node core subject) nil)
         source (if (= nil core-node)
                  (if (= nil (get subject :source)) (c11-scalar-source core) (get subject :source))
                  (get core-node :source))
@@ -12091,6 +12093,51 @@
         (get predicate :bit-width) (get predicate :signedness)
         (get check :failure) (get check :effects-introduced)
         (get check :profile) (get check :target)])))
+
+(defn c11-scalar-canonical-core? [core]
+  (= :uniform/canonical-checked-core-c11-ingress-v1 (get core :kind)))
+
+(defn c11-scalar-canonical-ingress-problem [core]
+  (let [metadata (get core :target-request-metadata)
+        policy (get core :canonical-source-policy)
+        target (get core :source-target)
+        core-id (get core :common-core-id)
+        evidence-id (get core :common-evidence-id)
+        package-request-id (get core :package-request-id)
+        evidence-request-id (get core :evidence-request-id)
+        expected-targets [:js-ts :silicon-i64]
+        expected-policy {"profile" "core" "safety" "safe"
+                         "effects" [] "requires" []
+                         "targets" ["js-ts" "silicon-i64"]}
+        expected-request {:module "convergence.scalar" :export "choose" :entry "e0"
+                          :target "js-ts" :profile "js.checked.0"
+                          :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+        expected-metadata
+        {:core-id core-id :evidence-id evidence-id
+         :package-request-id package-request-id :evidence-request-id evidence-request-id
+         :requested-target :js-ts :source-target :js-ts :profile :core
+         :execution-profile "js.checked.0" :authority :none}
+        checks [[(= :validated (get core :status)) :canonical-validation-status]
+                [(= core-id (get core :artifact-id)) :canonical-artifact-id]
+                [(sh12-c10-mir-sha256-id? core-id) :canonical-core-id]
+                [(sh12-c10-mir-sha256-id? evidence-id) :canonical-evidence-id]
+                [(sh12-c10-mir-sha256-id? package-request-id) :canonical-package-request-id]
+                [(sh12-c10-mir-sha256-id? evidence-request-id) :canonical-evidence-request-id]
+                [(= [:core :js-ts "js.checked.0"]
+                    [(get core :profile) target (get core :execution-profile)])
+                 :canonical-profile]
+                [(= expected-metadata metadata) :canonical-request-metadata]
+                [(= :scalar-select.0 (get (get core :scope) :family))
+                 :canonical-scalar-fragment]
+                [(= expected-targets (get (get core :scope) :source-targets))
+                 :canonical-target-closure]
+                [(= expected-policy policy) :canonical-source-policy]
+                [(= expected-request (get core :canonical-request)) :canonical-js-request]]]
+    (loop [remaining checks]
+      (if (= 0 (count remaining)) nil
+        (if (first (first remaining))
+          (recur (rest remaining))
+          (get (first remaining) 1))))))
 
 (defn c11-scalar-node-type-valid? [core node]
   (let [operation (get node :source-operation) type (get node :type)
@@ -12163,7 +12210,81 @@
       ["C11-ORIGIN" :scalar-source-origin])
     ["C11-MODULE" :scalar-source-target-facts])))
 
+(defn c11-scalar-canonical-operation-set-valid? [nodes]
+  (loop [remaining nodes]
+    (if (= 0 (count remaining)) true
+      (if (contains? #{:parameter :literal :local :if :let :let-binding :function}
+                     (get (first remaining) :source-operation))
+        (recur (rest remaining)) false))))
+
+; scalar-select.0 has one exported declaration. The validated request fixes
+; its ABI. The adapter places parameters first, then the body in postorder,
+; then the sole function. Validate that boundary before following any roots.
+(defn c11-scalar-canonical-function-valid? [core nodes]
+  (let [roots (get core :root-node-ids) exports (get core :exports)
+        source (get core :source-core-input)
+        function (get nodes (- (count nodes) 1))
+        body (get nodes (- (count nodes) 2))
+        attrs (get function :attributes)
+        params (get attrs :parameter-node-ids)
+        signature {:params [:uniform/bool :uniform/i64 :uniform/i64]
+                   :return :uniform/i64 :latent-effects #{} :throws #{}}
+        shape [(vector? roots) roots (vector? exports) exports
+               (get core :entrypoint) (get source :entrypoint) (get source :module)
+               (get function :node-id) (get function :source-operation)
+               (get attrs :declaration-binding-id) (get attrs :name)
+               (get attrs :visibility) (get attrs :exported?) (get function :type)
+               (vector? params) params (get function :operands) (get body :type)]]
+    (= [true ["f0"] true ['choose] 'choose 'choose 'convergence.scalar
+        "f0" :function "d0" 'choose :public true signature
+        true ["b0" "b1" "b2"] [(get body :node-id)] :uniform/i64]
+       shape)))
+
+(defn c11-scalar-canonical-node-valid? [node index size seen]
+  (let [op (get node :source-operation) attrs (get node :attributes)
+        id (get node :node-id) args (get node :operands)]
+    (if (vector? args)
+      (if (< index 3)
+        (= [:parameter (str "b" index) id index (get [:uniform/bool :uniform/i64 :uniform/i64] index) []]
+           [op id (get attrs :binding-id) (get attrs :parameter-index) (get node :type) args])
+        (if (= (= :function op) (= index (- size 1)))
+          (if (= op :parameter) false
+            (loop [remaining args]
+              (if (= (count remaining) 0) true
+                (if (contains? seen (first remaining)) (recur (rest remaining)) false))))
+          false))
+      false)))
+
+(defn c11-scalar-canonical-nodes-problem [core nodes]
+  (if (c11-scalar-canonical-function-valid? core nodes)
+    (loop [remaining nodes seen #{} index 0]
+      (if (= 0 (count remaining)) nil
+        (let [node (first remaining) id (get node :node-id)
+              capability (get (get core :capability-facts) id)]
+          (if (contains? seen id) ["C11-DOMINANCE" :unique-canonical-core-node node]
+            (if (c11-scalar-canonical-node-valid? node index (count nodes) seen)
+              (if (= (c11-capability-fact-id id) (get capability :fact-id))
+                (let [problem (c11-scalar-core-node-problem core node)]
+                  (if (= nil problem)
+                    (recur (rest remaining) (conj seen id) (+ index 1))
+                    (conj problem node)))
+                ["C11-MODULE" :canonical-capability-reference node])
+              ["C11-MODULE" :canonical-function-graph node])))))
+    ["C11-MODULE" :canonical-function-root]))
+
 (defn c11-scalar-core-problem [core]
+  (if (c11-scalar-canonical-core? core)
+    (let [problem (c11-scalar-canonical-ingress-problem core)
+          nodes (get core :core-nodes)]
+      (if (= nil problem)
+        (if (vector? nodes)
+          (if (c11-scalar-canonical-operation-set-valid? nodes)
+            (if (> (count nodes) 4)
+              (c11-scalar-canonical-nodes-problem core nodes)
+              ["C11-MODULE" :canonical-core-node-carrier])
+            ["C11-MODULE" :canonical-scalar-operation-set])
+          ["C11-MODULE" :canonical-core-node-carrier])
+        ["C11-MODULE" problem]))
   (if (if (contains? #{:jvm :js-ts} (get core :source-target))
         (if (= {:requested-target (get core :source-target) :source-target (get core :source-target)
                 :identity-bearing? false :downstream-lowering-required? true}
@@ -12181,10 +12302,10 @@
         (if (= 0 (count nodes)) nil
           (let [node (first nodes) id (get node :node-id)
                 problem (c11-scalar-core-node-problem core node)]
-            (if (contains? seen id) ["C11-DOMINANCE" :unique-scalar-core-node node]
+          (if (contains? seen id) ["C11-DOMINANCE" :unique-scalar-core-node node]
               (if (= nil problem) (recur (rest nodes) (conj seen id)) (conj problem node))))))
       ["C11-MODULE" :scalar-core-node-carrier])
-    ["C11-MODULE" :fresh-compositional-scalar-core]))
+    ["C11-MODULE" :fresh-compositional-scalar-core])))
 
 (defn c11-scalar-put-block [state block]
   (assoc state :blocks (assoc (get state :blocks) (get block :block-id) block)))
@@ -12215,7 +12336,7 @@
 (defn c11-scalar-terminate [state kind operands successors edge-arguments source]
   (let [id (get state :current) block (get (get state :blocks) id)
         terminator (assoc (c11-build-terminator (str id ":" kind)
-                            kind operands successors #{} source :hosted {})
+                            kind operands successors #{} source (get state :profile) {})
                      :successor-arguments edge-arguments)]
     (c11-scalar-put-block state (assoc block :terminator terminator :successors successors))))
 
@@ -12278,7 +12399,8 @@
 (defn c11-scalar-build-function [core node]
   (let [id (get node :node-id) attrs (get node :attributes) type (get node :type)
         params (get attrs :parameter-node-ids) entry (str id ":mir:entry")
-        initial {:function-id id :blocks {} :block-order [] :definitions {} :available []}
+        initial {:function-id id :profile (get core :profile)
+                 :blocks {} :block-order [] :definitions {} :available []}
         started (c11-scalar-start-block initial entry [] [] [entry] (get node :source) [])
         bound (loop [remaining params result started]
                 (if (= 0 (count remaining)) result
@@ -12373,13 +12495,35 @@
    :scope :nonrecursive-first-order-fixed-arity-scalar-functions
    :profiles [:hosted] :source-targets [source-target] :target-independent-output? true})
 
+(defn c11-canonical-scalar-pass-contract [core]
+  {:artifact :uniform/compiler-pass-contract
+   :pass-id :c11-specialize-canonical-checked-core-js
+   :owner :uniform-source :input :uniform/checked-core-v0.1
+   :output :uniform/mir-module
+   :requires [:independent-package-validation :exact-js-request-binding
+              :closed-scalar-select-graph :typed-bindings :source-origins
+              :effects :ownership :capabilities :safety]
+   :preserves [:common-core-id :target-request-id :function-signature
+               :ordered-evaluation :branch-selection :binding-identities
+               :types :effects :ownership :capabilities :safety :source-origins]
+   :invalidates [:core-control-shape]
+   :regenerates [:control-flow :data-flow :dominance]
+   :postcondition-verifier 'c11-verify-scalar-functions-mir
+   :scope :nonrecursive-first-order-fixed-arity-scalar-functions
+   :language-profile :core :execution-profile "js.checked.0"
+   :source-targets [(get core :source-target)] :authority :none
+   :target-independent-output? true})
+
 (defn c11-scalar-construct [checked-core]
   (let [nodes (get checked-core :core-nodes) built (c11-scalar-functions checked-core)
         functions (get built :functions) names (get built :names)
-        blocks (c11-scalar-function-blocks functions names)]
+        blocks (c11-scalar-function-blocks functions names)
+        module
     {:artifact :uniform/mir-module :schema-version 1
      :module-id (get (get checked-core :source-core-input) :module)
-     :source-core (get checked-core :artifact-id) :profile :hosted :source-target (get checked-core :source-target)
+     :source-core (get checked-core :artifact-id)
+     :profile (get checked-core :profile)
+     :source-target (get checked-core :source-target)
      :target-request (get (get checked-core :target-request-metadata) :requested-target) :target-request-metadata (get checked-core :target-request-metadata)
      :functions functions :function-order names :exports (get checked-core :exports) :globals {}
      :control-flow-graph {:edges (c11-scalar-control-edges blocks)
@@ -12407,13 +12551,17 @@
      :provenance {:checked-core-artifact-id (get checked-core :artifact-id)
                   :checked-core-mapping-id (get checked-core :mapping-id)
                   :checked-core-provenance-binding-id (get checked-core :provenance-binding-id)}
-     :pass-contract (c11-scalar-pass-contract (get checked-core :source-target))
+     :pass-contract (if (c11-scalar-canonical-core? checked-core)
+                      (c11-canonical-scalar-pass-contract checked-core)
+                      (c11-scalar-pass-contract (get checked-core :source-target)))
      :construction {:owner :uniform-source :function 'c11-build-scalar-functions-mir :status :constructed}
      :verification-status :pending :diagnostics [] :target-independent? true
      :scope {:family :compositional-scalar-functions :nonrecursive? true :first-order? true
              :whole-c11? false :target-lowering-credit? false :backend-credit? false
              :release-credit? false :self-hosted? false}
-     :clojure-seed-boundary? true :self-hosted? false}))
+     :clojure-seed-boundary? true :self-hosted? false}]
+    (if (c11-scalar-canonical-core? checked-core)
+      (assoc module :execution-profile (get checked-core :execution-profile)) module)))
 
 (defn c11-build-scalar-functions-mir [checked-core]
   (let [problem (c11-scalar-core-problem checked-core)]
@@ -12592,10 +12740,12 @@
               effect-mismatch (c11-scalar-operation-mismatch expected mir :effect)
               safety-mismatch (c11-scalar-operation-mismatch expected mir :safety)
               origin-mismatch (c11-scalar-operation-mismatch expected mir :origin)]
-          (if (= [(get expected :source-core) (get expected :module-id) :hosted
+            (if (= [(get expected :source-core) (get expected :module-id) (get expected :profile)
+                    (get expected :execution-profile)
                   (get expected :source-target) (get expected :target-request)
                   (get expected :function-order) (get expected :exports)]
                  [(get mir :source-core) (get mir :module-id) (get mir :profile)
+                  (get mir :execution-profile)
                   (get mir :source-target) (get mir :target-request)
                   (get mir :function-order) (get mir :exports)])
             (if (if (= nil type-mismatch)

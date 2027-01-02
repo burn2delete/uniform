@@ -25,6 +25,17 @@
   (try (run) nil
        (catch clojure.lang.ExceptionInfo e (ex-data e))))
 
+(defn- application-private [name]
+  (deref (ns-resolve 'uniform.compiler.application name)))
+
+(defn- checked-core-c11-input-for [job request]
+  (let [payload ((application-private 'checked-core-target-payload) job)
+        context ((application-private 'checked-core-target-context)
+                 payload "js-ts" request)]
+    ((application-private 'checked-core-c11-input)
+     (get-in payload [:candidate :package]) (:evidence payload)
+     (:preauthorization payload) (:selected context) request)))
+
 (defn- reseal-evidence [report]
   (let [bytes (uc01/canonical-bytes report)]
     {:report report :bytes bytes :digest (uc01/sha256 bytes)
@@ -461,6 +472,327 @@
     (is (uc01/digest-string? (:request-id checked)))
     (is (uc01/digest-string? (:core-id checked)))
     (is (= (uc01/sha256 bytes) (:package-digest checked)))))
+
+(deftest one-checked-core-job-specializes-js-and-forwards-silicon
+  (let [request {:module "convergence.scalar" :export "choose" :entry "e0"
+                 :target "js-ts" :profile "js.checked.0"
+                 :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+        prepared (application/prepare-checked-core-targets selector)
+        js (application/specialize-checked-core-js (:job prepared) request)
+        silicon (application/forward-checked-core-silicon (:job prepared))
+        receipt (:receipt js)]
+    (is (:job prepared))
+    (is (:evidence-bound prepared))
+    (is (= :none (:authority prepared)))
+    (is (uc01/digest-string? (:package-id prepared)))
+    (is (uc01/digest-string? (:core-id prepared)))
+    (is (= (:package-id prepared) (:package-id silicon)))
+    (is (= (:core-id prepared) (:core-id js) (:core-id silicon)))
+    (is (= (:package-request-ids prepared)
+           [(:package-request-id js) (:package-request-id silicon)]))
+    (is (= (:request-ids prepared)
+           [(:evidence-request-id js) (:evidence-request-id silicon)]))
+    (is (not= (:request-ids prepared) (:package-request-ids prepared)))
+    (is (:evidence-bound js))
+    (is (= :none (:authority js)))
+    (is (= :uniform/mir-module (get-in js [:mir :artifact])))
+    (is (= :passed (get-in js [:verification :status])))
+    (is (= :core (get-in js [:mir :profile])))
+    (is (= "js.checked.0" (get-in js [:mir :execution-profile])))
+    (is (= "convergence.scalar" (get receipt "moduleId")))
+    (is (= #{"f0"} (set (keys (get receipt "functionMap")))))
+    (let [function-id (first (get-in js [:mir :function-order]))
+          function-source (get-in js [:mir :functions function-id :source])
+          producer-id (:producer-subject-id function-source)]
+      (is (uc01/digest-string? producer-id))
+      (is (= producer-id (get-in receipt ["functionMap" "f0" "producerSubjectId"])))
+      (is (= producer-id (get-in js [:mir :source-map "f0" :producer-subject-id]))))
+    (is (uc01/digest-string? (get receipt "mirContentId")))
+    (is (uc01/digest-string? (get receipt "verificationId")))
+    (is (= #{"n0" "n1" "n2" "n3" "n4" "n5"}
+           (set (keys (get receipt "siteMap")))))
+    (is (= [] (get-in receipt ["siteMap" "n1" "supportingProducerSubjectIds"])))
+    (is (= #{"b0" "b1" "b2" "b3"}
+           (set (keys (get receipt "bindingMap")))))
+    (is (= 0 (:c11-products silicon)))
+    (is (= (uc01/sha256 (:bytes silicon)) (:package-id prepared)))
+    (is (:evidence-bound silicon))
+    (is (= :none (:authority silicon)))
+    (let [verified (application/verify-checked-core-js-specialization
+                    (:job prepared) (:mir js) receipt)]
+      (is (= :passed (:status verified)))
+      (is (= (get receipt "mirContentId") (:mir-content-id verified)))
+      (is (= (:receipt-id js) (:receipt-id verified))))
+    (is (= "U07-TARGET-REQUEST"
+           (:id (refusal #(application/specialize-checked-core-js
+                           (:job prepared) (assoc request :profile "hosted"))))))
+    (is (= "U07-TARGET-REQUEST"
+           (:id (refusal #(application/specialize-checked-core-js
+                           (:job prepared)
+                           (assoc request :target "silicon-i64"
+                                  :profile "silicon.inet-i64-uma64.0"))))))
+    (doseq [types [nil (list "Bool" "I64" "I64")
+                   ["Bool" "I64"] ["Bool" "I64" "I64" "I64"]]]
+      (is (= "U07-TARGET-REQUEST"
+             (:id (refusal #(application/specialize-checked-core-js
+                             (:job prepared) (assoc request :parameter-types types)))))))
+    (is (= "U07-RECEIPT-VERIFY"
+           (:id (refusal #(application/verify-checked-core-js-specialization
+                           (:job prepared) (assoc (:mir js) :execution-profile "other")
+                           receipt)))))
+    (is (= "U07-RECEIPT-VERIFY"
+           (:id (refusal #(application/verify-checked-core-js-specialization
+                           (:job prepared) (:mir js)
+                           (assoc receipt "target" "silicon-i64"))))))
+    (let [function-id (first (get-in js [:mir :function-order]))
+          reordered (update-in (:mir js) [:functions function-id :block-order]
+                               #(vec (reverse %)))
+          rehashed-receipt
+          (assoc receipt "mirContentId"
+                 (bootstrap/p15-s23-c6c10-canonical-digest selector reordered))
+          type-table (get-in js [:mir :type-table])
+          type-fact-id (first (keys type-table))
+          missing-type-row (update (:mir js) :type-table dissoc type-fact-id)
+          rehashed-missing-type-receipt
+          (assoc receipt "mirContentId"
+                 (bootstrap/p15-s23-c6c10-canonical-digest selector missing-type-row))
+          changed-profile (assoc (:mir js) :execution-profile "js.checked.other")
+          rehashed-profile-receipt
+          (assoc receipt "mirContentId"
+                 (bootstrap/p15-s23-c6c10-canonical-digest selector changed-profile))
+          retargeted (assoc (:mir js) :source-target :silicon-i64
+                            :target-request :silicon-i64)
+          rehashed-retargeted-receipt
+          (assoc receipt "mirContentId"
+                 (bootstrap/p15-s23-c6c10-canonical-digest selector retargeted))]
+      (is (uc01/digest-string? (get rehashed-receipt "mirContentId")))
+      (is (= "U07-RECEIPT-VERIFY"
+             (:id (refusal #(application/verify-checked-core-js-specialization
+                             (:job prepared) reordered rehashed-receipt)))))
+      (is (map? type-table))
+      (is (contains? type-table type-fact-id))
+      (is (uc01/digest-string? (get rehashed-missing-type-receipt "mirContentId")))
+      (is (= "U07-RECEIPT-VERIFY"
+             (:id (refusal #(application/verify-checked-core-js-specialization
+                             (:job prepared) missing-type-row
+                             rehashed-missing-type-receipt)))))
+      (is (= "U07-RECEIPT-VERIFY"
+             (:id (refusal #(application/verify-checked-core-js-specialization
+                             (:job prepared) changed-profile rehashed-profile-receipt)))))
+      (is (= "U07-RECEIPT-VERIFY"
+             (:id (refusal #(application/verify-checked-core-js-specialization
+                             (:job prepared) retargeted rehashed-retargeted-receipt)))))
+      (is (= "U07-RECEIPT-VERIFY"
+             (:id (refusal #(application/verify-checked-core-js-specialization
+                             (:job prepared) (:mir js)
+                             (assoc-in receipt ["c11Owner" "sourceContentHash"]
+                                       (str "sha256:" (apply str (repeat 64 "0")))))))))
+      (let [owner-var (ns-resolve 'uniform.compiler.application
+                                  'checked-core-target-c11-owner-binding)
+            current-owner @owner-var
+            stale-owner (fn [payload]
+                          (assoc (current-owner payload) :source-content-hash
+                                 (str "sha256:" (apply str (repeat 64 "1")))))
+            drift (with-redefs-fn {owner-var stale-owner}
+                    #(refusal (fn []
+                                (application/verify-checked-core-js-specialization
+                                 (:job prepared) (:mir js) receipt))))]
+        (is (= "U07-RECEIPT-VERIFY" (:id drift)))))))
+
+(deftest c11-adapter-preserves-nested-sites-and-unqualified-slash-binding
+  (let [text (str/replace (slurp selector :encoding "UTF-8")
+                          "(let [chosen (if flag left right)]\n    chosen)"
+                          "(let [/ (if flag (if false left right) right)]\n    /)")]
+    (with-source text
+      (fn [path]
+        (let [request {:module "convergence.scalar" :export "choose" :entry "e0"
+                       :target "js-ts" :profile "js.checked.0"
+                       :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+              prepared (application/prepare-checked-core-targets path)
+              result (application/specialize-checked-core-js (:job prepared) request)
+              receipt (:receipt result)
+              slash-binding (get-in receipt ["bindingMap" "b3"])
+              nested-site-ids (keys (get receipt "siteMap"))]
+          (is (= :passed (get-in result [:verification :status])))
+          (is (= "let" (get slash-binding "role")))
+          (is (<= 8 (count nested-site-ids)))
+          (is (every? #(uc01/digest-string? (get % "producerSubjectId"))
+                      (vals (get receipt "siteMap"))))
+          (is (= (:core-id prepared) (:core-id result))))))))
+
+(defn- assert-scalar-owners [binding js]
+  (let [receipt (get-in js [:receipt "c11Owner"])
+        functions (get-in binding [:plan :functions])
+        hash-of (fn [f] (bootstrap/p15-s23-c11-mir-digest (get functions f)))
+        function-hash (application-private 'checked-core-c11-function-hash)]
+    (doseq [[field selected transport]
+            [["builderSemanticHash" 'c11-build-scalar-functions-mir
+              'c11-build-target-independent-mir]
+             ["verifierSemanticHash" 'c11-verify-scalar-functions-mir
+              'verify-c11-mir-module]]]
+      (is (= (hash-of selected) (get receipt field)))
+      (is (not= (hash-of transport) (get receipt field)))
+      (doseq [invalid [(update-in binding [:plan :functions] dissoc selected)
+                       (assoc-in binding [:plan :functions selected :arity] 0)]]
+        (is (= "U07-C11-OWNER-IDENTITY"
+               (:id (refusal #(function-hash invalid selected)))))))))
+
+(defn- assert-capability-links [input mir]
+  (let [table (:capability-table mir)
+        function (get-in mir [:functions 'choose])
+        operations (mapcat :instructions (vals (:blocks function)))]
+    (is (seq operations))
+    (is (= (set (map #(str (:node-id %) ":capability-fact") (:core-nodes input)))
+           (set (keys table))))
+    (doseq [subject (cons function operations)]
+      (let [fact-id (get-in subject [:facts :capability-fact-id])
+            fact (get table fact-id)]
+        (is (string? fact-id))
+        (is (= fact-id (:fact-id fact)))
+        (is (= (get-in subject [:source :origin-id]) (:origin-id fact)))
+        (is (= [#{} #{}] [(:required fact) (:granted fact)]))))))
+
+(defn- assert-canonical-function-guards [invoke binding input mir]
+  (let [root [:core-nodes (dec (count (:core-nodes input)))]
+        attrs (conj root :attributes)]
+    (doseq [bad [(dissoc input :root-node-ids)
+                 (assoc input :root-node-ids [])
+                 (assoc input :root-node-ids ["n0"])
+                 (assoc input :root-node-ids ["f0" "f0"])
+                 (assoc input :exports [])
+                 (assoc input :exports ['other])
+                 (assoc input :entrypoint 'other)
+                 (assoc-in input [:source-core-input :module] 'other)
+                 (assoc-in input (conj attrs :name) 'other)
+                 (assoc-in input (conj attrs :exported?) false)
+                 (assoc-in input (conj attrs :parameter-node-ids) ["b0" "b2" "b1"])
+                 (assoc-in input (into root [:type :return]) :uniform/bool)
+                 (assoc-in input (conj root :operands) [])
+                 (assoc-in input [:core-nodes 1 :attributes :parameter-index] 2)
+                 (assoc-in input [:capability-facts "f0" :fact-id] "b0:capability-fact")]]
+      (doseq [report [(invoke binding 'c11-build-scalar-functions-mir [bad])
+                      (invoke binding 'c11-verify-scalar-functions-mir [bad mir])]]
+        (is (= :rejected (:status report)))
+        (is (= "C11-MODULE" (get-in report [:diagnostics 0 :rule])))))))
+
+(deftest silicon-first-forwarding-cross-job-receipts-and-c11-ingress-guards
+  (let [request {:module "convergence.scalar" :export "choose" :entry "e0"
+                 :target "js-ts" :profile "js.checked.0"
+                 :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+        nested-text (str/replace (slurp selector :encoding "UTF-8")
+                                 "(if flag left right)"
+                                 "(if flag (if false left right) right)")
+        first-job (application/prepare-checked-core-targets selector)
+        invoke-var (ns-resolve 'uniform.compiler.application
+                               'checked-core-target-c11-invoke)
+        current-invoke @invoke-var
+        calls (atom [])]
+    (doseq [bad-job [nil {} [] "not-a-job" :not-a-job (Object.)]]
+      (is (= "U07-JOB"
+             (:id (refusal #(application/forward-checked-core-silicon bad-job)))))
+      (is (= "U07-JOB"
+             (:id (refusal #(application/specialize-checked-core-js bad-job request))))))
+    (with-redefs-fn
+      {invoke-var (fn [binding function arguments]
+                    (swap! calls conj function)
+                    (current-invoke binding function arguments))}
+      (fn []
+        (let [silicon-first (application/forward-checked-core-silicon (:job first-job))]
+          (is (= [] @calls))
+          (is (= 0 (:c11-products silicon-first)))
+          (is (:evidence-bound silicon-first))
+          (is (= (:package-id first-job) (uc01/sha256 (:bytes silicon-first))))
+          (let [first-js (application/specialize-checked-core-js (:job first-job) request)
+                first-call-list @calls
+                first-mir (:mir first-js)
+                payload ((application-private 'checked-core-target-payload) (:job first-job))
+                input (checked-core-c11-input-for (:job first-job) request)
+                binding ((application-private 'checked-core-target-c11-owner-binding) payload)
+                invoke (application-private 'checked-core-target-c11-invoke)
+                bad-target (assoc input :source-target :silicon-i64)
+                bad-target-product
+                (invoke binding 'c11-build-scalar-functions-mir [bad-target])
+                if-index (first (keep-indexed #(when (= :if (:source-operation %2)) %1)
+                                             (:core-nodes input)))
+                unsupported-operations [:throw :cleanup :global :closure]
+                bad-carriers [nil false {} #{} '() "not-a-vector"]]
+            (is (= ['c11-build-scalar-functions-mir
+                    'c11-verify-scalar-functions-mir] first-call-list))
+            (assert-scalar-owners binding first-js)
+            (assert-capability-links input first-mir)
+            (assert-canonical-function-guards invoke binding input first-mir)
+            (is (:target-independent? first-mir)
+                "target-independent MIR operations do not authorize retargeting a sealed JS product")
+            (is (= :rejected (:status bad-target-product)))
+            (doseq [operation unsupported-operations]
+              (let [unsupported (update-in input [:core-nodes if-index]
+                                           assoc :source-operation operation)
+                    direct (invoke binding 'c11-scalar-core-problem [unsupported])
+                    product (invoke binding 'c11-build-scalar-functions-mir [unsupported])]
+                (is (= ["C11-MODULE" :canonical-scalar-operation-set] direct))
+                (is (= :rejected (:status product)))
+                (is (= "C11-MODULE" (get-in product [:diagnostics 0 :rule])))
+                (is (= :canonical-scalar-operation-set
+                       (get-in product [:diagnostics 0 :missing-fact])))))
+            (doseq [carrier bad-carriers]
+              (let [malformed (assoc input :core-nodes carrier)
+                    direct (invoke binding 'c11-scalar-core-problem [malformed])
+                    product (invoke binding 'c11-build-scalar-functions-mir [malformed])]
+                (is (= ["C11-MODULE" :canonical-core-node-carrier] direct))
+                (is (= :rejected (:status product)))
+                (is (= "C11-MODULE" (get-in product [:diagnostics 0 :rule])))))
+            (with-source nested-text
+              (fn [path]
+                (let [second-job (application/prepare-checked-core-targets path)
+                      before-forward @calls
+                      second-silicon (application/forward-checked-core-silicon (:job second-job))
+                      after-forward @calls
+                      second-js (application/specialize-checked-core-js (:job second-job) request)]
+                  (is (= before-forward after-forward))
+                  (is (= 2 (- (count @calls) (count after-forward))))
+                  (is (= ['c11-build-scalar-functions-mir
+                          'c11-verify-scalar-functions-mir]
+                         (subvec @calls (count after-forward))))
+                  (is (= 0 (:c11-products second-silicon)))
+                  (is (not= (:package-id first-job) (:package-id second-job)))
+                  (is (not= (get-in first-js [:receipt "mirContentId"])
+                            (get-in second-js [:receipt "mirContentId"])))
+                  (is (= :passed
+                         (:status (application/verify-checked-core-js-specialization
+                                   (:job first-job) (:mir first-js) (:receipt first-js)))))
+                  (is (= :passed
+                         (:status (application/verify-checked-core-js-specialization
+                                   (:job second-job) (:mir second-js) (:receipt second-js)))))
+                  (is (= "U07-RECEIPT-VERIFY"
+                         (:id (refusal #(application/verify-checked-core-js-specialization
+                                         (:job first-job) (:mir second-js)
+                                         (:receipt second-js))))))
+                  (is (= "U07-RECEIPT-VERIFY"
+                         (:id (refusal #(application/verify-checked-core-js-specialization
+                                         (:job second-job) (:mir first-js)
+                                         (:receipt first-js)))))))))))))))
+
+(deftest prepared-target-job-does-not-reread-application-source
+  (let [source-path (Files/createTempFile "scalar-export-detached-" ".uform"
+                                          (make-array FileAttribute 0))
+        request {:module "convergence.scalar" :export "choose" :entry "e0"
+                 :target "js-ts" :profile "js.checked.0"
+                 :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}]
+    (try
+      (spit (.toFile source-path) (slurp selector :encoding "UTF-8") :encoding "UTF-8")
+      (let [prepared (application/prepare-checked-core-targets (str source-path))
+            job (:job prepared)]
+        (is (true? (Files/deleteIfExists source-path)))
+        (let [forwarded (application/forward-checked-core-silicon job)
+              specialized (application/specialize-checked-core-js job request)
+              replay (application/verify-checked-core-js-specialization
+                      job (:mir specialized) (:receipt specialized))]
+          (is (:evidence-bound forwarded))
+          (is (= (:package-id prepared) (uc01/sha256 (:bytes forwarded))))
+          (is (= :passed (get-in specialized [:verification :status])))
+          (is (= :passed (:status replay)))
+          (is (= (:core-id prepared) (:core-id specialized)))))
+      (finally (Files/deleteIfExists source-path)))))
 
 (deftest source-authority-before-construction
   (let [text (slurp selector :encoding "UTF-8")]
