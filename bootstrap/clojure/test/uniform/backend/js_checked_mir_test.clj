@@ -10,7 +10,8 @@
             [uniform.backend.js-scalar :as printer]
             [uniform.bootstrap :as bootstrap]
             [uniform.bootstrap-free-leaf-test-runner :as json]
-            [uniform.compiler.application :as application])
+            [uniform.compiler.application :as application]
+            [uniform.compiler.uc01 :as uc01])
   (:import [java.nio.charset StandardCharsets]
            [java.nio.file Files Path StandardCopyOption]
            [java.nio.file.attribute FileAttribute]
@@ -748,3 +749,107 @@
             "Backend authority must capture the genuine constructor rather than a replaceable public Var")
         (let [[product authenticate!] @captured]
           (refuse! "expired-authority-callback" authenticate! product))))))
+
+(def ^:private selector-checks
+  (str "const choose = m.choose;\n"
+       "const max = 9223372036854775807n, min = -9223372036854775808n;\n"
+       "const values = [[true,min,max],[false,min,max],[true,9007199254740993n,-3n],\n"
+       "  [false,-3n,9007199254740993n],[true,5n,5n],[false,5n,5n]];\n"
+       "let touches = 0;\n"
+       "const hostile = new Proxy({}, {get(){++touches;throw Error('coercion');}});\n"
+       "const reject = args => {try {choose(...args);} catch (e) {return e;} throw Error('accepted');};\n"
+       "const errors = [[],[hostile,0n,0n,1],[hostile,0n,0n],[false,min-1n,0n],\n"
+       "  [true,1n,max+1n],[true,1n,null],[false,1,hostile],[true,1n,Object(2n)]].map(reject);\n"
+       "if (touches || errors.some(e => e.name !== 'UniformABIError')) throw Error('ABI');\n"
+       "console.log(JSON.stringify({values:values.map(xs=>{const n=choose(...xs);\n"
+       " if(typeof n!=='bigint') throw Error('carrier');return String(n);}),errors}));"))
+
+(deftest canonical-selector-has-one-live-checked-js-handoff
+  (with-source "selector.uform" (slurp "examples/checked-core/choose.uform" :encoding "UTF-8")
+    (fn [path directory]
+      (let [{:keys [job request-ids package-request-ids core-id package-id]}
+            (application/prepare-checked-core-targets path)
+            destination (.resolve directory "selector")
+            module (application/checked-core-to-js-module! job (options destination))
+            {:keys [manifest paths application target-eligibility]} module
+            commitments (:commitments manifest)
+            receipt (:receipt commitments)
+            source (:source manifest)
+            report (node-report path (:javascript paths) selector-checks)
+            errors (get report "errors")
+            origin {"path" "src/convergence/scalar.uform" "digest" (:content-hash source)}
+            c14 (target-owner-invoker path "language/compiler/src/uniform/compiler/c14_target_lowering_architecture.uform")
+            request (dissoc (options destination) :output-path)]
+        (is (= [:emitted 2 :core :js-ts "js.checked.0" :none]
+               ((juxt :status :schema-version :profile :source-target :execution-profile :authority) manifest)))
+        (is (= commitments (:commitments (:provenance module)) (:commitments application)))
+        (is (= (:receipt-id commitments) (uc01/identity "uniform.checked-core.js-c11-receipt" receipt)))
+        (is (= [core-id package-id (first request-ids) (first package-request-ids)]
+               (mapv receipt ["coreId" "packageDigest" "evidenceRequestId" "packageRequestId"])))
+        (is (= :pending (get-in application [:mir-module :verification-status])))
+        (is (= :passed (get-in application [:mir-verification :status])))
+        (is (= :accepted (:status target-eligibility)))
+        (is (= {:c14 :passed :b1 :passed :b6 :passed} (update-vals (:target-verification manifest) :status)))
+        (is (= ["-9223372036854775808" "9223372036854775807" "9007199254740993" "9007199254740993" "5" "5"]
+               (get report "values")))
+        (is (= [":arity" ":arity" ":type" ":range" ":range" ":type" ":type" ":type"]
+               (mapv #(get % "kind") errors)))
+        (is (= [0 4] (mapv #(get % "actualArity") (take 2 errors))))
+        (is (= [0 1 2 2 1 2] (mapv #(get % "argumentIndex") (drop 2 errors))))
+        (is (= ["object" "bigint" "bigint" "null" "number" "object"]
+               (mapv #(get % "actualType") (drop 2 errors))))
+        (doseq [e errors]
+          (is (= origin (get e "origin")))
+          (is (= (if (= ":arity" (get e "kind"))
+                   #{"name" "kind" "origin" "expectedArity" "actualArity"}
+                   #{"name" "kind" "origin" "argumentIndex" "expected" "actualType"})
+                 (set (keys e)))))
+        (doseq [file (vals paths)]
+          (is (not (str/includes? (slurp file :encoding "UTF-8") (str directory)))))
+        (let [mapping (json/read-strict-component-contract (slurp (:source-map paths) :encoding "UTF-8"))
+              origins (get-in mapping ["x_uniform" "generatedOrigins"])]
+          (is (= ["src/convergence/scalar.uform"] (get mapping "sources")))
+          (is (= (get origin "digest") (get-in mapping ["x_uniform" "sourceContentHash"])))
+          (is (some #(and (= 9 (get % "sourceLine")) (= 0 (get % "sourceColumn"))) origins))
+          (is (every? #(content-id? (get % "producerSubjectId")) origins)))
+        (doseq [[label candidate]
+                [[:other-target (assoc-in application [:commitments :receipt "target"] "silicon-i64")]
+                 [:silicon-receipt (assoc-in application [:commitments :receipt "packageRequestId"]
+                                             (second package-request-ids))]
+                 [:stale-core (assoc-in application [:checked-core :common-core-id] package-id)]
+                 [:stale-join (assoc-in application [:commitments :evidence-join-id] package-id)]
+                 [:abi-order (assoc-in application [:mir-module :functions 'choose :params] ["b0" "b2" "b1"])]
+                 [:relabeled (assoc-in application [:mir-module :profile] :hosted)]
+                 [:stale-owner (assoc-in application [:compiler-bindings :c11 :source-content-hash] package-id)]]]
+          (is (= :rejected (:status (c14 'c14-build-checked-js-lowering [candidate request]))) (name label)))
+        (is (= "U07-RECEIPT-VERIFY"
+               (:id (failure #(application/recheck-checked-core-js!
+                               job (assoc-in application [:commitments :receipt "evidenceRequestId"]
+                                             (second request-ids)))))))
+        (let [new-dir (.resolve directory "never")]
+          (is (= "U07-JOB" (:id (failure #(application/checked-core-to-js-module!
+                                              application (options new-dir))))))
+          (spit path "\n" :append true)
+          (is (some? (failure #(application/checked-core-to-js-module! job (options new-dir)))))
+          (is (not (.exists (.toFile new-dir)))))))))
+
+(deftest canonical-selector-map-uses-utf8-spans-and-utf16-positions
+  (let [program {:profile :core :source {:path "fixture.uform" :content-hash "fixture-hash"}}
+        text "ab\r\n\ud83c\udf09\u00e9x\rz"
+        mapping (fn [spans]
+                  (printer/source-map-source
+                   program text
+                   {:lines (mapv (fn [[start end]]
+                                   {:text "  op" :origin {:sourceSpan {:start start :end end}
+                                                          :producerSubjectId "producer"}})
+                                 spans)}))
+        source-map (json/read-strict-component-contract (mapping [[10 11] [0 2] [12 13] [8 10] [4 8]]))
+        positions [[2 3] [1 0] [3 0] [2 2] [2 0]]]
+    (is (= [text] (get source-map "sourcesContent")))
+    (is (= positions (mapv (juxt #(get % "sourceLine") #(get % "sourceColumn"))
+                            (get-in source-map ["x_uniform" "generatedOrigins"]))))
+    (is (= positions
+           (mapv (fn [[_ [segment]]] ((juxt :source-line :source-column) segment))
+                 (sort-by key (filter (comp seq val) (decoded-source-map (get source-map "mappings")))))))
+    (doseq [span [[5 8] [8 9] [0 14] [2 2] [13 12]]]
+      (is (= "B6-MANIFEST" (:id (failure #(mapping [span]))))))))

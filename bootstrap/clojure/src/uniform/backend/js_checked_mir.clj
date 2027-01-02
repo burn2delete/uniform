@@ -9,6 +9,7 @@
             [uniform.backend.js-scalar :as printer]
             [uniform.bootstrap :as bootstrap]
             [uniform.c2-pass-cache :as source-cache]
+            [uniform.compiler.application :as app]
             [uniform.reader.conditionals :as reader])
   (:import [java.nio ByteBuffer]
            [java.nio.charset CodingErrorAction StandardCharsets]
@@ -87,6 +88,41 @@
                                                          [name (select-keys function [:arity :params])]) functions))
                                          [builder verifier])
                        :seed-emitter (select-keys emitter-rule [:source-rule-hash :rule-record])})}))
+
+(defn check-owner-source!
+  "Development check for the current, registered C14/B1/B6 sources. Use
+   authenticated C2 records and the actual checked-JS plan builder. This
+   neither changes the default SH03 pin nor accepts a caller-supplied plan."
+  [path]
+  (let [[owner contract] (some (fn [[k v]]
+                                 (when (or (= path (:path v))
+                                           (= path (owner-path (:path v))))
+                                   [k v]))
+                               source-owners)]
+    (when-not (and contract (nil? (reader/destination-for path)))
+      (fail! "B1-INPUT" path :registered-checked-js-owner))
+    (let [before (snapshot! path)]
+      (when-not (= (owner-path (:path contract)) (:source-path before))
+        (fail! "B1-INPUT" path :selected-checked-js-owner))
+      (reader/with-receipts
+       (fn []
+         (let [c2 (bootstrap/compiler-c2-reader-file-artifact-current path)
+               text (bootstrap/c2-reader-artifact-source-text path c2)
+               records (bootstrap/c2-reader-artifact-top-level-records c2)
+               module (bootstrap/parse-module path (mapv :form records))
+               artifact (bootstrap/module-source-artifact-from-records path text records)
+               emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! path :jvm)
+               binding (compile-owner! path emitter owner contract)
+               metadata (:metadata binding)]
+           (when-not (and (nil? (:reader-selection c2))
+                          (= (:text before) text)
+                          (= :uniform-source (get-in module [:metadata :bootstrap :owner]))
+                          (= :uniform (get-in module [:metadata :bootstrap :source-language]))
+                          (= (:source-content-hash before) (:source-content-hash metadata)
+                             (get-in artifact [:module-artifact :source-hash])))
+             (fail! "B1-INPUT" path :checked-js-owner-records))
+           (identity! path before (snapshot! path) :stable-current-target-owner)
+           {:artifact artifact :metadata metadata}))))))
 
 (defn- recheck-owners! [source-path bindings]
   (doseq [[_ binding] bindings]
@@ -191,15 +227,29 @@
                (dissoc (snapshot! (:source-path expected)) :text)
                :stable-loaded-js-host-transport)))
 
-(let [authenticate-handoff! bootstrap/p15-s23-authenticate-current-source-mir-handoff!]
-(defn emit-verified-module!
-  "Internal backend handoff. The supplied closure must be the exact live
-   authenticator registered by the original source construction authority.
-   Arbitrary callbacks, accepted-looking products and expired contexts reject.
-   Public compiler callers use compile-source! with source and policy only."
-  [authenticate! application options]
-  (authenticate-handoff! authenticate! application)
-  (let [source-path (get-in application [:source :path])
+(defn- relative-owners [bindings]
+  (into (sorted-map)
+        (for [[owner {:keys [contract metadata]}] bindings]
+          [owner (-> metadata
+                     (assoc :source-path (:path contract))
+                     (update :seed-emitter dissoc :rule-record))])))
+
+(defn- relative-transports []
+  (into (sorted-map)
+        (for [[relative row] loaded-host-transports]
+          [relative (assoc row :source-path relative)])))
+
+;; Capture both authorities when the backend loads. A legacy callback can
+;; never stand in for a prepared job or select its own validation procedure.
+(let [authenticate-handoff! bootstrap/p15-s23-authenticate-current-source-mir-handoff!
+      prepare! app/checked-core-js-handoff
+      snapshot-inputs! app/recheck-checked-core-inputs!
+      verify! app/recheck-checked-core-js!]
+(defn- render-module! [authority legacy options]
+  (let [selector? (nil? legacy)
+        application (if selector? (prepare! authority)
+                        (do (authenticate-handoff! authority legacy) legacy))
+        source-path (get-in application [:source :path])
         request (emission-request! source-path options)
         _ (check-destination! source-path (get-in application [:reader-selection :descriptor]))
         reader-evidence (select-keys application [:reader-selection :portable-api])
@@ -210,7 +260,7 @@
             (fail! "C14-INPUT" source-path :fresh-output-path))
         _ (recheck-host-transports! source-path)
         observed-node (bootstrap/js-ts-backend-node-version! source-path)
-        source-text (check-source! application)
+        source-text (if selector? (:text (snapshot-inputs! authority)) (check-source! application))
         ;; This existing emitter selects the seed program that compiles the
         ;; current Uniform owners; its JVM host target is not artifact target.
         emitter (bootstrap/c-backend-stage2-plan-emitter-source-rule! source-path :jvm)
@@ -235,14 +285,19 @@
         artifact-records (into (sorted-map)
                               (for [[kind text] code]
                                 [kind (text-artifact (.getName (io/file (get paths kind))) text)]))
-        target-owners (into (sorted-map) (map (fn [[owner binding]] [owner (:metadata binding)]) bindings))
+        target-owners (if selector? (relative-owners bindings)
+                          (into (sorted-map) (map (fn [[owner binding]] [owner (:metadata binding)]) bindings)))
+        transports (if selector? (relative-transports) loaded-host-transports)
+        extension (when selector?
+                    {:schema-version 2 :execution-profile "js.checked.0" :authority :none
+                     :adapter "js.checked.0/esm-scalar.0" :commitments (:commitments application)})
         reports {:c14 (:verification c14) :b1 (:verification b1) :b6 (:verification b6)}
         provenance {:artifact :uniform/checked-js-module-provenance :schema-version 1
                     :source (:source application) :source-target (:source-target application)
                     :source-policy-receipt (:source-policy-receipt application)
                     :compiler-host (:compiler-host application)
                     :compiler-bindings (merge (:compiler-bindings application) target-owners)
-                    :host-transport-sources loaded-host-transports
+                    :host-transport-sources transports
                     :host-source-observation :captured-at-backend-load-and-rechecked-before-publication
                     :input (:input program) :target request
                     :requested-target (:target options) :canonical-target (:target request)
@@ -260,14 +315,14 @@
                                        :export-execution :not-performed
                                        :clean-checkout-acceptance :separate-development-evidence}
                     :nonclaims [:full-language :release :self-hosting :seed-retirement]}
-        provenance (merge provenance reader-evidence)
+        provenance (merge provenance reader-evidence extension)
         provenance-text (edn-source provenance)
         artifacts (assoc artifact-records :provenance (text-artifact "provenance.edn" provenance-text))
         manifest-base {:artifact :uniform/checked-js-module-manifest :schema-version 1 :status :emitted
                        :backend :uniform.backend/js-ts :source (:source application)
-                       :source-target (:source-target application) :profile :hosted :target request
+                       :source-target (:source-target application) :profile (:profile program) :target request
                        :input (:input program) :compiler-bindings (:compiler-bindings provenance)
-                       :host-transport-sources loaded-host-transports
+                       :host-transport-sources transports
                        :compiler-host (:compiler-host application)
                        :abi (:abi program) :runtime (:runtime program) :numeric (:numeric program)
                        :error-contract (:error-contract program)
@@ -281,13 +336,15 @@
                                           :export-execution :not-performed
                                           :clean-checkout-acceptance :separate-development-evidence}
                        :nonclaims [:full-language :release :self-hosting :seed-retirement]}
-        manifest-base (merge manifest-base reader-evidence)
+        manifest-base (merge manifest-base reader-evidence extension)
         manifest (assoc manifest-base :artifact-id
                         (bootstrap/p15-s23-c11-mir-digest manifest-base))
         contents (assoc code :provenance provenance-text :manifest (edn-source manifest))]
     ;; No files have been published. Check source/Core/MIR/owners again after
     ;; compilation and formatting and immediately before the atomic operation.
-    (authenticate-handoff! authenticate! application)
+    (if selector?
+      (verify! authority application)
+      (authenticate-handoff! authority application))
     (recheck-owners! source-path bindings)
     (recheck-host-transports! source-path)
     (bootstrap/js-ts-backend-stage-files! output paths contents source-path)
@@ -296,6 +353,44 @@
      :target-eligibility (:product c14) :backend-input (:product b1) :program program
      :verification reports :runtime-observation {:node-version observed-node}
      :artifact-inventory (assoc artifacts :manifest (text-artifact "manifest.edn" (:manifest contents)))})))
+
+(defn emit-verified-module!
+  "Internal backend handoff. The supplied closure must be the exact live
+   authenticator registered by the original source construction authority.
+   Arbitrary callbacks, accepted-looking products and expired contexts reject.
+   Public compiler callers use compile-source! with source and policy only."
+  [authenticate! application options]
+  (when (nil? application)
+    (fail! "B1-INPUT" "<application>" :expected-live-application))
+  (render-module! authenticate! application options))
+
+(defn compile-checked-core!
+  "Compile the canonical JS request. Never accept a caller's product map."
+  [job options]
+  (render-module! job nil options))
+
+(defn recheck-checked-module!
+  "Recheck the exact same authorities after staging a joint build. Paths
+   for the compiler owners are selected locally, never read from a bundle."
+  [job product]
+  (let [application (:application product)
+        manifest (:manifest product)
+        source (get-in application [:source :path])]
+    (app/recheck-checked-core-js! job application)
+    (recheck-host-transports! source)
+    (identity! source (relative-transports) (:host-transport-sources manifest) :loaded-js-transports)
+    (doseq [[owner {:keys [path]}] source-owners]
+      (let [snapshot (snapshot! (owner-path path))]
+        (identity! source
+                   {:source-path path :source-content-hash (:source-content-hash snapshot)
+                    :source-byte-count (:source-byte-count snapshot)}
+                   (select-keys (get-in manifest [:compiler-bindings owner])
+                                [:source-path :source-content-hash :source-byte-count])
+                   :stable-staged-js-owner)))
+    (identity! source (:commitments application) (:commitments manifest) :checked-js-commitments)
+    (identity! source (:artifact-id manifest)
+               (bootstrap/p15-s23-c11-mir-digest (dissoc manifest :artifact-id))
+               :sealed-staged-js-manifest)))
 
 (defn- compile-source*
   [source-path policy options discover-policy?]

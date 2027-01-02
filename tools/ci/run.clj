@@ -82,6 +82,8 @@
     "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00716-p15-s23-c6c10-normalize-deferred-ratios-in-plan.clj"
     "bootstrap/clojure/src/uniform/bootstrap_impl/components/bootstrap-p15/00744a-selector-checked-core-export.clj"
     "bootstrap/clojure/src/uniform/compiler/application.clj"
+    "bootstrap/clojure/src/uniform/compiler/checked_targets.clj"
+    "bootstrap/clojure/src/uniform/compiler/silicon_target.clj"
     "bootstrap/clojure/src/uniform/compiler/checked_core_binding_report.clj"
     "bootstrap/clojure/src/uniform/compiler/checked_core_export.clj"
     "bootstrap/clojure/src/uniform/compiler/checked_core_identity.clj"
@@ -89,6 +91,7 @@
     "bootstrap/clojure/src/uniform/compiler/selector_evidence.clj"
     "bootstrap/clojure/src/uniform/compiler/uc01.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj"
+    "bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_binding_report_test.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_export_test.clj"
     "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
@@ -511,6 +514,7 @@
                (= :full (:kind selection))
                (checked-reader-required? selection)
                (b6-source-change? selection)
+               (some selector-export-paths (selection-paths selection))
                (some b6-guard-test-paths (selection-paths selection)))))
 
 (defn- public-js-smoke-required? [selection]
@@ -1414,6 +1418,14 @@
                         (command "2g" "-M:dev-test"
                                  "--namespace" "uniform.backend.js-checked-mir-test"
                                  "--namespace" "uniform.backend.js-checked-guard-test"
+                                 "--namespace" "uniform.compiler.checked-targets-test"
+                                 "--exact" "uniform.backend.js-checked-mir-test/canonical-selector-has-one-live-checked-js-handoff"
+                                 "--exact" "uniform.backend.js-checked-mir-test/canonical-selector-map-uses-utf8-spans-and-utf16-positions"
+                                 "--exact" "uniform.compiler.checked-targets-test/checked-target-grammar-is-closed-and-separate"
+                                 "--exact" "uniform.compiler.checked-targets-test/checked-target-refusals-before-compilation"
+                                 "--exact" "uniform.compiler.checked-targets-test/target-artifact-uc01-carriers"
+                                 "--exact" "uniform.compiler.checked-targets-test/checked-target-publication-is-atomic-on-late-refusal"
+                                 "--exact" "uniform.compiler.checked-targets-test/silicon-images-require-the-selected-request-calendar-and-fresh-replay"
                                  "--exact" "scalar-module-target-execution"
                                  "--exact" "scalar-module-composed-and-shadowed-call"
                                  "--exact" "scalar-module-discovery-and-explicit-policy-ordering"

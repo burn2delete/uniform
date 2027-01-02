@@ -4398,16 +4398,23 @@
 (defn c14-js-scalar? [type]
   (contains? #{:uniform/i64 :uniform/bool} type))
 
-(defn c14-js-source? [source]
-  (c14-js-all? [(map? source) (map? (get source :span))
-                (string? (get source :origin-id))
-                (vector? (get source :generated-origin))]))
+(defn c14-js-source? [mir source]
+  (let [span (get source :span)]
+    (c14-js-all?
+     [(map? source) (map? span) (string? (get source :origin-id))
+      (if (= :core (get mir :profile))
+        (c14-js-all?
+         [(= "s0" (get source :source-id) (get span :source-id))
+          (integer? (get span :start)) (integer? (get span :end))
+          (c14-sha256-id? (get source :producer-subject-id))
+          (vector? (get source :supporting-producer-subject-ids))])
+        (vector? (get source :generated-origin)))])))
 
 (defn c14-js-rejection [application rule missing subject]
   (let [source (get subject :source) path (get (get application :source) :path)]
     {:artifact :uniform/c14-checked-js-lowering :schema-version 1 :status :rejected
      :diagnostics [{:diagnostic-id rule :rule rule :severity :error :stage :target-lowering
-                    :backend :uniform.backend/js-ts :profile :hosted :target :js-ts
+                    :backend :uniform.backend/js-ts :profile (get (get application :mir-module) :profile) :target :js-ts
                     :input-artifact (get application :artifact-id)
                     :operation-id (get subject :op-id) :function-id (get subject :fn-id)
                     :source-span (assoc (get source :span) :file path :source path)
@@ -4424,35 +4431,98 @@
     (c14-sha256-id? (get owner :builder-semantic-hash))
     (c14-sha256-id? (get owner :verifier-semantic-hash))]))
 
+(defn js-selector-input-valid? [application core mir]
+  (let [admission (get application :source-policy-receipt) policy (get admission :policy)
+        source (get application :source) report (get application :core-verification)
+        commitments (get application :commitments) request (get commitments :request)
+        receipt (get commitments :receipt) id (get core :artifact-id)
+        owners (get application :compiler-bindings) c11 (get owners :c11)
+        function (get (get mir :functions) (first (get mir :function-order)))]
+    (c14-js-all?
+     [(= [:uniform/checked-core-js-application :none :uniform/canonical-checked-core-c11-ingress-v1
+          :validated :none :scalar-select.0]
+         [(get application :artifact) (get application :authority) (get core :kind)
+          (get core :status) (get core :authority) (get (get core :scope) :family)])
+      (= [:uniform/source-target-admission :admitted :js-ts :core :safe :scalar-select.0]
+         [(get admission :artifact) (get admission :status) (get (get admission :request) :target)
+          (get policy :profile) (get policy :safety) (get policy :fragment)])
+      (= (assoc (get admission :source) :path (get policy :source-path)) source)
+      (= [:js-ts :silicon-i64] (get policy :declared-targets) (get (get core :scope) :source-targets))
+      (= #{} (get policy :capabilities) (get policy :effects)
+         (get function :latent-effects) (get function :throws))
+      (= :core (get core :profile) (get mir :profile))
+      (= :js-ts (get core :source-target))
+      (= "js-ts" (get core :target-request) (get receipt "target"))
+      (= "js.checked.0" (get core :execution-profile) (get mir :execution-profile) (get receipt "profile"))
+      (= {:module "convergence.scalar" :export "choose" :entry "e0" :target "js-ts"
+          :profile "js.checked.0" :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+         (get core :canonical-request))
+      (= "convergence.scalar" (str (get mir :module-id)) (get receipt "moduleId"))
+      (= (get mir :exports) (get mir :function-order))
+      (= 1 (count (get mir :exports))) (= "choose" (str (get function :name)))
+      (= ["b0" "b1" "b2"] (get function :params))
+      (= [:uniform/bool :uniform/i64 :uniform/i64] (get function :param-types))
+      (= :uniform/i64 (get function :returns))
+      (= {} (get mir :runtime-check-table) (get mir :capability-proof-table))
+      (= [:fresh-template-replay :exact-digest-request-replay :bounded-pure-c6-c10-scope]
+         (get report :checks))
+      (= (get owners :producer) (get report :owner-hashes))
+      (= (get owners :builder) (get report :builder-pins))
+      (= :development-current (get c11 :source-mode))
+      (= {"sourceContentHash" (get c11 :source-content-hash)
+          "builderSemanticHash" (get c11 :builder-semantic-hash)
+          "verifierSemanticHash" (get c11 :verifier-semantic-hash)} (get receipt "c11Owner"))
+      (= ["uniform.compiler.checked-core-js-c11-receipt" "1" "verified" "none"]
+         [(get receipt "kind") (get receipt "schemaVersion") (get receipt "status") (get receipt "authority")])
+      (c14-sha256-id? (get commitments :receipt-id)) (c14-sha256-id? (get commitments :plan-id))
+      (= id (get core :common-core-id) (get receipt "coreId"))
+      (= (get commitments :package-id) (get receipt "packageDigest"))
+      (= (get commitments :source-id) (get receipt "sourceId"))
+      (= (get core :provenance-binding-id) (get receipt "provenanceId"))
+      (= (get commitments :evidence-join-id) (get core :evidence-join-id) (get receipt "evidenceJoinId"))
+      (= (get core :common-evidence-id) (get core :canonical-evidence-id) (get receipt "evidenceId"))
+      (= (get core :package-request-id) (get receipt "packageRequestId"))
+      (= (get core :evidence-request-id) (get receipt "evidenceRequestId"))
+      (= {:core-id id :evidence-id (get core :common-evidence-id)
+          :package-request-id (get core :package-request-id) :evidence-request-id (get core :evidence-request-id)
+          :requested-target :js-ts :source-target :js-ts :profile :core
+          :execution-profile "js.checked.0" :authority :none}
+         request (get core :target-request-metadata) (get mir :target-request-metadata))])))
+
 (defn c14-js-input-valid? [application]
   (let [core (get application :checked-core) mir (get application :mir-module)
         core-report (get application :core-verification) report (get application :mir-verification)
         source (get application :source) policy (get (get application :source-policy-receipt) :policy)
         bindings (get application :compiler-bindings)]
     (c14-js-all?
-     [(= [:uniform/compiler-application 1 :accepted :js-ts]
-         [(get application :artifact) (get application :schema-version)
-          (get application :status) (get application :source-target)])
+     [(= [1 :accepted :js-ts]
+         [(get application :schema-version) (get application :status) (get application :source-target)])
       (c14-sha256-id? (get application :artifact-id))
       (c14-sha256-id? (get source :content-hash)) (string? (get source :path))
-      (= (get source :content-hash) (get core :source-content-hash))
-      (= [:hosted :js-ts :safe #{}]
-         [(get policy :profile) (get policy :target) (get policy :safety) (get policy :capabilities)])
-      (contains? #{#{} #{:error/raise}} (get policy :effects))
-      (= [:compositional-scalar-functions-v1 :hosted :js-ts]
-         [(get (get core :scope) :family) (get core :profile) (get core :source-target)])
-      (= [:uniform/mir-module :hosted :js-ts :js-ts :pending true]
+      (if (= :core (get mir :profile))
+        (js-selector-input-valid? application core mir)
+        (c14-js-all?
+         [(= :uniform/compiler-application (get application :artifact))
+          (= (get source :content-hash) (get core :source-content-hash))
+          (= [:hosted :js-ts :safe #{}]
+             [(get policy :profile) (get policy :target) (get policy :safety) (get policy :capabilities)])
+          (contains? #{#{} #{:error/raise}} (get policy :effects))
+          (= [:compositional-scalar-functions-v1 :hosted :js-ts]
+             [(get (get core :scope) :family) (get core :profile) (get core :source-target)])
+          (= (get core :artifact-id) (get core-report :checked-core-artifact-id))
+          (c14-sha256-id? (get core-report :digest-graph-proof-id))
+          (c14-js-owner? (get bindings :c6-c10)) (c14-js-owner? (get bindings :c11))]))
+      (= [:uniform/mir-module (get core :profile) :js-ts :js-ts :pending true]
          [(get mir :artifact) (get mir :profile) (get mir :source-target)
           (get mir :target-request) (get mir :verification-status) (get mir :target-independent?)])
       (= (get core :artifact-id) (get mir :source-core)
-         (get core-report :checked-core-artifact-id) (get report :checked-core-artifact-id)
+         (get report :checked-core-artifact-id)
          (get (get mir :provenance) :checked-core-artifact-id))
       (= (get core :mapping-id) (get (get mir :provenance) :checked-core-mapping-id))
       (= (get core :provenance-binding-id)
          (get (get mir :provenance) :checked-core-provenance-binding-id))
       (= (get (get core :source-core-input) :module) (get mir :module-id) (get report :mir-module-id))
       (= :passed (get core-report :status)) (= :uniform-source (get core-report :semantic-authority))
-      (c14-sha256-id? (get core-report :digest-graph-proof-id))
       (= [:uniform/c11-scalar-functions-report 1 :compositional-scalar-functions :verification :passed []]
          [(get report :artifact) (get report :schema-version) (get report :scope)
           (get report :phase) (get report :status) (get report :diagnostics)])
@@ -4467,7 +4537,6 @@
       (map? (get mir :runtime-check-table)) (map? (get mir :capability-proof-table))
       (map? (get (get mir :proof-certificate-table) :safety-proofs))
       (map? (get mir :source-map)) (map? (get mir :effect-order-graph))
-      (c14-js-owner? (get bindings :c6-c10)) (c14-js-owner? (get bindings :c11))
       (= {:implementation :clojure-stage0-seed :target :jvm :self-hosted? false}
          (get application :compiler-host))])))
 
@@ -4482,10 +4551,16 @@
               profile (get (get mir :profile-target-table) (get facts :profile-target-fact-id))
               safety (get (get mir :safety-table) (get facts :safety-outcome-id))]
           (if (c14-js-all?
-               [(= [:hosted :js-ts :js-ts]
+               [(= [(get mir :profile) :js-ts :js-ts]
                    [(get profile :profile) (get profile :source-target) (get profile :target-request)])
-                (= [:hosted :js-ts] [(get safety :profile) (get safety :target)])
-                (contains? #{:proven-safe :runtime-checked} (get safety :outcome))])
+                (= [(get mir :profile) :js-ts] [(get safety :profile) (get safety :target)])
+                (if (= :core (get mir :profile))
+                  (c14-js-all?
+                   [(= :proven-safe (get safety :outcome))
+                    (= (get safety :proof-id) proof)
+                    (= (get (get mir :target-request-metadata) :evidence-id)
+                       (get safety :evidence-id) (get (get profile :profile-fact) :evidence-id))])
+                  (contains? #{:proven-safe :runtime-checked} (get safety :outcome)))])
             (if (= :not-applicable proof) true
               (contains? (get (get mir :proof-certificate-table) :safety-proofs) proof)) false))
         (let [row (first remaining) table (get mir (get row 0)) id (get facts (get row 1))]
@@ -4499,7 +4574,11 @@
     (if (contains? #{:constant :local :local-binding :sequence :lexical-scope
                     :truthiness :conditional-join :call :runtime-check :integer-add} opcode)
       (if (c14-js-all? [(c14-js-facts-valid? mir operation)
-                        (c14-js-source? (get operation :source))
+                        (if (= :core (get mir :profile))
+                          (c14-js-all? [(= #{} (get operation :effects))
+                                        (contains? #{:constant :local :local-binding :lexical-scope
+                                                     :conditional-join} opcode)]) true)
+                        (c14-js-source? mir (get operation :source))
                         (= (get operation :source) (get (get mir :source-map) (get operation :op-id)))
                         (= #{} (get operation :capabilities))
                         (contains? #{#{} #{:error/raise}} (get operation :effects))])
@@ -4568,7 +4647,7 @@
     (if (c14-js-all? [(vector? (get function :params)) (vector? parameters)
                       (= (count (get function :params)) (count parameters)) valid-parameters
                       (c14-js-scalar? (get function :returns))
-                      (c14-js-source? (get function :source))
+                      (c14-js-source? mir (get function :source))
                       (c14-js-facts-valid? mir function)
                       (= (set (keys (get function :blocks))) (set (get function :block-order)))
                       (= (count (get function :blocks)) (count (get function :block-order)))
@@ -4621,9 +4700,11 @@
                         :capabilities #{} :source (get function :source)})))))})
 
 (defn c14-js-runtime [application]
-  {:artifact :uniform/managed-runtime :family :managed :profile :hosted :target :js-ts
+  {:artifact :uniform/managed-runtime :family :managed :profile (get (get application :mir-module) :profile) :target :js-ts
    :host {:kind :node :version-major 20 :ecmascript :es2022 :module-format :esm}
-   :services {:generated #{:export-argument-validation :checked-i64-add :typed-error-translation}
+   :services {:generated (if (= :core (get (get application :mir-module) :profile))
+                           #{:export-argument-validation :result-validation :typed-error-translation}
+                           #{:export-argument-validation :checked-i64-add :typed-error-translation})
               :linked #{} :delegated #{:managed-allocation :gc :primitive-bigint :host-exceptions}
               :external #{}
               :forbidden #{:filesystem :network :process :environment :clock :random
@@ -4665,7 +4746,7 @@
       (let [mir (get application :mir-module) problem (c14-js-functions-problem mir)]
         (if (= nil problem)
           {:artifact :uniform/c14-checked-js-lowering :schema-version 1 :status :accepted
-           :backend :uniform.backend/js-ts :profile :hosted :source-target :js-ts :target target-request
+           :backend :uniform.backend/js-ts :profile (get mir :profile) :source-target :js-ts :target target-request
            :input {:application-id (get application :artifact-id)
                    :checked-core-id (get (get application :checked-core) :artifact-id)
                    :mir-module-id (get mir :module-id)}
@@ -4674,7 +4755,7 @@
            :numeric {:mode :checked :representation :bigint :width 64 :signed true
                      :minimum "-9223372036854775808" :maximum "9223372036854775807"
                      :overflow :raise-error-numeric :number-mixing :rejected
-                     :check-elision :forbidden :operation :add}
+                     :check-elision :forbidden :operation (if (= :core (get mir :profile)) :none :add)}
            :evidence (c14-js-evidence application)
            :eligibility {:status :passed :backend :uniform.backend/js-ts :fallbacks []
                          :checks [:fresh-constructed-source-application :actual-javascript-source-target

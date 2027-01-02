@@ -121,22 +121,60 @@
                     :unsupported-option option
                     :expected-forms expected-forms})))))))
 
+(defn checked-targets? [args]
+  (and (= "compile" (first args))
+       (or (= ["compile" "--help"] (vec args))
+           (some (fn [[option argument]]
+                   (or (= "--calendar" option)
+                       (and (= "--lowering" option) (= "checked-core" argument))))
+                 (partition-all 2 (drop 2 args))))))
+
+(defn checked-shape!
+  "A separate, closed grammar. Repeated targets remain invalid everywhere
+   except an explicitly selected two-target Checked Core construction."
+  [args fail!]
+  (let [[_ path & flags] args
+        options (partition-all 2 flags)
+        values (fn [names] (mapv second (filter #(contains? names (first %)) options)))
+        targets (mapv #(case % ("js" "js-ts") :js-ts "silicon-i64" :silicon-i64 nil)
+                      (values #{"--target"}))
+        unique (set targets)
+        calendars (values #{"--calendar"})
+        outputs (values #{"-o" "--output"})
+        lowering (values #{"--lowering"})
+        legal (if (contains? unique :silicon-i64)
+                (and (contains? #{["scheduled"] ["fixed"]} calendars)
+                     (contains? #{[] ["checked-core"]} lowering))
+                (and (empty? calendars) (= ["checked-core"] lowering)))]
+    (when-not (and (string? path) (not (str/blank? path)) (not (str/starts-with? path "-"))
+                   (every? (fn [[option arg]]
+                             (and (#{"--target" "--calendar" "--lowering" "-o" "--output"} option)
+                                  (string? arg) (not (str/blank? arg)) (not (str/starts-with? arg "-"))))
+                           options)
+                   (= 1 (count outputs)) (output-path-allowed? (first outputs))
+                   legal (seq targets) (not (contains? unique nil)) (= (count targets) (count unique)))
+      (fail! {:source (or path "bin/uniform") :command args
+              :missing-fields [:explicit-checked-targets-and-calendar]}))
+    {:source-path path :targets (filterv unique [:js-ts :silicon-i64])
+     :calendar (first calendars) :output-path (first outputs)}))
+
 (defn validate!
   "Validate the structural compile command without loading the bootstrap."
   [args]
-  (parse-shape!
-   args
-   (fn [facts]
-     (let [message "compile executable output usage is invalid"]
-       (throw
-        (ex-info message
-                 (merge {:id "P18T04002"
-                         :message message
-                         :bootstrap-stage :stage0
-                         :source-span {:source (or (:source facts)
-                                                   "bin/uniform")}
-                         :phase "P18-T04"
-                         :diagnostic-family
-                         :p18-t04-executable-command-contract}
-                        facts))))))
+  (when-not (= ["compile" "--help"] (vec args))
+    ((if (checked-targets? args) checked-shape! parse-shape!)
+     args
+     (fn [facts]
+       (let [message "compile executable output usage is invalid"]
+         (throw
+          (ex-info message
+                   (merge {:id "P18T04002"
+                           :message message
+                           :bootstrap-stage :stage0
+                           :source-span {:source (or (:source facts)
+                                                     "bin/uniform")}
+                           :phase "P18-T04"
+                           :diagnostic-family
+                           :p18-t04-executable-command-contract}
+                          facts)))))))
   true)

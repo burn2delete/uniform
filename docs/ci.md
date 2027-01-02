@@ -58,10 +58,13 @@ Changes spanning multiple known stages select the union of those downstream
 closures. This is an execution selection only; it does not change ownership or
 the portable leaf catalog. The C7 Uniform type-checker source selects the
 checked-Core stage with the current-source SH08 consumer tests. The B6
-JavaScript backend source selects the checked-Core stage with its Uniform
-source check and the checked JavaScript owner execution. The owner test also
-runs for full, unknown, and push CI selections, but is omitted for unrelated
-stage-selected changes. Edits to the B6 guard test or its lightweight seed
+JavaScript backend source selects the checked-Core stage with the
+[current Uniform owner check](compiler-checked-js-modules.md#check-the-current-js-owners)
+and checked JavaScript execution. The B6 source test checks both the module
+and the production plan against the expected bytes. It also checks the
+ordinary public command independently, including the precise SH03 refusal
+on reader length drift. The owner tests also run for selector-export inputs
+and full, unknown and push selections. Unrelated stage selections omit them. Edits to the B6 guard test or its lightweight seed
 select the same owner child, which exercises guard identity through both the
 lightweight and full seeds. Only the C7 and B6 sources have a stage-owned
 exception to full leaf fallback. Other paths outside reviewed leaf closures
@@ -104,6 +107,17 @@ runs. Pull requests use a 355-minute envelope when Stage2 tests are required
 or selector outputs are unavailable or invalid. This covers seven sequential
 watchdogs and the full Bootstrap controls within the hosted job time limit.
 [GitHub Actions limits](https://docs.github.com/en/actions/reference/limits#existing-system-limits).
+
+The [target dispatch tests](../bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj)
+run in the checked JS owner process alongside the existing guard tests and
+the two JS selector regressions. Both target calendars use a synthetic
+transport. The export process keeps the original five complete namespaces.
+This distribution keeps the two independent 900-second watchdogs. In
+[the first PR run](https://github.com/burn2delete/uniform/actions/runs/53279091920)
+the exporter was still running its first namespace at the deadline.
+The two extra publication and image tests alone took about 171 seconds
+there. The JS owner process finished in about 245 seconds. These are
+diagnostic observations on one hosted runner.
 
 Every full selection runs the three reader build suites, including full
 runs triggered by changes to CI itself. A narrower selection runs them for

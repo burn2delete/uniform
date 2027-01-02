@@ -545,7 +545,7 @@
   (let [path (get (get application :source) :path) source (get subject :source)]
     {:artifact :uniform/b6-checked-js-program :schema-version 1 :status :rejected
      :diagnostics [{:diagnostic-id rule :rule rule :severity :error :stage :javascript-lowering
-                    :backend :uniform.backend/js-ts :profile :hosted :target :js-ts
+                    :backend :uniform.backend/js-ts :profile (get (get application :mir-module) :profile) :target :js-ts
                     :runtime :node20 :module-format :esm :input-artifact (get application :artifact-id)
                     :operation-id (get subject :op-id)
                     :source-span (assoc (get source :span) :file path :source path)
@@ -626,7 +626,10 @@
      :exported? (get function :exported?) :export-name (str name)
      :visibility (get function :visibility) :arity (count params)
      :source (get function :source)
-     :error-source (b6-js-origin application (get function :source) id id)
+     :error-source (if (= :core (get mir :profile))
+                     {:path (get (get application :source) :path)
+                      :digest (get (get application :source) :content-hash)}
+                     (b6-js-origin application (get function :source) id id))
      :parameters
      (loop [index 0 result []]
        (if (= index (count params)) result
@@ -666,6 +669,16 @@
    :boundary-effect :error/raise :numeric-effect :error/raise
    :host-provider "Error"})
 
+(defn js-selector-error-contract []
+  {:representation :ecmascript-error-instance :fields :enumerable-own-properties
+   :abi {:name "UniformABIError" :kinds [":arity" ":type" ":range"]
+         :arity-fields [:name :kind :expectedArity :actualArity :origin]
+         :argument-fields [:name :kind :argumentIndex :expected :actualType :origin]
+         :origin-fields [:path :digest]
+         :order [:arity :arg0-type :arg1-type :arg1-range :arg2-type :arg2-range]}
+   :result {:name "UniformTargetError" :carrier :bigint :range :signed-i64}
+   :boundary-effect :error/raise :numeric-effect :none})
+
 (defn b6-js-program-problem [functions]
   (loop [remaining functions]
     (if (= 0 (count remaining)) nil
@@ -686,6 +699,17 @@
                :mir-module-id (get mir :module-id)}]
     (if (b6-js-all?
          [(= :accepted (get application :status))
+          (= (get mir :profile) (get lowering :profile) (get packet :profile))
+          (if (= :core (get mir :profile))
+            (b6-js-all?
+             [(= :uniform/checked-core-js-application (get application :artifact))
+              (= "js.checked.0" (get mir :execution-profile))
+              (= :none (get (get packet :numeric) :operation))
+              (= 1 (count (get mir :function-order)))
+              (= ["b0" "b1" "b2"] (get (get (get mir :functions) (first (get mir :function-order))) :params))
+              (= [:uniform/bool :uniform/i64 :uniform/i64]
+                 (get (first (get (get packet :abi) :exports)) :parameters))])
+            (= :hosted (get mir :profile)))
           (= :uniform/c14-checked-js-lowering (get lowering :artifact))
           (= :accepted (get lowering :status))
           (= :uniform/b1-checked-js-input (get packet :artifact))
@@ -708,11 +732,12 @@
         (if (= nil problem)
           {:artifact :uniform/b6-checked-js-program :schema-version 1 :status :accepted
            :backend :uniform.backend/js-ts :target (get lowering :target) :input input
-           :profile :hosted :source-target :js-ts :source (get application :source)
+           :profile (get mir :profile) :source-target :js-ts :source (get application :source)
            :abi (get packet :abi) :runtime (get packet :runtime) :numeric (get packet :numeric)
-           :error-contract (b6-js-error-contract) :functions functions :exports (get mir :exports)
+           :error-contract (if (= :core (get mir :profile)) (js-selector-error-contract) (b6-js-error-contract))
+           :functions functions :exports (get mir :exports)
            :control-lowering :static-acyclic-basic-block-functions
-           :guard-lowering :original-check-token-backed-checked-sum
+           :guard-lowering (if (= :core (get mir :profile)) :no-source-arithmetic :original-check-token-backed-checked-sum)
            :source-map (get mir :source-map) :evidence (get packet :evidence)
            :provenance {:source (get application :source) :input input
                         :source-policy-receipt (get application :source-policy-receipt)

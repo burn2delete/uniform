@@ -254,6 +254,24 @@
      :same-source-at-canonical-path)
     source))
 
+(defn recheck-selector-inputs!
+  "Recheck the physical source and compiler inputs for a prepared job. The
+   file identity stays private. No second reader or C6 construction runs."
+  [requested candidate]
+  (let [source (selector-source-snapshot requested)
+        producer (:producer candidate)
+        owners (p15-s23-c6c10-application-owner-sources)
+        owner (selector-owner-snapshot owners)
+        verification (:verification producer)]
+    (selector-evidence/check!
+     (and (= (select-keys producer [:physical :physical-id])
+             (checked-core-identity/physical-receipt source (:package candidate)))
+          (= (:owner-hashes verification)
+             (into {} (map (fn [[id row]] [(name id) (:source-content-hash row)])) owners))
+          (= (:content-hash owner) (get-in verification [:builder-pins "source"])))
+     :stable-selector-publication-inputs)
+    source))
+
 (defn export-selector-checked-core
   "The input is a source path only. Return UC01 bytes and a private replay
    receipt. The host cannot submit a plan, binding, report or target policy."

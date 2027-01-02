@@ -5,6 +5,7 @@
             [uniform.cli.commands.compiler :as compiler-commands]
             [uniform.cli.commands.platform :as platform-commands]
             [uniform.cli.compile-command :as compile-command]
+            [uniform.cli.compile-request :as compile-request]
             [uniform.cli.destination :as destination]
             [uniform.stage0-output :as stage0-output]))
 
@@ -119,4 +120,25 @@
 (defn dispatch!
   "Dispatches arguments. Returns false only when the command is unknown."
   [resolve-operation arguments]
-  (destination/with-options! arguments #(dispatch-command! resolve-operation %)))
+  ;; The selector family has one source policy and two separately verified
+  ;; projections. Never manufacture a singleton destination from the first
+  ;; --target. Its closed option grammar rejects --destination itself.
+  (cond
+    (compile-request/checked-targets? arguments)
+    (dispatch-command! resolve-operation arguments)
+
+    (and (= "check" (first arguments))
+         (some #(and (string? %) (re-matches #"--checked-js-owner(?:=.*)?" %)) arguments))
+    (let [[_ path] arguments]
+      (when-not (and (string? path) (not (.startsWith ^String path "-"))
+                     (= ["check" path "--checked-js-owner"] (vec arguments)))
+        (throw (ex-info "usage: uniform check FILE --checked-js-owner"
+                        {:id "B1-INPUT" :stage :command-line :missing-fact :checked-js-owner-path})))
+      (let [check (requiring-resolve 'uniform.backend.js-checked-mir/check-owner-source!)
+            result (check path)]
+        (println "uniform checked JS owner passed (development):"
+                 (invoke resolve-operation 'check-artifact-module-name (:artifact result)))
+        true))
+
+    :else
+    (destination/with-options! arguments #(dispatch-command! resolve-operation %))))

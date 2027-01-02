@@ -142,3 +142,71 @@
                   (ByteBuffer/wrap bytes (int start) (int (- end start)))))
     (catch CharacterCodingException _
       (fail! :malformed-utf8 {:start start :end end}))))
+
+(defn decode-canonical
+  "Read a canonical UC01 envelope. Reject number tokens, duplicate
+   fields and trailing bytes. Never invoke a host reader or data reader.
+   Use an explicit stack. Decode and check canonical form in one pass.
+   The caller sets the transport byte limit before allocating the buffer."
+  [^bytes bytes]
+  (let [^String text (decode-utf8-exact bytes 0 (alength bytes))
+        size (.length text)
+        bad (fn [i] (fail! :noncanonical-uc01 {:offset i}))]
+    (letfn [(at [i] (if (< i size) (.charAt text i) (bad i)))
+            (quoted [i]
+              (when-not (= \" (at i)) (bad i))
+              (let [out (StringBuilder.)]
+                (loop [j (inc i)]
+                  (let [c (at j)]
+                    (case c
+                      \" [(str out) (inc j)]
+                      \\ (let [e (at (inc j))]
+                           (case e
+                             (\" \\) (do (.append out ^char e) (recur (+ j 2)))
+                             \u (let [end (+ j 6)]
+                                  (when (> end size) (bad j))
+                                  (let [digits (.substring text (+ j 2) end)]
+                                    (when-not (re-matches #"00[01][0-9a-f]" digits) (bad j))
+                                    (.append out (char (Integer/parseInt digits 16)))
+                                    (recur end)))
+                             (bad j)))
+                      (do (when (< (int c) 32) (bad j))
+                          (.append out ^char c) (recur (inc j))))))))
+            (field [i previous]
+              (let [[k colon] (quoted i)]
+                ;; Strict UTF-8 byte order excludes duplicates, even if
+                ;; the previous value was null. JVM string order differs.
+                (when (or (not= \: (at colon))
+                          (and previous
+                               (not (neg? (unsigned-compare (utf8-bytes previous)
+                                                            (utf8-bytes k))))))
+                  (bad i))
+                [k (inc colon)]))]
+      ;; A frame holds its collection and the pending object key, or nil
+      ;; for arrays. A completed null is distinct from needing input.
+      (loop [i 0 stack [] ready? false value nil]
+        (if ready?
+          (if-let [[acc k] (peek stack)]
+            (let [result (if k (assoc acc k value) (conj acc value))
+                  parent (pop stack)
+                  delim (at i)]
+              (cond
+                (= delim (if k \} \])) (recur (inc i) parent true result)
+                (not= delim \,) (bad i)
+                k (let [[key start] (field (inc i) k)]
+                    (recur start (conj parent [result key]) false nil))
+                :else (recur (inc i) (conj parent [result nil]) false nil)))
+            (if (= i size) value (bad i)))
+          (case (at i)
+            \" (let [[s end] (quoted i)] (recur end stack true s))
+            \{ (if (= \} (at (inc i)))
+                 (recur (+ i 2) stack true {})
+                 (let [[key start] (field (inc i) nil)]
+                   (recur start (conj stack [{} key]) false nil)))
+            \[ (if (= \] (at (inc i)))
+                 (recur (+ i 2) stack true [])
+                 (recur (inc i) (conj stack [[] nil]) false nil))
+            \n (if (.startsWith text "null" i) (recur (+ i 4) stack true nil) (bad i))
+            \t (if (.startsWith text "true" i) (recur (+ i 4) stack true true) (bad i))
+            \f (if (.startsWith text "false" i) (recur (+ i 5) stack true false) (bad i))
+            (bad i)))))))

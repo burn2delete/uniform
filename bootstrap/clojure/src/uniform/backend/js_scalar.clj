@@ -37,7 +37,14 @@
 
 (defn- source-origin [source function-id operation-id core-id]
   (let [{:keys [line column]} (location source)]
-    (when (and (integer? line) (pos? line) (integer? column) (pos? column))
+    (cond
+      (:producer-subject-id source)
+      {:functionId function-id :mirInstructionId operation-id :coreNodeId core-id
+       :producerSubjectId (:producer-subject-id source)
+       :supportingProducerSubjectIds (:supporting-producer-subject-ids source)
+       :sourceSpan (:span source) :originId (:origin-id source)}
+
+      (and (integer? line) (pos? line) (integer? column) (pos? column))
       {:sourceLine line :sourceColumn (dec column)
        :functionId function-id :mirInstructionId operation-id :coreNodeId core-id
        :originChain (:generated-origin source)
@@ -77,12 +84,31 @@
      "}"
      ""] ))
 
+(defn- selector-errors [program]
+  [(str "function uniform_abi_error(kind, index, expected, actualType, actualArity, origin) {")
+   "  const error = new Error(\"Invalid Uniform entry arguments\");"
+   (str "  error.name = " (json-source (get-in program [:error-contract :abi :name])) ";")
+   "  error.kind = kind;"
+   "  error.origin = origin;"
+   "  if (kind === \":arity\") {"
+   "    error.expectedArity = expected;"
+   "    error.actualArity = actualArity;"
+   "  } else {"
+   "    error.argumentIndex = index;"
+   "    error.expected = expected;"
+   "    error.actualType = actualType;"
+   "  }"
+   "  throw error;"
+   "}"
+   ""])
+
 (defn program-source
   "Print statically named functions/blocks and source locations from B6 output.
    Block functions share SSA storage in their enclosing source function. Edges
    pass explicit successor arguments; there is no instruction/opcode runtime."
   [program]
-  (let [lines (atom [])
+  (let [selector? (= :core (:profile program))
+        lines (atom [])
         line! (fn [text origin]
                 (swap! lines conj {:text text :origin origin}))
         functions (:functions program)
@@ -91,7 +117,7 @@
         minimum (str (get-in program [:numeric :minimum]) "n")
         maximum (str (get-in program [:numeric :maximum]) "n")]
     (line! "// Generated from freshly verified Uniform scalar MIR. Node 20 / ES2022 / ESM." nil)
-    (doseq [line (error-runtime program)] (line! line nil))
+    (doseq [line (if selector? (selector-errors program) (error-runtime program))] (line! line nil))
     (doseq [[function-index function] (map-indexed vector functions)]
       (let [parameters (:parameters function)
             parameter-ids (mapv :value-id parameters)
@@ -164,7 +190,8 @@
                 export-name (:export-name function)
                 source (json-source (:error-source function))
                 error-call (fn [kind index expected actual-type actual-arity]
-                             (str "uniform_abi_error(" (json-source kind) ", " (json-source export-name) ", "
+                             (str "uniform_abi_error(" (json-source kind) ", "
+                                  (when-not selector? (str (json-source export-name) ", "))
                                   (json-source index) ", " (json-source expected) ", " actual-type ", " actual-arity ", " source ");"))]
             (line! (str "function " wrapper "(" params ") {") function-origin)
             (line! (str "  if (arguments.length !== " (:arity function) ") "
@@ -178,7 +205,18 @@
                 (when (= :bigint (:type parameter))
                   (line! (str "  if (" value " < " minimum " || " value " > " maximum ") "
                               (error-call ":range" index "signed I64" "\"bigint\"" "null")) function-origin))))
-            (line! (str "  return " (get function-names fn-id) "(" params ");") function-origin)
+            (if selector?
+              (do
+                (line! (str "  const result = " (get function-names fn-id) "(" params ");") function-origin)
+                (line! (str "  if (typeof result !== \"bigint\" || result < " minimum
+                            " || result > " maximum ") {") function-origin)
+                (line! "    const error = new Error(\"Invalid Uniform entry result\");" function-origin)
+                (line! (str "    error.name = " (json-source (get-in program [:error-contract :result :name])) ";")
+                       function-origin)
+                (line! "    throw error;" function-origin)
+                (line! "  }" nil)
+                (line! "  return result;" function-origin))
+              (line! (str "  return " (get function-names fn-id) "(" params ");") function-origin))
             (line! "}" nil)
             (line! (str "export { " wrapper " as " (json-source export-name) " };") function-origin)))
         (line! "" nil)))
@@ -188,7 +226,9 @@
 
 (defn declaration-source [program]
   (str "// Uniform checked scalar API. I64 is bigint within signed 64-bit range.\n"
-       "// Invalid foreign arguments throw UniformABIError; checked overflow throws UniformNumericError.\n"
+       (if (= :core (:profile program))
+         "// Invalid foreign arguments throw UniformABIError before entry.\n"
+         "// Invalid foreign arguments throw UniformABIError; checked overflow throws UniformNumericError.\n")
        (apply str
               (for [[index function] (map-indexed vector (:functions program))
                     :when (:exported? function)]
@@ -211,14 +251,40 @@
       (when more?
         (recur remainder)))))
 
+(defn- selector-positions
+  "Walk the authenticated source once. Map only referenced UTF-8 boundaries
+   to one-based lines and zero-based UTF-16 columns, counting CRLF once."
+  [^String text lines]
+  (let [spans (keep #(get-in % [:origin :sourceSpan]) lines)
+        offsets (into #{} (mapcat (juxt :start :end)) spans)]
+    (loop [i 0 offset 0 line 1 column 0 result {}]
+      (let [result (if (contains? offsets offset)
+                     (assoc result offset {:sourceLine line :sourceColumn column}) result)]
+        (if (= i (.length text))
+          (do (when-not (and (seq offsets) (= (count result) (count offsets))
+                             (every? #(< (:start %) (:end %)) spans))
+                (throw (ex-info "Invalid selector source span" {:id "B6-MANIFEST"})))
+              result)
+          (let [cp (.codePointAt text i)
+                units (Character/charCount cp)
+                n (cond (< cp 128) 1 (< cp 2048) 2 (< cp 65536) 3 :else 4)
+                crlf? (and (= cp 10) (pos? i) (= 13 (int (.charAt text (dec i)))))
+                newline? (and (not crlf?) (or (= cp 13) (= cp 10)))]
+            (recur (+ i units) (+ offset n) (if newline? (inc line) line)
+                   (if (or newline? crlf?) 0 (+ column units)) result)))))))
+
 (defn source-map-source [program source-text emitted]
   (let [lines (:lines emitted)
+        positions (when (= :core (:profile program)) (selector-positions source-text lines))
         source-lines (str/split source-text #"\r\n|\r|\n" -1)
         origins (into []
                       (keep-indexed
                        (fn [index {:keys [text origin]}]
                          (when origin
-                           (let [line (get source-lines (dec (:sourceLine origin)))
+                           (let [origin (if positions
+                                          (merge origin (get positions (get-in origin [:sourceSpan :start])))
+                                          origin)
+                                 line (get source-lines (dec (:sourceLine origin)))
                                  column (:sourceColumn origin)
                                  ;; C2 columns count Unicode scalar values. Source
                                  ;; Map v3 original columns count UTF-16 code units.

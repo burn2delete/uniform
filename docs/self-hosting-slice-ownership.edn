@@ -525,6 +525,8 @@
   {:namespace uniform.compiler.checked-core-export-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/compiler/checked_core_identity_test.clj"
   {:namespace uniform.compiler.checked-core-identity-test :slice "SH-07" :owner :sh-core}
+  "bootstrap/clojure/test/uniform/compiler/checked_targets_test.clj"
+  {:namespace uniform.compiler.checked-targets-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/compiler/scalar_source_test.clj"
   {:namespace uniform.compiler.scalar-source-test :slice "SH-07" :owner :sh-core}
   "bootstrap/clojure/test/uniform/types/pipeline_test.clj"

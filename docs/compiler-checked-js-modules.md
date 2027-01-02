@@ -23,6 +23,11 @@ The constructor replays those inputs before verification; policy extraction
 alone does not accept the program. The producer accepts no supplied Core, MIR,
 verifier report, construction token or target eligibility certificate.
 
+For the separate `:core` selector profile, use the
+[Checked Core command](compiler-checked-core-export.md#compile-the-checked-targets).
+It shares the verified lowering and ES module printer. Its schema 2 manifest,
+request commitments and typed boundary errors are specific to that profile.
+
 ## Compile and run the example
 
 The recorded toolchain for this example is OpenJDK 21.0.13, Clojure CLI
@@ -267,6 +272,36 @@ the host transport files are captured at backend load and rechecked before
 publication. They are not a self-hosted or seedless release certificate.
 
 ## Verification
+
+### Check the current JS owners
+
+The checked route builds its C14, B1 and B6 plans from their current
+Uniform sources. Run the following commands at the compiler root to
+check an owner without emitting a user module.
+
+```sh
+export UNIFORM_BOOTSTRAP_ONLY=1
+bin/uniform check language/compiler/src/uniform/compiler/c14_target_lowering_architecture.uform --checked-js-owner
+bin/uniform check language/compiler/src/uniform/backend/b1_backend_interface_specification.uform --checked-js-owner
+bin/uniform check language/compiler/src/uniform/backend/b6_javascript_typescript_backend_design.uform --checked-js-owner
+```
+
+The [owner check](../bootstrap/clojure/src/uniform/backend/js_checked_mir.clj)
+accepts a registered source's project-relative or absolute canonical name.
+It uses the [development reader](development-verification.md) for the
+module records and the emitter's actual plan builder for the function
+contracts. The module and plan must agree on the same byte snapshot.
+A destination, extra argument, copied source or another module cannot
+select this check. Use `UNIFORM_BOOTSTRAP_ONLY=1` to select the current
+source [launcher](../bin/uniform) even when a packaged CLI is present.
+An archived package may predate this option.
+
+This is a development check. It carries no release or migration authority.
+Ordinary `bin/uniform check FILE` retains its historical SH03 pin and can
+still return `C2-HASH` on reader drift. Neither route retries a failure
+with the other reader. The [CI controls](ci.md) exercise both routes.
+
+### Module and execution checks
 
 Choose the command that reaches the behavior you changed. Run from the
 repository root with Node 20 on `PATH` for tests that execute the target.
