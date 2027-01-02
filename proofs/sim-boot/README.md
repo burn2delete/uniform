@@ -86,7 +86,7 @@ The controller owns sequence numbers and acknowledgements.
 Run `clojure -Srepro -M tools/sim_boot_test.clj` from this repository
 with the sibling checkouts described above. For enhancement 3, use the
 same proof inputs plus the Silicon module below. The replay used the
-[Uniform Specs runner at `aa40cb7be3`](https://github.com/burn2delete/uniform-specs/blob/aa40cb7be38becc28579a008ccd666c21c98fb70/retirement/verify.mjs).
+[Uniform Specs runner at `53e096564e`](https://github.com/burn2delete/uniform-specs/blob/53e096564efcd5724d34ea6dc9f5cb49382fd663/retirement/verify.mjs).
 From the Specs root, check both hashes and replay the six repositories.
 
 ~~~sh
@@ -118,13 +118,20 @@ instruction or extra caller obligation. No language, reader, boot ABI
 or device behavior changes. Production remains on hold.
 
 Run `clojure -Srepro -M tools/sim_boot_test.clj` in this repository.
-For enhancement 5, use the sibling revisions in the
-[Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/adcca1e5776f76cb5f349b03443a0a1f96a1942a/fault-gc/README.md#reproduce).
-From that Specs checkout verify the inputs and run the full simulator
-and Lean 4.37.1 replay.
+Find the commit that landed enhancement 5 in a full Uniform Specs
+clone with current remote references.
+
+~~~sh
+git log -1 --first-parent --diff-filter=A --format=%H origin/main -- fault-gc/evidence.json
+~~~
+
+At that commit the [Uniform Specs evidence](https://github.com/burn2delete/uniform-specs/blob/main/fault-gc/README.md#reproduce)
+identifies all five sibling revisions on main. From that Specs checkout
+verify the inputs and run the full simulator and Lean 4.37.1 replay.
 
 ~~~sh
 shasum -a 256 -c <<'HASHES'
+89f4679029890d105886541c5e8e10b049f971b8da493e72f4f4c8cce805ba99  fault-gc/evidence.json
 d8de68b5d7a792f60272aae5eeb6cedeb0058af822477d4ca3c353587ed11264  fault-gc/verify.mjs
 9a4e31bbaa0e40b79a98583c096c5e094ddf97295b08a6c9dd4f3f5b921a103f  fault-gc/boot.mjs
 dec024bd04480d0304c09699f82f5fb48bd4f996986cdb88d49482ff56fc5aac  ../uniform-silicon/uma/ecc/RetryTrace.lean
