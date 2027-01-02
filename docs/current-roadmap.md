@@ -44,13 +44,16 @@ The cross-repository replays need the named sibling checkouts.
   to reproduce the ROM and [boot traces](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#first-build).
   Next compare the same image across reset on one FPGA bitstream with
   Computer and OS. Simulator output alone leaves M0 open.
-- **Checked Core in parallel.** Convergence can replay the
-  [prepared job](compiler-checked-core-export.md#prepared-multi-target-job-boundary)
-  for `choose.uform`. Check the JS C11 receipt, forward the original UC01
-  bytes to Silicon and reject an unrelated job with `U07-JOB`. Compare
-  both consumers' observations and refusals under one lock for
-  [M1A](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope).
-  Forwarding alone proves neither execution nor the M1B theorem.
+- **Checked Core in parallel.** The [prepared job](compiler-checked-core-export.md#prepared-multi-target-job-boundary)
+  for `choose.uform` gives the JS request a C11 product and verifier
+  report. Forward the original UC01 bytes to Silicon. Refuse an unrelated
+  job with `U07-JOB`. The [WP-U07 and H08-H10 comparison](https://github.com/burn2delete/uniform-specs/blob/9b98968720dc0db4960f5f0b8c50efbe506fffa5/convergence-specialization-execution/README.md)
+  covers 272 offline C11 walks and three simulated processor layers.
+  [WP-U06 and WP-U08](https://github.com/burn2delete/uniform-specs/blob/main/convergence-specialization-execution/SCOPE.md#remaining-gates)
+  remain open. With separate authorization, compare public JS output on
+  the same 17 packages and 16 vectors each, reject crossed requests and
+  check dispatch to the independent Silicon consumer. Convergence still
+  needs [M1A execution and the M1B proof](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope).
 - **Step 6, OS M4.** Language supplies the SDK and diagnostics.
   Native Compiler supplies the compiler, runtime, library and build
   inputs. On the standalone kit from step 5, build and debug an app, reject an
