@@ -552,7 +552,9 @@ directory with one writer. Publication requires an atomic directory rename.
 
 Only the requested rows and their artifacts are present. The result ID
 uses domain `uniform.checked-targets` over the inner `result` object. The
-inventory excludes its own envelope. The two request ID domains remain
+inventory excludes its own envelope. UC01 decoding uses an explicit stack
+and checks strict key order and canonical escapes as it reads. Byte limits
+belong to the transport. The two request ID domains remain
 distinct. Preserve checkout-specific evidence with its own job and keep
 source-bearing artifacts private. The manifest records syntax validation
 only. Execution, model proofs and installation require independent evidence.
@@ -563,7 +565,9 @@ a pre-existing output. Expect a structured refusal and no new output.
 `U08-REQUEST` covers invalid API shapes and `U08-SILICON` covers driver
 refusals. Parser, source and backend failures retain their owning diagnostic.
 The [publication tests](../bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj)
-inject a late failure. The [backend tests](../bootstrap/clojure/test/uniform/backend/js_checked_mir_test.clj)
+include a synthetic transport for both calendars. They run the actual
+image checks, alter the ROM and request, and force replay disagreement
+after JS staging. These tests need no installed assembler. The [backend tests](../bootstrap/clojure/test/uniform/backend/js_checked_mir_test.clj)
 execute Node, inspect receipts and source maps, and reject substitutions.
 Run both and the existing public API suites with Node 20 on PATH.
 

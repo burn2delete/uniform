@@ -144,9 +144,9 @@
       (fail! :malformed-utf8 {:start start :end end}))))
 
 (defn decode-canonical
-  "Read a bounded, canonical UC01 envelope. Reject number tokens, duplicate
+  "Read a canonical UC01 envelope. Reject number tokens, duplicate
    fields and trailing bytes. Never invoke a host reader or data reader.
-   At most 48 containers may be open, including empty arrays and objects.
+   Use an explicit stack. Decode and check canonical form in one pass.
    The caller sets the transport byte limit before allocating the buffer."
   [^bytes bytes]
   (let [^String text (decode-utf8-exact bytes 0 (alength bytes))
@@ -170,32 +170,43 @@
                                     (.append out (char (Integer/parseInt digits 16)))
                                     (recur end)))
                              (bad j)))
-                      (do (.append out ^char c) (recur (inc j))))))))
-            (collection [i depth object?]
-              (when (> depth 48) (bad (dec i)))
-              (let [end (if object? \} \]) empty-value (if object? {} [])]
-                (if (= end (at i))
-                  [empty-value (inc i)]
-                  (loop [index i acc empty-value]
-                    (let [[k colon] (when object? (quoted index))
-                          _ (when (and object? (or (contains? acc k) (not= \: (at colon))))
-                              (bad index))
-                          [v j] (value (if object? (inc colon) index) depth)
-                          result (if object? (assoc acc k v) (conj acc v))]
-                      (cond
-                        (= end (at j)) [result (inc j)]
-                        (= \, (at j)) (recur (inc j) result)
-                        :else (bad j)))))))
-            (value [i depth]
-              (case (at i)
-                \" (quoted i)
-                \{ (collection (inc i) (inc depth) true)
-                \[ (collection (inc i) (inc depth) false)
-                \n (if (.startsWith text "null" i) [nil (+ i 4)] (bad i))
-                \t (if (.startsWith text "true" i) [true (+ i 4)] (bad i))
-                \f (if (.startsWith text "false" i) [false (+ i 5)] (bad i))
-                (bad i)))]
-      (let [[decoded stop] (value 0 0)]
-        (when-not (and (= stop size) (java.util.Arrays/equals bytes (canonical-bytes decoded)))
-          (bad stop))
-        decoded))))
+                      (do (when (< (int c) 32) (bad j))
+                          (.append out ^char c) (recur (inc j))))))))
+            (field [i previous]
+              (let [[k colon] (quoted i)]
+                ;; Strict UTF-8 byte order excludes duplicates, even if
+                ;; the previous value was null. JVM string order differs.
+                (when (or (not= \: (at colon))
+                          (and previous
+                               (not (neg? (unsigned-compare (utf8-bytes previous)
+                                                            (utf8-bytes k))))))
+                  (bad i))
+                [k (inc colon)]))]
+      ;; A frame holds its collection and the pending object key, or nil
+      ;; for arrays. A completed null is distinct from needing input.
+      (loop [i 0 stack [] ready? false value nil]
+        (if ready?
+          (if-let [[acc k] (peek stack)]
+            (let [result (if k (assoc acc k value) (conj acc value))
+                  parent (pop stack)
+                  delim (at i)]
+              (cond
+                (= delim (if k \} \])) (recur (inc i) parent true result)
+                (not= delim \,) (bad i)
+                k (let [[key start] (field (inc i) k)]
+                    (recur start (conj parent [result key]) false nil))
+                :else (recur (inc i) (conj parent [result nil]) false nil)))
+            (if (= i size) value (bad i)))
+          (case (at i)
+            \" (let [[s end] (quoted i)] (recur end stack true s))
+            \{ (if (= \} (at (inc i)))
+                 (recur (+ i 2) stack true {})
+                 (let [[key start] (field (inc i) nil)]
+                   (recur start (conj stack [{} key]) false nil)))
+            \[ (if (= \] (at (inc i)))
+                 (recur (+ i 2) stack true [])
+                 (recur (inc i) (conj stack [[] nil]) false nil))
+            \n (if (.startsWith text "null" i) (recur (+ i 4) stack true nil) (bad i))
+            \t (if (.startsWith text "true" i) (recur (+ i 4) stack true true) (bad i))
+            \f (if (.startsWith text "false" i) (recur (+ i 5) stack true false) (bad i))
+            (bad i)))))))

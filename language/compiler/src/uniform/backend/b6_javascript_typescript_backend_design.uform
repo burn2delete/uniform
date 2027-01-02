@@ -669,7 +669,7 @@
    :boundary-effect :error/raise :numeric-effect :error/raise
    :host-provider "Error"})
 
-(defn b6-js-selector-errors []
+(defn js-selector-error-contract []
   {:representation :ecmascript-error-instance :fields :enumerable-own-properties
    :abi {:name "UniformABIError" :kinds [":arity" ":type" ":range"]
          :arity-fields [:name :kind :expectedArity :actualArity :origin]
@@ -734,7 +734,7 @@
            :backend :uniform.backend/js-ts :target (get lowering :target) :input input
            :profile (get mir :profile) :source-target :js-ts :source (get application :source)
            :abi (get packet :abi) :runtime (get packet :runtime) :numeric (get packet :numeric)
-           :error-contract (if (= :core (get mir :profile)) (b6-js-selector-errors) (b6-js-error-contract))
+           :error-contract (if (= :core (get mir :profile)) (js-selector-error-contract) (b6-js-error-contract))
            :functions functions :exports (get mir :exports)
            :control-lowering :static-acyclic-basic-block-functions
            :guard-lowering (if (= :core (get mir :profile)) :no-source-arithmetic :original-check-token-backed-checked-sum)

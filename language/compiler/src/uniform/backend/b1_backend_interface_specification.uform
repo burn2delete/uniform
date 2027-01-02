@@ -3118,7 +3118,7 @@
     (= #{} (get runtime :external-capabilities)) (= [] (get runtime :package-imports))
     (= [] (get runtime :polyfills)) (= :synchronous-only (get runtime :event-loop))]))
 
-(defn b1-js-selector-input? [application lowering]
+(defn js-selector-backend-input-valid? [application lowering]
   (let [mir (get application :mir-module) commitments (get application :commitments)
         receipt (get commitments :receipt) export (first (get (get lowering :abi) :exports))]
     (b1-js-all?
@@ -3145,7 +3145,7 @@
     (if (b1-js-all?
          [(= [:accepted :js-ts] [(get application :status) (get application :source-target)])
           (if (= :core (get mir :profile))
-            (b1-js-selector-input? application lowering)
+            (js-selector-backend-input-valid? application lowering)
             (= [:uniform/compiler-application :hosted] [(get application :artifact) (get mir :profile)]))
           (= [:uniform/c14-checked-js-lowering 1 :accepted :uniform.backend/js-ts (get mir :profile) :js-ts]
              [(get lowering :artifact) (get lowering :schema-version) (get lowering :status)

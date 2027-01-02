@@ -989,13 +989,22 @@
         raw (uc01/canonical-bytes value)]
     (is (= value (uc01/decode-canonical raw)))
     (is (java.util.Arrays/equals ^bytes raw ^bytes (uc01/canonical-bytes (uc01/decode-canonical raw))))
-    (let [at-limit (nth (iterate vector {}) 47)]
-      (is (= at-limit (uc01/decode-canonical (uc01/canonical-bytes at-limit))))
-      (is (some? (refusal #(uc01/decode-canonical (uc01/canonical-bytes [at-limit]))))))
+    (doseq [seed [{} [] nil false {"\ue000" "BMP" "\ud800\udc00" "supplementary"}]
+            n [47 48 49 128]]
+      (let [nested (nth (iterate vector seed) n)]
+        (is (= nested (uc01/decode-canonical (uc01/canonical-bytes nested))))))
+    (let [depth 12000
+          open (apply str (repeat depth "[{\"k\":"))
+          close (apply str (repeat depth "}]"))
+          result (uc01/decode-canonical (uc01/utf8-bytes (str open "false" close)))]
+      (is (false? (nth (iterate #(get-in % [0 "k"]) result) depth)))
+      (is (some? (refusal #(uc01/decode-canonical (uc01/utf8-bytes (str open "null")))))))
     (doseq [text ["" " " "{} " "{}{}" "0" "-1" "1e2" "nil" "[true,]" "[,]" "[null"
                   "[false,null,1]" "{\"z\":true,\"b\":false}" "{\"a\":null,\"a\":false}"
                   "{\"a\": true}" "{foo:true}" "\"\\n\"" "\"\\u0061\"" "\"\\ud800\""
-                  (str (apply str (repeat 49 "[")) (apply str (repeat 49 "]")))]]
+                  "{\"a\":true,}" "{\"\":false,\"\":null}" "[{}{}]" "[null}" "\"x\ny\""
+                  "{\"\\u001A\":false}" "{\"a\":1}" "\"\\u007f\"" "\"\\u0020\""
+                  "{\"\ud800\udc00\":false,\"\ue000\":null}"]]
       (is (some? (refusal #(uc01/decode-canonical (uc01/utf8-bytes text)))) text))
     (is (some? (refusal #(uc01/decode-canonical (byte-array [(unchecked-byte 0xff)])))))))
 
@@ -1018,3 +1027,123 @@
         (is (= 1 @entered))
         (is (empty? (seq (.listFiles (.toFile directory))))))
       (finally (js/delete-tree! directory)))))
+
+;; A public transport fixture. Only the declared port layout is a target
+;; constant. These synthetic identities and zero words test the compiler's
+;; checks without reproducing a board, assembler or private test product.
+(def ^:private selector-ports
+  {"id" "silicon.inet-i64-uma64.port-adapter.0"
+   "argumentOrder" (mapv (fn [n type offset width]
+                           {"bindingId" (str "b" n) "position" n "selectorOffset" offset
+                            "selectorWidth" width "slot" n "type" type})
+                         ["0" "1" "2"] ["Bool" "I64" "I64"] ["2" "3" "3"] ["1" "0" "0"])
+   "rawBankOrder" "one-word-per-argument-in-declaration-order"
+   "rawWordEncoding" {"Bool" {"false" "1" "true" "2"}
+                      "I64" {"formula" "18446744073709551616+n" "wordWidth" "128"
+                             "minimum" "-9223372036854775808" "maximum" "9223372036854775807"}}
+   "selectorLayout" {"argumentKinds" ["Bool"] "prefix" [false true] "suffix" [true]}})
+
+(defn- image-fixture [packet calendar]
+  (let [digest #(uc01/sha256 (uc01/canonical-bytes %))
+        conf {"profile" "silicon.inet-i64-uma64.0" "machine" "uniform-silicon-inet-i64-uma64-128b-v0"
+              "calendar" calendar "descriptor" (digest "descriptor")}
+        registration (assoc conf "configurationDigest" (digest conf)
+                            "interchangeLock" (digest "lock") "registry" (digest "registry"))
+        hash (uc01/sha256 (byte-array (* 16 63)))]
+    {"kind" "uniform.selector.static-image/0.1.0" "registration" registration
+     "authority" "none" "admitted" false "installed" false "installable" false
+     "romHex" (apply str (repeat (* 32 63) "0"))
+     "manifest"
+     (merge (packet "integrity")
+            {"kind" "uniform.selector.install-subject/0.1.0" "authority" "none" "deployment" false
+             "entry" "e0" "target" "silicon-i64" "schema" "0.1.0" "edition" "uniform.foundation.0"
+             "coreFeatures" (get-in packet ["core" "requiredFeatures"]) "requiredFeatures" []
+             "packageDigest" (digest packet) "sourceDigest" (get-in packet ["provenance" "sources" 0 "digest"])
+             "requestId" (uc01/identity "request" (get-in packet ["requests" 1]))
+             "fragment" "scalar-select.0" "registry" "0.2.0" "registryId" export/registry-digest
+             "registryDigest" (registration "registry") "interchangeLock" (registration "interchangeLock")
+             "configurationIdentity" (digest conf) "configuration" conf "portLayout" selector-ports
+             "requirements" {"romWords" "63" "depth" "2" "stackWords" "16" "coldCallHeapWords" "12"}
+             "format" "uniform-h-rom-le128/0.1" "imageLength" "63" "imageRawDigest" hash
+             "segments" [{"kind" "rom" "base" "0" "length" "63" "wordBits" "128" "digest" hash}]})}))
+
+(defn- with-image-transport [packet mutate replay run]
+  (let [calendars ["scheduled" "fixed"]
+        images (zipmap calendars (map #(image-fixture packet %) calendars))
+        host (fn [cal] {:calendar cal :registration (get-in images [cal "registration"])})
+        pins (into {} (for [cal calendars]
+                        [cal (uc01/sha256 (uc01/canonical-bytes (:registration (host cal))))]))
+        read-file #(Files/readAllBytes (.toPath (java.io.File. ^String %)))
+        events (atom [])
+        invoke (fn [{:keys [calendar]} op [pkg src claim]]
+                 (swap! events conj op)
+                 (is (= packet (uc01/decode-canonical (read-file pkg))))
+                 (is (= (get-in packet ["provenance" "sources" 0 "digest"]) (uc01/sha256 (read-file src))))
+                 (let [image (mutate (images calendar))]
+                   (case op
+                     "--build" (uc01/canonical-bytes image)
+                     "--verify" (do (is (= image (uc01/decode-canonical (read-file claim))))
+                                    (uc01/canonical-bytes (replay image))))))]
+    (with-redefs-fn {#'silicon/register! host
+                     (ns-resolve 'uniform.compiler.silicon-target 'registrations) pins
+                     (ns-resolve 'uniform.compiler.silicon-target 'run-driver!) invoke}
+      #(run events))))
+
+(deftest silicon-images-require-the-selected-request-calendar-and-fresh-replay
+  (let [job (:job (application/prepare-checked-core-targets selector))
+        {:keys [package package-bytes source-bytes]} (application/checked-core-artifacts job)
+        forwarded (application/forward-checked-core-silicon job)
+        substitute (uc01/identity "request" (get-in package ["requests" 0]))
+        scratch #(Files/createTempDirectory "selector-wire-" (make-array FileAttribute 0))
+        mismatch #(assoc % "installed" true)
+        exercise
+        (fn [calendar mutate replay expected]
+          (let [dir (scratch)]
+            (try
+              (doseq [[file raw] [["checked-core.uc01" package-bytes] ["source.uform" source-bytes]]]
+                (Files/write (.resolve dir ^String file) ^bytes raw (make-array java.nio.file.OpenOption 0)))
+              (with-image-transport package mutate replay
+                (fn [events]
+                  (let [build #(silicon/build! (silicon/register! calendar) package forwarded dir)]
+                    (if expected
+                      (let [failure (refusal build)]
+                        (is (= ["U08-SILICON" expected] ((juxt :id :missing-fact) failure))))
+                      (let [product (build)]
+                        (is (= (* 63 16) (alength ^bytes (:rom product))))
+                        (is (= (image-fixture package calendar) (uc01/decode-canonical (:bytes product))))))
+                    (is (= (if (or (nil? expected) (= :independent-image-replay expected))
+                             ["--build" "--verify"] ["--build"]) @events)))))
+              (finally (js/delete-tree! dir)))))]
+    (doseq [cal ["scheduled" "fixed"]]
+      (testing cal
+        (exercise cal identity identity nil)
+        (doseq [[path value reason]
+                [[["manifest" "requestId"] substitute :source-core-and-silicon-request]
+                 [["manifest" "configurationIdentity"] substitute :single-context-calendar-and-abi]
+                 [["manifest" "configuration" "calendar"] (if (= cal "fixed") "scheduled" "fixed")
+                  :single-context-calendar-and-abi]
+                 [["manifest" "portLayout" "argumentOrder" 1 "slot"] "2" :single-context-calendar-and-abi]
+                 [["manifest" "imageLength"] "262145" :resource-bounds]
+                 [["manifest" "requirements" "stackWords"] "8" :image-segment-and-resources]
+                 [["manifest" "segments" 0 "length"] "62" :image-segment-and-resources]
+                 [["manifest" "imageRawDigest"] substitute :image-segment-and-resources]
+                 [["romHex"] "00" :le128-rom]
+                 [["romHex"] (apply str (repeat (* 32 63) "1")) :image-segment-and-resources]]]
+          (testing (pr-str path)
+            (exercise cal #(assoc-in % path value) identity reason)))
+        (exercise cal identity mismatch :independent-image-replay)))
+    ;; Cross the actual joint driver boundary after JS has been staged.
+    ;; No directory or sibling product may become visible on disagreement.
+    (let [path (str "target/checked-replay-" (java.util.UUID/randomUUID))
+          directory (.toPath (java.io.File. path))]
+      (try
+        (with-image-transport package identity mismatch
+          (fn [events]
+            (let [failure (refusal #(targets/compile-source!
+                                     {:source-path selector :targets [:js-ts :silicon-i64]
+                                      :calendar "fixed" :output-path (str path "/joint")}))]
+              (is (= ["U08-SILICON" :independent-image-replay]
+                     ((juxt :id :missing-fact) failure)))
+              (is (= ["--build" "--verify"] @events))
+              (is (empty? (seq (.listFiles (.toFile directory))))))))
+        (finally (js/delete-tree! directory))))))

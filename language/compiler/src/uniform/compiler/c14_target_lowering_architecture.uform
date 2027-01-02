@@ -4431,7 +4431,7 @@
     (c14-sha256-id? (get owner :builder-semantic-hash))
     (c14-sha256-id? (get owner :verifier-semantic-hash))]))
 
-(defn c14-js-selector-input? [application core mir]
+(defn js-selector-input-valid? [application core mir]
   (let [admission (get application :source-policy-receipt) policy (get admission :policy)
         source (get application :source) report (get application :core-verification)
         commitments (get application :commitments) request (get commitments :request)
@@ -4500,7 +4500,7 @@
       (c14-sha256-id? (get application :artifact-id))
       (c14-sha256-id? (get source :content-hash)) (string? (get source :path))
       (if (= :core (get mir :profile))
-        (c14-js-selector-input? application core mir)
+        (js-selector-input-valid? application core mir)
         (c14-js-all?
          [(= :uniform/compiler-application (get application :artifact))
           (= (get source :content-hash) (get core :source-content-hash))
