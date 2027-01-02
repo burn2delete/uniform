@@ -89,6 +89,13 @@ This rollup refers to component outcomes, never reproduces their tasks. Each
 integration requires actual positive and negative composition, provenance and
 an exact receipt, not merely all individual pages having checkmarks.
 
+For the [master build order](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#build-order),
+follow the [Uniform One handoffs](../current-roadmap.md#uniform-one-integration).
+For steps 1-3, trace source facts and refusals to Reader, Legality and
+Auth where used. The boot projection exercises a separate seed path.
+At step 6, test Build, CLI and [Developer Tools](tools.md#release-outcome)
+on the OS developer kit. Release still needs its own rebuilt compiler evidence.
+
 | Integrated outcome | Required component outcomes / interface | Evidence finish line |
 | --- | --- | --- |
 | Source-to-syntax | [Reader](reader.md#release-outcome), [Syntax](syntax.md#release-outcome), diagnostic and authentication interfaces | Fresh source bytes become faithful syntax objects; malformed/tampered inputs reject with original-source spans. |

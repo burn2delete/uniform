@@ -269,6 +269,15 @@ from earlier phases and does not claim release status.
 
 ## Milestone Alignment
 
+For [Uniform One](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#build-order),
+the [current roadmap](current-roadmap.md#uniform-one-integration) identifies
+which artifacts cross repositories. D2 milestones 1-4 supply the source,
+legality and lowering checks relevant to system steps 1-3. Milestones 5, 7
+and 8 supply build, tooling and rebuild evidence for the step 6 preview.
+Each handoff covers only the exercised profile. The [P15 and P18 release
+criteria](#product-release-truth-gate) and the component acceptance records
+keep their own scope.
+
 | D2 milestone | Roadmap phases | Completion evidence |
 | --- | --- | --- |
 | 0 - Documentation Lock | 00, critical docs in 01, 02, 03, 04, 06 | validation output, document coverage tasks, ambiguity log |
