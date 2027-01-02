@@ -130,7 +130,10 @@ command. [Verification](docs/compiler-checked-js-modules.md#verification)
 
 The [Checked Core export guide](docs/compiler-checked-core-export.md) shows
 how to export and replay one multi-target scalar source as unsigned UC01
-bytes. The existing single-target compilation APIs keep their own policies.
+bytes. [Compile that package](docs/compiler-checked-core-export.md#compile-the-checked-targets)
+to a Node 20 module, an independently verified static Silicon image, or both.
+Use `bin/uniform compile --help` to see which checked targets are registered.
+The existing single-target compilation APIs keep their own policies.
 
 Start with [Development Verification](docs/development-verification.md). The
 normal loop is:

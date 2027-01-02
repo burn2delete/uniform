@@ -13,7 +13,7 @@
 (defonce ^:private checked-core-target-job-registry
   (java.util.Collections/synchronizedMap (java.util.WeakHashMap.)))
 
-(declare verify-checked-core-entry export-checked-core-evidence)
+(declare verify-checked-core-entry export-checked-core-evidence validate-checked-core-preauthorization)
 
 (def ^:private checked-core-js-request
   {:module "convergence.scalar" :export "choose" :entry "e0"
@@ -621,11 +621,7 @@
        :request-ids evidence-request-ids :package-request-ids package-request-ids
        :evidence-bound true :authority :none})))
 
-(defn specialize-checked-core-js
-  "Validate and specialize the committed JS request through the Uniform C11
-   builder and verifier. This produces verified MIR only; it neither emits nor
-   executes JavaScript."
-  [job request]
+(defn- build-js-specialization [job request]
   (let [payload (checked-core-target-payload job)
         context (checked-core-target-context payload "js-ts" request)
         c11-input (checked-core-c11-input (:package (:candidate payload))
@@ -650,20 +646,25 @@
                        :verification-status (:status verification)})))
     (let [receipt (checked-core-js-receipt payload context c11-input mir
                                            verification c11-binding)]
-      {:mir mir :verification verification :receipt receipt
+      {:input c11-input :owner c11-binding
+       :specialization
+       {:mir mir :verification verification :receipt receipt
        :receipt-id (uc01/identity "uniform.checked-core.js-c11-receipt" receipt)
        :request-id (:evidence-request-id context)
        :evidence-request-id (:evidence-request-id context)
        :package-request-id (:package-request-id context)
        :package-id (:package-id context)
        :core-id (:core-id context)
-       :evidence-bound true :authority :none})))
+       :evidence-bound true :authority :none}})))
 
-(defn verify-checked-core-js-specialization
-  "Revalidate a supplied JS C11 product and receipt against a prepared job.
-   The current C11 owner verifier is replayed; product, verification and
-   receipt identities must all match their exact content."
-  [job mir receipt]
+(defn specialize-checked-core-js
+  "Validate and specialize the committed JS request through the Uniform C11
+   builder and verifier. This produces verified MIR only; it neither emits nor
+   executes JavaScript."
+  [job request]
+  (:specialization (build-js-specialization job request)))
+
+(defn- verify-js-specialization [job mir receipt]
   (let [payload (checked-core-target-payload job)
         context (checked-core-target-context payload "js-ts" checked-core-js-request)
         product-id (checked-core-mir-product-id (:source-path payload) mir)
@@ -702,13 +703,101 @@
       (throw (ex-info "Checked Core MIR or receipt is stale or does not match this job"
                       {:id "U07-RECEIPT-VERIFY"
                        :verification-status (:status verification)})))
-    {:status :passed :authority :none :evidence-bound true
+    {:input c11-input :owner c11-binding
+     :report
+     {:status :passed :authority :none :evidence-bound true
      :package-id (:package-id context) :core-id (:core-id context)
      :package-request-id (:package-request-id context)
      :evidence-request-id (:evidence-request-id context)
      :mir-content-id product-id
      :verification-id (checked-core-verification-id (:source-path payload) verification)
-     :receipt-id expected-receipt-id :verification verification}))
+     :receipt-id expected-receipt-id :verification verification}}))
+
+(defn verify-checked-core-js-specialization
+  "Revalidate a supplied JS C11 product and receipt against a prepared job.
+   The current C11 owner verifier is replayed; product, verification and
+   receipt identities must all match their exact content."
+  [job mir receipt]
+  (:report (verify-js-specialization job mir receipt)))
+
+(defn recheck-checked-core-inputs!
+  "Revalidate a prepared job and resnapshot its source and compiler owners.
+   Does not rerun the source reader. Used at target publication boundaries."
+  [job]
+  (let [{:keys [source-path candidate evidence preauthorization]} (checked-core-target-payload job)]
+    (validate-checked-core-preauthorization candidate evidence preauthorization)
+    (bootstrap/recheck-selector-inputs! source-path candidate)))
+
+(defn checked-core-artifacts
+  "Detached portable products for the target driver. Keep the physical
+   receipt, source path, live job and all mutable backing arrays private."
+  [job]
+  (let [{:keys [candidate evidence preauthorization]} (checked-core-target-payload job)
+        source (recheck-checked-core-inputs! job)]
+    {:package (:package candidate) :package-id (:digest candidate)
+     :source-bytes (uc01/utf8-bytes (:text source))
+     :package-bytes (aclone ^bytes (:bytes candidate))
+     :join-bytes (aclone ^bytes (:bytes evidence)) :join-id (:report-id evidence)
+     :plan-bytes (aclone ^bytes (:bytes preauthorization)) :plan-id (:plan-id preauthorization)
+     :plan (:plan preauthorization)}))
+
+(defn- js-emission-input [job input owner mir verification receipt receipt-id]
+  (let [{:keys [candidate evidence preauthorization]} (checked-core-target-payload job)
+        producer (:producer candidate)
+        admission (first (:admissions producer))
+        source (assoc (:source admission) :path (get-in admission [:policy :source-path]))
+        report (:verification producer)
+        ;; U07 orders these three projections for printing. Transport plain
+        ;; maps across the comparator-free MIR boundary, keeping the exact
+        ;; UC01 preimage. Never coerce a caller-supplied map.
+        receipt (reduce (fn [r k] (update r k #(into {} %)))
+                        receipt ["bindingMap" "siteMap" "functionMap"])
+        facts {:artifact :uniform/checked-core-js-application
+               :schema-version 1 :status :accepted :authority :none
+               :source source :source-target :js-ts :source-policy-receipt admission
+               :checked-core input :core-verification report
+               :mir-module mir :mir-verification verification
+               :compiler-host {:implementation :clojure-stage0-seed :target :jvm :self-hosted? false}
+               :compiler-bindings {:producer (:owner-hashes report) :builder (:builder-pins report)
+                                   :c11 (select-keys owner [:source-mode :source-content-hash
+                                                            :builder-semantic-hash :verifier-semantic-hash
+                                                            :functions-semantic-hash :plan-semantic-hash])}
+               :commitments {:package-id (:digest candidate) :producer-id (:producer-id candidate)
+                             :source-id (get-in candidate [:package "integrity" "sourceId"])
+                             :package-evidence-id (get-in candidate [:package "integrity" "evidenceId"])
+                             :evidence-join-id (:report-id evidence) :plan-id (:plan-id preauthorization)
+                             :request (:target-request-metadata input)
+                             :receipt receipt :receipt-id receipt-id}}]
+    (assoc facts :artifact-id (bootstrap/p15-s23-c11-mir-digest facts))))
+
+(defn checked-core-js-handoff
+  "Build the exact application for the canonical JS route. The returned data
+   is descriptive. Only the process-local job can request emission."
+  [job]
+  (recheck-checked-core-inputs! job)
+  (let [{:keys [input owner specialization]} (build-js-specialization job checked-core-js-request)
+        {:keys [mir verification receipt receipt-id]} specialization]
+    (js-emission-input job input owner mir verification receipt receipt-id)))
+
+(defn recheck-checked-core-js!
+  "Bind every field to the job, current owner and fresh C11 verifier again
+   before publishing the target product. Return only the source snapshot."
+  [job application]
+  (let [path (:source-path (checked-core-target-payload job))]
+    (bootstrap/p15-s23-c11-mir-require-trusted-carrier! path :js-application application :reject)
+    (let [mir (:mir-module application)
+          receipt (get-in application [:commitments :receipt])
+          {:keys [input owner report]} (verify-js-specialization job mir receipt)
+          expected (js-emission-input job input owner mir (:verification report) receipt (:receipt-id report))]
+      (bootstrap/p15-s23-c11-mir-require-strict-structure!
+       path expected application :exact-checked-core-js-handoff)
+      (recheck-checked-core-inputs! job))))
+
+(defn checked-core-to-js-module!
+  "Emit the prepared job's JS specialization into a fresh output directory.
+   Options are exactly the Node 20 ES2022 ESM request and output path."
+  [job options]
+  ((requiring-resolve 'uniform.backend.js-checked-mir/compile-checked-core!) job options))
 
 (defn forward-checked-core-silicon
   "Return the exact original Checked Core byte sequence for the independently

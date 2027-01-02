@@ -2,7 +2,12 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [uniform.bootstrap :as bootstrap]
+            [uniform.backend.js :as js]
+            [uniform.backend.js-checked-mir :as backend]
             [uniform.c2-pass-cache :as cache]
+            [uniform.cli.compile-request :as compile-request]
+            [uniform.compiler.checked-targets :as targets]
+            [uniform.compiler.silicon-target :as silicon]
             [uniform.compiler.application :as application]
             [uniform.compiler.checked-core-binding-report :as bindings]
             [uniform.compiler.checked-core-export :as export]
@@ -914,3 +919,102 @@
                               :target :js-ts :platforms {:js-ts nil :node "20"}
                               :locked? true}]
                        (fn [] (application/export-checked-core path)))))))))))
+
+(deftest checked-target-grammar-is-closed-and-separate
+  (let [args (fn [& flags] (into ["compile" selector "-o" "target/result"] flags))
+        parse (fn [& flags]
+                (compile-request/checked-shape!
+                 (apply args flags) #(throw (ex-info "invalid" %))))
+        js (parse "--target" "js-ts" "--lowering" "checked-core")
+        joint (parse "--target" "silicon-i64" "--calendar" "scheduled" "--target" "js")]
+    (is (= [:js-ts] (:targets js)))
+    (is (nil? (:calendar js)))
+    (is (= [:js-ts :silicon-i64] (:targets joint)))
+    (is (= "scheduled" (:calendar joint)))
+    (is (= [:silicon-i64] (:targets (parse "--calendar" "fixed" "--target" "silicon-i64"))))
+    (is (not (compile-request/checked-targets? (args "--target" "js"))))
+    (is (not (compile-request/checked-targets? (args "--target" "silicon-i64"))))
+    (is (not (compile-request/checked-targets? (args "--target" "c" "--lowering" "verified-mir"))))
+    (doseq [flags [["--target" "js" "--target" "js-ts" "--lowering" "checked-core"]
+                   ["--target" "silicon-i64" "--lowering" "checked-core"]
+                   ["--target" "silicon-i64" "--calendar" "auto"]
+                   ["--target" "silicon-i64" "--calendar" "scheduled" "--calendar" "fixed"]
+                   ["--target" "js" "--target" "c" "--calendar" "scheduled"]
+                   ["--target" "js" "--calendar" "fixed"]
+                   ["--target" "silicon-i64" "--calendar" "fixed" "--lowering" "runtime-derived"]
+                   ["--target" "silicon-i64" "--calendar" "fixed" "--target" "silicon-i64"]
+                   ["--target" "jvm" "--lowering" "checked-core"]
+                   ["--target" "js" "--lowering" "checked-core" "--destination" "other.edn"]
+                   ["--target" "js" "--lowering" "checked-core" "--output" "target/other"]
+                   ["--target" "js" "--lowering" "checked-core" "--"]
+                   ["--target" "js" "--lowering" "checked-core" "extra"]]]
+      (is (seq (:missing-fields (refusal #(apply parse flags)))) (str flags)))
+    (with-redefs [silicon/available? (constantly false)]
+      (is (= [:js-ts] (targets/supported-targets)))
+      (is (not (str/includes? (targets/help-text) "silicon-i64"))))
+    (with-redefs [silicon/available? (constantly true)]
+      (is (str/includes? (targets/help-text) "silicon-i64")))))
+
+(deftest checked-target-refusals-before-compilation
+  (let [path (str "target/checked-refusal-" (java.util.UUID/randomUUID))
+        options {:source-path selector :targets [:js-ts :silicon-i64]
+                 :calendar "scheduled" :output-path path}]
+    (is (= "U08-REQUEST" (:id (refusal #(targets/compile-source! [:source-path selector])))))
+    (let [counted (atom 0)
+          using-comparator (into (sorted-map-by (fn [a b] (swap! counted inc) (compare a b))) options)]
+      (reset! counted 0)
+      (is (= "C11-MODULE" (:id (refusal #(targets/compile-source! using-comparator)))))
+      (is (zero? @counted)))
+    (with-redefs [application/prepare-checked-core-targets
+                  (fn [_] (throw (AssertionError. "invalid request reached source construction")))
+                  silicon/register!
+                  (fn [_] (throw (ex-info "driver absent" {:id "U08-SILICON"
+                                                            :missing-fact :registered-silicon-i64})))]
+      (doseq [[k value] [[:calendar nil] [:calendar "scheduled-or-fixed"] [:targets [:jvm]]
+                         [:targets [:silicon-i64 :js-ts]] [:targets [:js-ts :js-ts]]
+                         [:targets [:js-ts]] [:targets []] [:receipt {:status :passed}]
+                         [:authority :installed]]]
+        (is (= "U08-REQUEST" (:id (refusal #(targets/compile-source! (assoc options k value)))))))
+      (is (= "C14-INPUT" (:id (refusal #(targets/compile-source!
+                                           (assoc options :output-path "target/../outside"))))))
+      (let [failure (refusal #(targets/compile-source! options))]
+        (is (= "U08-SILICON" (:id failure)))
+        (is (= selector (get-in failure [:source-span :source])))
+        (is (= 1 (get-in failure [:source-span :start :line]))))
+      (is (not (.exists (java.io.File. path)))))))
+
+(deftest target-artifact-uc01-carriers
+  (let [value {"b" [nil false true {} [] "000" "-9223372036854775808" "9007199254740993"]
+               "a" {"k" "a\u0000\t\n\"\\\ud83c\udf09"}}
+        raw (uc01/canonical-bytes value)]
+    (is (= value (uc01/decode-canonical raw)))
+    (is (java.util.Arrays/equals ^bytes raw ^bytes (uc01/canonical-bytes (uc01/decode-canonical raw))))
+    (let [at-limit (nth (iterate vector {}) 47)]
+      (is (= at-limit (uc01/decode-canonical (uc01/canonical-bytes at-limit))))
+      (is (some? (refusal #(uc01/decode-canonical (uc01/canonical-bytes [at-limit]))))))
+    (doseq [text ["" " " "{} " "{}{}" "0" "-1" "1e2" "nil" "[true,]" "[,]" "[null"
+                  "[false,null,1]" "{\"z\":true,\"b\":false}" "{\"a\":null,\"a\":false}"
+                  "{\"a\": true}" "{foo:true}" "\"\\n\"" "\"\\u0061\"" "\"\\ud800\""
+                  (str (apply str (repeat 49 "[")) (apply str (repeat 49 "]")))]]
+      (is (some? (refusal #(uc01/decode-canonical (uc01/utf8-bytes text)))) text))
+    (is (some? (refusal #(uc01/decode-canonical (byte-array [(unchecked-byte 0xff)])))))))
+
+(deftest checked-target-publication-is-atomic-on-late-refusal
+  (let [path (str "target/checked-late-" (java.util.UUID/randomUUID))
+        directory (.toPath (java.io.File. path))
+        output (str path "/one")
+        options {:source-path selector :targets [:js-ts] :calendar nil :output-path output}
+        original backend/recheck-checked-module!
+        entered (atom 0)]
+    (try
+      (with-redefs [silicon/register! (fn [_] (throw (AssertionError. "JS relied on Silicon")))
+                    backend/recheck-checked-module!
+                    (fn [job module]
+                      (swap! entered inc)
+                      (is (not (.exists (java.io.File. output))))
+                      (original job module)
+                      (throw (ex-info "Test refusal after staging" {:id "late-refusal"})))]
+        (is (= "late-refusal" (:id (refusal #(targets/compile-source! options)))))
+        (is (= 1 @entered))
+        (is (empty? (seq (.listFiles (.toFile directory))))))
+      (finally (js/delete-tree! directory)))))

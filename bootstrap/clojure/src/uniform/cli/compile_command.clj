@@ -1,7 +1,8 @@
 (ns uniform.cli.compile-command
   "Dispatch for the bootstrap compile command."
   (:refer-clojure :exclude [run!])
-  (:require [clojure.string :as str]))
+  (:require [clojure.string :as str]
+            [uniform.cli.compile-request :as request]))
 
 (defn- operation-value
   [resolve-operation operation]
@@ -11,7 +12,7 @@
   [resolve-operation operation & arguments]
   (apply (resolve-operation operation) arguments))
 
-(defn run!
+(defn- run-single!
   [resolve-operation arguments]
   (let [path (second arguments)
         request (invoke resolve-operation
@@ -84,6 +85,19 @@
                        'p18-t04-compile-executable-file!
                        path output-path))
           (prn (invoke resolve-operation 'compile-file path)))))))
+
+(defn run!
+  [resolve-operation arguments]
+  (cond
+    (= ["compile" "--help"] (vec arguments))
+    (print ((requiring-resolve 'uniform.compiler.checked-targets/help-text)))
+
+    (request/checked-targets? arguments)
+    (let [shape (request/checked-shape!
+                 arguments #(invoke resolve-operation 'p18-t04-fail! "P18T04002" %))]
+      (prn ((requiring-resolve 'uniform.compiler.checked-targets/compile-source!) shape)))
+
+    :else (run-single! resolve-operation arguments)))
 
 (defn run-target-policy!
   "Run a policy-only check for one source-declared target request.

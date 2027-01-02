@@ -5,6 +5,7 @@
             [uniform.cli.commands.compiler :as compiler-commands]
             [uniform.cli.commands.platform :as platform-commands]
             [uniform.cli.compile-command :as compile-command]
+            [uniform.cli.compile-request :as compile-request]
             [uniform.cli.destination :as destination]
             [uniform.stage0-output :as stage0-output]))
 
@@ -119,4 +120,9 @@
 (defn dispatch!
   "Dispatches arguments. Returns false only when the command is unknown."
   [resolve-operation arguments]
-  (destination/with-options! arguments #(dispatch-command! resolve-operation %)))
+  ;; The selector family has one source policy and two separately verified
+  ;; projections. Never manufacture a singleton destination from the first
+  ;; --target. Its closed option grammar rejects --destination itself.
+  (if (compile-request/checked-targets? arguments)
+    (dispatch-command! resolve-operation arguments)
+    (destination/with-options! arguments #(dispatch-command! resolve-operation %))))

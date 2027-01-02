@@ -23,6 +23,11 @@ The constructor replays those inputs before verification; policy extraction
 alone does not accept the program. The producer accepts no supplied Core, MIR,
 verifier report, construction token or target eligibility certificate.
 
+For the separate `:core` selector profile, use the
+[Checked Core command](compiler-checked-core-export.md#compile-the-checked-targets).
+It shares the verified lowering and ES module printer. Its schema 2 manifest,
+request commitments and typed boundary errors are specific to that profile.
+
 ## Compile and run the example
 
 The recorded toolchain for this example is OpenJDK 21.0.13, Clojure CLI

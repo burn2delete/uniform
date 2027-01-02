@@ -3075,7 +3075,7 @@
   (let [path (get (get application :source) :path)]
     {:artifact :uniform/b1-checked-js-input :schema-version 1 :status :rejected
      :diagnostics [{:diagnostic-id rule :rule rule :severity :error :stage :backend-eligibility
-                    :backend :uniform.backend/js-ts :profile :hosted :target :js-ts
+                    :backend :uniform.backend/js-ts :profile (get (get application :mir-module) :profile) :target :js-ts
                     :input-artifact (get application :artifact-id) :source-span {:file path :source path}
                     :origin-chain [] :missing-fact missing :fallback-status :rejected
                     :remediation :reconstruct-current-source-and-c14-eligibility}]}))
@@ -3102,7 +3102,7 @@
   (b1-js-all?
    [(= {:kind :node :version-major 20 :ecmascript :es2022 :module-format :esm}
        (get runtime :host))
-    (= :managed (get runtime :family)) (= :hosted (get runtime :profile))
+    (= :managed (get runtime :family)) (= (get (get application :mir-module) :profile) (get runtime :profile))
     (= :js-ts (get runtime :target))
     (= {:arithmetic :ecmascript-bigint-operators
         :boundary-checks :generated-primitive-type-and-range-checks
@@ -3118,15 +3118,36 @@
     (= #{} (get runtime :external-capabilities)) (= [] (get runtime :package-imports))
     (= [] (get runtime :polyfills)) (= :synchronous-only (get runtime :event-loop))]))
 
+(defn b1-js-selector-input? [application lowering]
+  (let [mir (get application :mir-module) commitments (get application :commitments)
+        receipt (get commitments :receipt) export (first (get (get lowering :abi) :exports))]
+    (b1-js-all?
+     [(= :uniform/checked-core-js-application (get application :artifact))
+      (= :none (get application :authority))
+      (= (get commitments :request) (get mir :target-request-metadata))
+      (= "js-ts" (get receipt "target"))
+      (= "js.checked.0" (get mir :execution-profile) (get receipt "profile"))
+      (= (get mir :source-core) (get receipt "coreId"))
+      (= (get receipt "evidenceId") (get (get commitments :request) :evidence-id))
+      (= (get receipt "packageRequestId") (get (get commitments :request) :package-request-id))
+      (= (get receipt "evidenceRequestId") (get (get commitments :request) :evidence-request-id))
+      (= 1 (count (get (get lowering :abi) :exports))) (= "choose" (get export :export-name))
+      (= [:uniform/bool :uniform/i64 :uniform/i64] (get export :parameters))
+      (= :uniform/i64 (get export :return)) (= #{} (get export :effects) (get export :throws))
+      (= #{:export-argument-validation :result-validation :typed-error-translation}
+         (get (get (get lowering :runtime) :services) :generated))])))
+
 (defn b1-build-checked-js-input [application lowering]
   (let [mir (get application :mir-module) core (get application :checked-core)
         report (get application :mir-verification)
         input {:application-id (get application :artifact-id)
                :checked-core-id (get core :artifact-id) :mir-module-id (get mir :module-id)}]
     (if (b1-js-all?
-         [(= [:uniform/compiler-application :accepted :js-ts]
-             [(get application :artifact) (get application :status) (get application :source-target)])
-          (= [:uniform/c14-checked-js-lowering 1 :accepted :uniform.backend/js-ts :hosted :js-ts]
+         [(= [:accepted :js-ts] [(get application :status) (get application :source-target)])
+          (if (= :core (get mir :profile))
+            (b1-js-selector-input? application lowering)
+            (= [:uniform/compiler-application :hosted] [(get application :artifact) (get mir :profile)]))
+          (= [:uniform/c14-checked-js-lowering 1 :accepted :uniform.backend/js-ts (get mir :profile) :js-ts]
              [(get lowering :artifact) (get lowering :schema-version) (get lowering :status)
               (get lowering :backend) (get lowering :profile) (get lowering :source-target)])
           (= {:target :js-ts :runtime :node20 :language :es2022 :module-format :esm} (get lowering :target))
@@ -3141,10 +3162,10 @@
           (= {:mode :checked :representation :bigint :width 64 :signed true
               :minimum "-9223372036854775808" :maximum "9223372036854775807"
               :overflow :raise-error-numeric :number-mixing :rejected
-              :check-elision :forbidden :operation :add} (get lowering :numeric))
+              :check-elision :forbidden :operation (if (= :core (get mir :profile)) :none :add)} (get lowering :numeric))
           (b1-js-runtime-valid? application (get lowering :runtime))])
       {:artifact :uniform/b1-checked-js-input :schema-version 1 :status :accepted
-       :backend :uniform.backend/js-ts :profile :hosted :source-target :js-ts
+       :backend :uniform.backend/js-ts :profile (get mir :profile) :source-target :js-ts
        :target (get lowering :target) :input input :source (get application :source)
        :abi (get lowering :abi) :runtime (get lowering :runtime) :numeric (get lowering :numeric)
        :evidence (get lowering :evidence)

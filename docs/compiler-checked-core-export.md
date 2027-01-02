@@ -8,6 +8,8 @@ can build a single target-neutral `scalar-select.0` graph from
 the JavaScript and Silicon profiles separately. This is a study artifact.
 The export stops after C6 through C10 and before C11, with no MIR, module,
 image, runtime services or execution permission.
+The [checked target driver](#compile-the-checked-targets) consumes this
+same export and publishes only the requested development products.
 
 ## Inputs and dependencies
 
@@ -441,3 +443,132 @@ process-local job identity, C11 non-vector carrier refusals, direct refusals
 for unsupported `throw`, `cleanup`, `global` and `closure` operation tags, and
 prepared-job target work after deletion of the application source file.
 The public checkout needs no external project source or credentials.
+
+## Compile the checked targets
+
+Use a clean source checkout and a fresh relative output directory. Each
+invocation owns one preparation and one publication. The source still
+declares both targets. A command chooses which products to emit without
+changing that declaration. Use `clojure -M:uniform compile --help` to
+inspect current targets if a packaged launcher is selected. A plain `--target js` retains the
+[hosted route](compiler-checked-js-modules.md).
+
+### JavaScript
+
+The JS projection needs the ordinary compiler and Node 20. The public
+checkout has no dependency on the optional Silicon tools.
+
+```sh
+src=examples/checked-core/choose.uform
+bin/uniform compile --help
+bin/uniform compile "$src" --target js --lowering checked-core -o target/selector-js
+node --input-type=module -e '
+  import {choose} from "./target/selector-js/program.mjs"
+  console.log(choose(true, 9007199254740993n, -3n))
+  console.log(choose(false, -3n, -9223372036854775808n))'
+```
+
+Expect `9007199254740993n` and `-9223372036854775808n`. The export checks
+arity before inspecting arguments, then primitive Boolean, then type and
+signed range for each BigInt in order, including the unselected operand.
+There is no Number coercion. The first violation throws a
+`UniformABIError` before entry. Its own enumerable fields include
+`name`, `kind` and `origin` (logical path and exact byte digest).
+An `:arity` error adds expected and actual arities. A `:type` or
+`:range` error adds zero-based `argumentIndex`, `expected` and
+`actualType`. A malformed target result raises `UniformTargetError`.
+The source itself is pure.
+
+[The application adapter](../bootstrap/clojure/src/uniform/compiler/application.clj)
+takes the JS projection of the live prepared job through C11 and keeps its
+pending builder stamp separate from the passed verifier report. The
+[backend](../bootstrap/clojure/src/uniform/backend/js_checked_mir.clj) uses
+the current C14, B1 and B6 builders and their separate verifiers. It checks
+the JS syntax, validates the job and C11 receipt again and rechecks all the
+owners and the physical source before publication. Changing or deleting
+that source invalidates emission from this job even though the pure U07
+snapshot operations above can still inspect it.
+
+A caller with a prepared job may also emit just the six JS files using
+`application/checked-core-to-js-module!` with that job and
+`{:output-path "target/selector-module" :target :js-ts :runtime :node20
+:language :es2022 :module-format :esm}`. A descriptive handoff, MIR,
+receipt or caller-supplied verifier cannot substitute for the job.
+
+### Optional Silicon driver
+
+Install the separately distributed driver interface
+`uniform.selector.driver/0.1.0` in a trusted, isolated tool checkout.
+Set `UNIFORM_SILICON_ROOT` to its absolute repository root and
+`UNIFORM_SILICON_NODE` to its absolute Node executable (tested with
+24.18.0). Leave Node 20 on the compiler PATH for JS. The installation
+needs the matching generated board, Lean 4.37.1, Lake, the two native
+importer tools and their checked source closure. Run the provider's
+offline refinement check before registration. Use an installation
+controlled by the caller, with no concurrent writers. These environment
+variables select executable tools. Do not point them at an untrusted
+source tree.
+
+```sh
+bin/uniform compile --help
+bin/uniform compile "$src" --target silicon-i64 --calendar fixed -o target/selector-fixed
+bin/uniform compile "$src" --target js --target silicon-i64 \
+  --calendar scheduled -o target/selector-joint
+```
+
+The registered target is `silicon.inet-i64-uma64.0`, machine
+`uniform-silicon-inet-i64-uma64-128b-v0`, one context, 64 GiB unified
+memory. The [transport](../bootstrap/clojure/src/uniform/compiler/silicon_target.clj)
+pins its script closure, both registration digests and the ABI. The selected
+registration binds the registry, descriptor, board, runtime and exact
+calendar configuration. The two configurations need distinct identities
+even when they produce identical ROM bytes. No calendar is implicit.
+The driver invokes the independent importer on the unmodified UC01 package
+and source. A second process rebuilds and compares the complete static
+product. The host also checks source and request identities, configuration,
+ordered ports, static bounds, encoding and raw ROM digest. The Silicon-only
+request makes no C11 or JS product. Local executables, child processes
+and filesystem integrity remain trusted. No request contacts a device.
+
+### Publication and refusals
+
+The [driver API](../bootstrap/clojure/src/uniform/compiler/checked_targets.clj)
+accepts exactly `:source-path`, `:targets`, `:calendar` and
+`:output-path`. Supply a nonempty subset of `[:js-ts :silicon-i64]` in
+that order. Use `nil` for JS alone. CLI aliases `js` and `js-ts` denote
+one request. The CLI normalizes target order, rejects duplicate aliases,
+conflicting lowerings, destination overrides and unsupported targets. Use
+a fresh single relative name or a path below `target/`. Work in a private
+directory with one writer. Publication requires an atomic directory rename.
+
+| Files | What to inspect |
+| --- | --- |
+| `source.uform`, `checked-core.uc01` | Exact input and common package |
+| `evidence.uc01`, `requests.uc01` | Evidence join and unsigned two-request plan |
+| `program.mjs`, `program.d.ts`, `package.json`, `program.mjs.map` | JS, public types, ES module metadata, source map with exact byte spans and UTF-16 positions |
+| `manifest.edn`, `provenance.edn` | JS schema 2, both request domains, C11 receipt, compiler owners and verifier reports |
+| `program.rom`, `silicon.uc01` | 16 bytes per instruction, little-endian, and the verified static descriptor with image hex |
+| `targets.uc01` | Closed inventory, byte digests and lengths, ordered target rows and result ID |
+
+Only the requested rows and their artifacts are present. The result ID
+uses domain `uniform.checked-targets` over the inner `result` object. The
+inventory excludes its own envelope. The two request ID domains remain
+distinct. Preserve checkout-specific evidence with its own job and keep
+source-bearing artifacts private. The manifest records syntax validation
+only. Execution, model proofs and installation require independent evidence.
+Every product is unsigned with no admission, execution or deployment grant.
+
+Try a missing calendar, a single-target source, an unavailable driver or
+a pre-existing output. Expect a structured refusal and no new output.
+`U08-REQUEST` covers invalid API shapes and `U08-SILICON` covers driver
+refusals. Parser, source and backend failures retain their owning diagnostic.
+The [publication tests](../bootstrap/clojure/test/uniform/compiler/checked_core_application_test.clj)
+inject a late failure. The [backend tests](../bootstrap/clojure/test/uniform/backend/js_checked_mir_test.clj)
+execute Node, inspect receipts and source maps, and reject substitutions.
+Run both and the existing public API suites with Node 20 on PATH.
+
+```sh
+clojure -M:dev-test --namespace uniform.compiler.checked-core-application-test \
+  --namespace uniform.backend.js-checked-mir-test \
+  --namespace uniform.compiler.application-test --namespace uniform.cli-test
+```
