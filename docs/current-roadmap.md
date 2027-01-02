@@ -29,6 +29,42 @@ I64 and Bool, checked addition, eager bindings, branches, and fixed-arity
 nonrecursive calls. The emitted Node module accepts its own runtime inputs.
 [Checked scalar JavaScript modules](compiler-checked-js-modules.md)
 
+## Uniform One integration
+
+The [master build order](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#build-order)
+numbers system tests separately from [D2 milestones](implementation-roadmap.md#milestone-alignment)
+and [component outcomes](component-roadmaps/README.md#integration-outcomes).
+The cross-repository replays need the named sibling checkouts.
+
+- **Steps 1-3, OS M0.** Language checks the OS startup source against
+  Computer's board grant. Run `clojure -Srepro -M tools/sim_boot_test.clj`
+  with those inputs. The [stage-0 projection](../proofs/sim-boot/README.md)
+  emits a non-deployable receipt. Removing the interrupt provider must
+  give `P7-MMIO` before assembly. Give Silicon the receipt and projection
+  to reproduce the ROM and [boot traces](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#first-build).
+  Next compare the same image across reset on one FPGA bitstream with
+  Computer and OS. Simulator output alone leaves M0 open.
+- **Checked Core in parallel.** The [prepared job](compiler-checked-core-export.md#prepared-multi-target-job-boundary)
+  for `choose.uform` gives the JS request a C11 product and verifier
+  report. Forward the original UC01 bytes to Silicon. Refuse an unrelated
+  job with `U07-JOB`. The [WP-U07 and H08-H10 comparison](https://github.com/burn2delete/uniform-specs/blob/9b98968720dc0db4960f5f0b8c50efbe506fffa5/convergence-specialization-execution/README.md)
+  covers 272 offline C11 walks and three simulated processor layers.
+  The owner [authorized WP-U06, WP-U08 and WP-H12 in parallel](https://github.com/burn2delete/uniform-specs/blob/main/ROADMAP.md#language-compiler-and-convergence).
+  Evidence remains open. For WP-U06 run the generated public JS on the
+  same 17 packages and 16 vectors each. For WP-U08 reject crossed requests
+  and verify dispatch to the independent Silicon consumer. Preserve both
+  request identities for joint validation with the WP-H12 board proof.
+  [M1A execution and the M1B proof](https://github.com/burn2delete/uniform-specs/blob/main/CONVERGENCE-DECISIONS.md#d-13-milestone-and-proof-scope)
+  retain their own acceptance criteria.
+- **Step 6, OS M4.** Language supplies the SDK and diagnostics.
+  Native Compiler supplies the compiler, runtime, library and build
+  inputs. On the standalone kit from step 5, build and debug an app, reject an
+  undeclared effect, rebuild the compiler twice, compare canonical
+  outputs and boot the locally rebuilt OS. Repeat on U1 at steps 8-10
+  with source manifests and offline recovery. The Linux rebuild below,
+  on-device self-hosting and the P15/P18 release proofs each need
+  their own evidence.
+
 ## What the compiler still needs to build itself
 
 1. **Type-check, effect-check, ownership-check, safety-check, build/optimize/verify MIR, lower/verify Linux x86_64 LLVM IR, emit/verify ELF64 relocatable objects + B13 bundles, verify SH-21 meta-compiler legality, and archive/verify the SH-19 native runtime ABI + frontend library for the compiler's own frontend modules.** The
