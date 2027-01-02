@@ -175,15 +175,16 @@
         parsed (reader/with-stage0-host-numeric-literals
                  #(b/c2-reader-products-clojure-oracle p text b/standard-reader-options))
         rows (:value (first (:form-tree parsed)))
+        ;; Pin the original P7 stream independently of the OS fixture.
+        expected [85 256 516 257 258 260 260 260 260 259 260]
         image (boot/build path board)
         ports (mapv first (:inputs image))
         program (edn/read-string (:silicon image))]
     (is (= 1 (count (:root-form-ids parsed))))
     (is (vector? rows))
     (is (every? #(and (vector? %) (= 9 (count %))) rows))
-    (is (= #{85 256 257 258 259 260 516} (set (map last rows))))
-    ;; Compare the entire ordered stream, including repeated halt words.
-    (is (= (mapv last rows)
+    (is (= expected (mapv last rows)))
+    (is (= expected
            (mapv #(projected-word (zipmap ports (butlast %)) program) rows)))))
 
 (deftest memory-service-is-private
