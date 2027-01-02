@@ -602,6 +602,8 @@
            (get-in core [:physical-provenance :source-content-hash])))
     (is (= path (get-in core [:physical-provenance :actual-paths :source])))
     (is (= module (get-in core [:source-core-input :module]) (:module-id mir)))
+    (is (not (contains? mir :execution-profile))
+        "Legacy hosted MIR retains its established record shape")
     (is (= (:target policy) (:source-target core)
            (get-in core [:target-request-metadata :source-target])
            (get-in core [:target-request-metadata :requested-target])))

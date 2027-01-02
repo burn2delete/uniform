@@ -342,6 +342,76 @@ counting or traversing it. A malformed non-vector returns the stable
 than leaking a host collection exception or class name. A vector with the
 wrong number of requests returns the same diagnostic with its observed count.
 
+## Prepared multi-target job boundary
+
+`prepare-checked-core-targets` validates the exact package and both target
+entries, then returns a process-local opaque job. These calls use the JS
+request (`js-ts`, profile `js.checked.0`) and the Silicon request
+(`silicon-i64`, profile `silicon.inet-i64-uma64.0`) already committed by the
+source policy.
+
+```clojure
+(let [prepared (application/prepare-checked-core-targets source-path)
+      job (:job prepared)
+      js-request {:module "convergence.scalar" :export "choose" :entry "e0"
+                  :target "js-ts" :profile "js.checked.0"
+                  :parameter-types ["Bool" "I64" "I64"] :result-type "I64"}
+      js (application/specialize-checked-core-js job js-request)
+      replay (application/verify-checked-core-js-specialization
+              job (:mir js) (:receipt js))
+      silicon (application/forward-checked-core-silicon job)]
+  {:core-id (:core-id prepared)
+   :package-request-ids (:package-request-ids prepared)
+   :evidence-request-ids (:request-ids prepared)
+   :mir-verifier-status (get-in js [:mir :verification-status])
+   :c11-verification-status (get-in js [:verification :status])
+   :receipt-replay-status (:status replay)
+   :silicon-c11-products (:c11-products silicon)
+   :authority (:authority prepared)})
+```
+
+The two ordered ID vectors are separate request identity domains. The
+`package-request-ids` hash the package's target requests; `request-ids` hash
+the evidence-bound preauthorization plan requests. They are JS then Silicon
+and are not interchangeable, even when they name the same target and profile.
+The plan remains a proposal with no authority, the package request seals are
+null, and target entry validation is `:validated`. The C11 MIR
+builder leaves `:verification-status :pending`; a separate C11 verifier
+returns `:verification :status :passed`. Receipt replay also returns
+`:status :passed` only after rerunning the current C11 verifier and matching
+the exact MIR and receipt. None of these results seals a package request or
+grants target execution authority. Silicon forwarding returns the package
+bytes with `:c11-products 0`; it does not build or verify MIR or run hardware.
+
+Every consumer checks that the supplied value is the exact plain `Object`
+job type before using it as a key in the private weak identity registry. `nil`,
+collections, strings, keywords and objects of other classes receive
+`U07-JOB` before registry access. An unrelated plain `(Object.)` passes the
+class check but is absent from this process's registry, so it also receives
+`U07-JOB`. The job is not serialized and conveys no authority outside the
+process that created it.
+
+The prepared job owns the source snapshot's package, evidence and
+preauthorization data. Editing or deleting the application source after
+preparation does not change that snapshot; run preparation again to produce a
+job for the changed source. Forwarding returns a copy of the exact original
+UC01 bytes and does not run C11. JS specialization and receipt replay invoke
+the currently pinned C11 owner source on the prepared data; they do not reopen
+or reread the application `.uform` file. Each JS receipt includes current C11
+owner identities, so changing the C11 owner invalidates an old receipt for
+current-owner replay; specialize and replay again against that owner. A
+disposable-source regression prepares the job, deletes the application file,
+then completes Silicon forwarding, JS specialization and receipt replay. The
+C11 owner-source lookup remains required and is performed independently for
+each C11 operation.
+
+At C11 ingress, the canonical `:core-nodes` field must be a vector before
+operation traversal, `first`, `rest` or carrier-size checks. A malformed
+carrier is rejected as `C11-MODULE` / `:canonical-core-node-carrier`. The
+diagnostic builder also avoids traversing a malformed carrier while deriving
+source context, so direct C11 requests return the owned refusal instead of a
+host collection exception.
+
 ## Regression checks
 
 ```sh
@@ -355,5 +425,8 @@ clojure -J-Xmx2g -M:dev-test --progress \
 
 These checks exercise exact bytes and identities, source policy, binding
 shadowing, stale products, invalid branches, tampered digest requests,
-recomputed hashes over malformed tables and malformed source occurrences.
+recomputed hashes over malformed tables and malformed source occurrences,
+process-local job identity, C11 non-vector carrier refusals, direct refusals
+for unsupported `throw`, `cleanup`, `global` and `closure` operation tags, and
+prepared-job target work after deletion of the application source file.
 The public checkout needs no external project source or credentials.
