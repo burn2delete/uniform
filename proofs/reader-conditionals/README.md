@@ -182,6 +182,36 @@ finite map by a list of distinct keys. It establishes the comparison rule
 for these records. Execution of the Uniform compiler, its type checker,
 the host implementation and generated code remain outside this proof.
 
+## Hosted grammar reuse
+
+[Grammar.lean](Grammar.lean) models one empty or validated entry. A key
+contains the logical path, resolved path, full byte sequence and owner
+policy identity. The policy includes the decoder, extractor and validator.
+The model distinguishes current input, missing input and a bypass with its
+own result. A hit runs validation again. A failed lookup or a bypass leaves
+the slot empty. Only a stable validated table can enter the slot.
+
+`step_eq_fresh` and `step_preserves` establish result equality and the
+entry invariant. `trace_eq_fresh` lifts them to arbitrary finite sequences
+of requests and downstream observations. The observer gets the current
+input and the complete success or refusal at each step.
+`separate_invocations` shows that starting another invocation with an empty
+slot preserves that trace. No destination or selection enters the state.
+
+For each fixture [verify.clj](verify.clj) compares the standalone table
+port with two ordinary reads. It checks actual table identity on reuse,
+whole reader products including metadata, raw recovery, diagnostic data
+and fresh receipts. It then checks the result against authenticated SH03
+and the shared model. The [hosted tests](../../bootstrap/clojure/test/uniform/reader/hosted_build_test.clj)
+exercise changes of path, byte content, reader and policy, plus independent
+calls, failure and thread boundaries.
+
+The theorem assumes a current snapshot and deterministic extraction for
+eligible inputs. Filesystem behavior, callback identity, the Clojure
+reader, eligibility checks, scope cleanup and performance are empirical
+obligations. The hosted optimization introduces no new Uniform reader
+syntax or persistent key.
+
 ## Trust boundary
 
 The independent manual projection supplies a comparison for selected

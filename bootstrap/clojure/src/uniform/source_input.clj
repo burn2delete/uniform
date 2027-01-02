@@ -3,7 +3,8 @@
 
   The bootstrap foundation owns the captured default callbacks.  This leaf
   keeps only an invocation-local context and products returned by those
-  callbacks; callers cannot register defaults or provide a product directly.")
+  callbacks; callers cannot register defaults or provide a product directly."
+  (:require [uniform.reader.grammar :as grammar]))
 
 (def ^:private ^:dynamic *context* nil)
 (def ^:dynamic *module-analysis-interposed?* false)
@@ -35,7 +36,7 @@
   (if *context*
     (thunk)
     (binding [*context* (atom {:defaults (bootstrap-defaults)})]
-      (thunk))))
+      (grammar/with-scope thunk))))
 
 (defn with-module-analysis-interposition
   "Disable module-product reuse while module-analysis operations are injected."

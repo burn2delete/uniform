@@ -1,3 +1,48 @@
+;; Only the compatibility reader may reuse the Uniform-owned grammar.
+;; Keep the authenticated SH03 and standalone table paths independent.
+(clojure.core/require 'uniform.reader.grammar)
+
+(def ^:private standard-compatibility-reader uniform.reader/compatibility-reader-products)
+
+(def ^:private stage1-grammar-owner
+  {:resolve stage1-reader-owned-source-file
+   :extract stage1-reader-extract-table
+   :validate! stage1-reader-validate-table!})
+
+(def ^:private stage1-grammar-defaults
+  (mapv (fn [v] [v @v])
+        [#'stage1-reader-table #'stage1-reader-table-form
+         #'stage1-reader-owned-source-file #'stage1-reader-extract-table
+         #'stage1-reader-validate-table! #'stage1-reader-fail!
+         #'slurp #'io/reader #'io/input-stream #'io/copy #'read
+         #'io/make-reader #'io/make-input-stream
+         #'read-source-form-records #'bootstrap-read-source-form-records
+         #'c2-source-unit-record #'c2-token-record #'c2-form-record
+         #'stage1-reader-token-stream #'stage1-reader-products-from-token-stream
+         #'read-source-form-records-host-oracle
+         #'reader-host-oracle/read-source-form-records-host-oracle
+         #'line-start-indices #'skip-ignored! #'source-span #'safe-excerpt
+         #'abbreviation-kind #'source-metadata #'form-kind
+         #'classify-reader-diagnostic #'fail!
+         #'source-span/line-start-indices #'source-span/source-span
+         #'source-span/line-terminator-char? #'source-span/char-index-at
+         #'source-span/source-location #'source-span/utf8-byte-count
+         #'reader-cursor/skip-ignored! #'reader-cursor/skip-line-comment!
+         #'reader-primitives/safe-excerpt #'reader-primitives/abbreviation-kind
+         #'reader-primitives/source-metadata #'reader-primitives/form-kind]))
+
+(defn- compatibility-reader-table []
+  (let [owner (when (and (string? stage1-reader-source-path)
+                         (nil? *authenticated-source-form-records*)
+                         (nil? *h6-seed-data-input*)
+                         (not source-input/*module-analysis-interposed?*)
+                         (not *suppress-read*) (nil? *reader-resolver*)
+                         (nil? *default-data-reader-fn*) (identical? {} *data-readers*)
+                         (every? (fn [[v default]] (identical? default @v))
+                                 stage1-grammar-defaults))
+                stage1-grammar-owner)]
+    (uniform.reader.grammar/table! owner stage1-reader-source-path stage1-reader-table)))
+
 (defn c2-reader-products-lossless-clojure-oracle
   "Read the complete source occurrence product without applying a destination.
 
@@ -10,16 +55,20 @@
     source-path source-text reader-options
     (reader-project-context-for-source source-path)))
   ([source-path source-text reader-options project-context]
-   (uniform.reader/compatibility-reader-products
-    source-path source-text reader-options project-context
-    {:source-unit-record-var #'c2-source-unit-record
-     :reader-table-var #'stage1-reader-table
-     :token-stream-var #'stage1-reader-token-stream
-     :token-record-var #'c2-token-record
-     :parsed-products-var #'stage1-reader-products-from-token-stream
-     :form-record-var #'c2-form-record
-     :reader-fail-var #'c2-reader-fail!
-     :source-span-var #'source-span})))
+   (let [read-products uniform.reader/compatibility-reader-products]
+     (read-products
+      source-path source-text reader-options project-context
+      {:source-unit-record-var #'c2-source-unit-record
+       ;; An injected consumer can inspect or retain the original Var.
+       :reader-table-var (if (identical? standard-compatibility-reader read-products)
+                           #'compatibility-reader-table
+                           #'stage1-reader-table)
+       :token-stream-var #'stage1-reader-token-stream
+       :token-record-var #'c2-token-record
+       :parsed-products-var #'stage1-reader-products-from-token-stream
+       :form-record-var #'c2-form-record
+       :reader-fail-var #'c2-reader-fail!
+       :source-span-var #'source-span}))))
 
 (defn c2-reader-products-clojure-oracle
   ([source-path source-text reader-options]

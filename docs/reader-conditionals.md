@@ -403,6 +403,29 @@ binding for that command. The cached reader uses the same snapshot for
 the routing decision, cache key and any fresh read. The explicit
 development reader APIs remain available for current-source comparisons.
 
+The hosted compatibility reader can share one [validated grammar
+table](../bootstrap/clojure/src/uniform/reader/grammar.clj) across reads in
+one synchronous compiler invocation. The table belongs to
+[`reader.uform`](../bootstrap/uniform/src/uniform/bootstrap/reader.uform).
+For each lookup the reader resolves that owner again, opens the current
+file, compares all bytes and runs the existing validator. An edit anywhere
+in the file, a different logical or canonical path, or a different owner
+forces a fresh read. A miss extracts the table from the bytes just read.
+A failed lookup clears the entry before the diagnostic propagates.
+
+Nested commands share the enclosing grammar scope. Each build still gets
+its own selection receipts. The grammar entry contains no program text,
+occurrences, destination, dependency, grant or selected product. Formatting
+still parses both snapshots. A refused inspection still reads the raw tree
+for recovery. The scope ends on return or exception, and does not travel
+with a bound function or future. The standalone table loader, interposed
+reader callbacks and authenticated inputs retain their existing behavior.
+The [replay checker](../proofs/reader-conditionals/README.md#hosted-grammar-reuse)
+compares full observations before sending them to Lean.
+The [hosted grammar measurements](reader-grammar-reuse.md) compare warm
+and cold CPU, elapsed time, allocation, retained memory and invalidation.
+They include the cases that got slower and the load-order controls.
+
 Replay the [R2 contract and reference](https://github.com/burn2delete/uniform-specs/tree/3b2201842709fe5d8de735bb97dce9f9bb5677f6/reader-conditionals)
 with sibling repositories. The test suite also contains a pinned copy of
 the shared cases for a standalone checkout. Set `UNIFORM_SPECS_ROOT` to the
