@@ -113,7 +113,11 @@ scalar program against all 11 OS vectors in order, including repeated
 halts. They reject extra timing pins, grant fields, capabilities and
 receipt commands. The controller can miss a grant without a new guest
 instruction or extra caller obligation. No language, reader, boot ABI
-or device behavior changes. Production remains on hold.
+or device behavior changes.
+
+The owner authorized merging this simulator source into `main`. The
+boot image is for simulation only. This experiment includes no release
+or deployment.
 
 Run `clojure -Srepro -M tools/sim_boot_test.clj` in this repository.
 Find the commit that landed enhancement 5 in a full Uniform Specs
