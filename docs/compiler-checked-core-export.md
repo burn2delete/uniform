@@ -383,6 +383,17 @@ the exact MIR and receipt. None of these results seals a package request or
 grants target execution authority. Silicon forwarding returns the package
 bytes with `:c11-products 0`; it does not build or verify MIR or run hardware.
 
+The canonical ingress checks one exported root, its declaration, the
+ordered parameter identities, the scalar signature and the postorder
+body before construction. A missing root, renamed export or inconsistent
+signature fails with `C11-MODULE` on both construction and verification.
+Function and operation capability references use the builder's
+`<node-id>:capability-fact` keys. The receipt binds the full current
+owner source and the two scalar function records from its compiled plan,
+`c11-build-scalar-functions-mir` and `c11-verify-scalar-functions-mir`.
+Changing either record invalidates replay. The v2 source loader's own
+generic function identities are outside this receipt.
+
 Every consumer checks that the supplied value is the exact plain `Object`
 job type before using it as a key in the private weak identity registry. `nil`,
 collections, strings, keywords and objects of other classes receive

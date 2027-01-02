@@ -12217,6 +12217,61 @@
                      (get (first remaining) :source-operation))
         (recur (rest remaining)) false))))
 
+; scalar-select.0 has one exported declaration. The validated request fixes
+; its ABI. The adapter places parameters first, then the body in postorder,
+; then the sole function. Validate that boundary before following any roots.
+(defn c11-scalar-canonical-function-valid? [core nodes]
+  (let [roots (get core :root-node-ids) exports (get core :exports)
+        source (get core :source-core-input)
+        function (get nodes (- (count nodes) 1))
+        body (get nodes (- (count nodes) 2))
+        attrs (get function :attributes)
+        params (get attrs :parameter-node-ids)
+        signature {:params [:uniform/bool :uniform/i64 :uniform/i64]
+                   :return :uniform/i64 :latent-effects #{} :throws #{}}
+        shape [(vector? roots) roots (vector? exports) exports
+               (get core :entrypoint) (get source :entrypoint) (get source :module)
+               (get function :node-id) (get function :source-operation)
+               (get attrs :declaration-binding-id) (get attrs :name)
+               (get attrs :visibility) (get attrs :exported?) (get function :type)
+               (vector? params) params (get function :operands) (get body :type)]]
+    (= [true ["f0"] true ['choose] 'choose 'choose 'convergence.scalar
+        "f0" :function "d0" 'choose :public true signature
+        true ["b0" "b1" "b2"] [(get body :node-id)] :uniform/i64]
+       shape)))
+
+(defn c11-scalar-canonical-node-valid? [node index size seen]
+  (let [op (get node :source-operation) attrs (get node :attributes)
+        id (get node :node-id) args (get node :operands)]
+    (if (vector? args)
+      (if (< index 3)
+        (= [:parameter (str "b" index) id index (get [:uniform/bool :uniform/i64 :uniform/i64] index) []]
+           [op id (get attrs :binding-id) (get attrs :parameter-index) (get node :type) args])
+        (if (= (= :function op) (= index (- size 1)))
+          (if (= op :parameter) false
+            (loop [remaining args]
+              (if (= (count remaining) 0) true
+                (if (contains? seen (first remaining)) (recur (rest remaining)) false))))
+          false))
+      false)))
+
+(defn c11-scalar-canonical-nodes-problem [core nodes]
+  (if (c11-scalar-canonical-function-valid? core nodes)
+    (loop [remaining nodes seen #{} index 0]
+      (if (= 0 (count remaining)) nil
+        (let [node (first remaining) id (get node :node-id)
+              capability (get (get core :capability-facts) id)]
+          (if (contains? seen id) ["C11-DOMINANCE" :unique-canonical-core-node node]
+            (if (c11-scalar-canonical-node-valid? node index (count nodes) seen)
+              (if (= (c11-capability-fact-id id) (get capability :fact-id))
+                (let [problem (c11-scalar-core-node-problem core node)]
+                  (if (= nil problem)
+                    (recur (rest remaining) (conj seen id) (+ index 1))
+                    (conj problem node)))
+                ["C11-MODULE" :canonical-capability-reference node])
+              ["C11-MODULE" :canonical-function-graph node])))))
+    ["C11-MODULE" :canonical-function-root]))
+
 (defn c11-scalar-core-problem [core]
   (if (c11-scalar-canonical-core? core)
     (let [problem (c11-scalar-canonical-ingress-problem core)
@@ -12224,14 +12279,8 @@
       (if (= nil problem)
         (if (vector? nodes)
           (if (c11-scalar-canonical-operation-set-valid? nodes)
-            (if (> (count nodes) 0)
-              (loop [remaining nodes seen #{}]
-                (if (= 0 (count remaining)) nil
-                  (let [node (first remaining) id (get node :node-id)
-                        node-problem (c11-scalar-core-node-problem core node)]
-                    (if (contains? seen id) ["C11-DOMINANCE" :unique-canonical-core-node node]
-                      (if (= nil node-problem) (recur (rest remaining) (conj seen id))
-                        (conj node-problem node))))))
+            (if (> (count nodes) 4)
+              (c11-scalar-canonical-nodes-problem core nodes)
               ["C11-MODULE" :canonical-core-node-carrier])
             ["C11-MODULE" :canonical-scalar-operation-set])
           ["C11-MODULE" :canonical-core-node-carrier])

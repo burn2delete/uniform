@@ -4,6 +4,7 @@
    The compiler runs on the Clojure seed host. Source policy is declared by the
    source and its target is preserved separately from that host dependency."
   (:require [uniform.bootstrap :as bootstrap]
+            [uniform.c11-mir.source-contract :as c11-source-contract]
             [uniform.compiler.checked-core-export :as checked-core-export]
             [uniform.compiler.selector-evidence :as selector-evidence]
             [uniform.compiler.uc01 :as uc01]
@@ -129,7 +130,8 @@
      :effect {:fact-id (str fact-prefix ":effect") :direct #{} :latent #{}
               :transitive #{} :residual #{} :ordering :none
               :source-target target :profile profile :origin-id (:origin-id source)}
-     :capability {:fact-id (str fact-prefix ":capability") :required #{}
+     ;; C11 derives this reference from the node, including for functions.
+     :capability {:fact-id (str node-id ":capability-fact") :required #{}
                   :granted #{} :source-target target :profile profile
                   :origin-id (:origin-id source)}
      :ownership {:fact-id (str fact-prefix ":ownership")
@@ -421,11 +423,28 @@
       :compiler-artifact-plan? true}
      (:plan binding) function arguments))
 
+(def ^:private scalar-builder 'c11-build-scalar-functions-mir)
+(def ^:private scalar-verifier 'c11-verify-scalar-functions-mir)
+
+(defn- checked-core-c11-function-hash [binding function]
+  (let [record (get-in binding [:plan :functions function])
+        shape (get-in c11-source-contract/application-current-source-abi
+                      [:required-functions function])]
+    (when-not (and shape (map? record) (= shape (select-keys record [:arity :params])))
+      (throw (ex-info "Current C11 scalar function has no matching ABI"
+                      {:id "U07-C11-OWNER-IDENTITY" :function function})))
+    (bootstrap/p15-s23-c11-mir-digest record)))
+
 (defn- checked-core-target-c11-owner-binding [payload]
   ;; Resolve the current C11 source for every specialization. A job does not
   ;; retain a stale compiler plan across later invocations or source changes.
-  (bootstrap/p15-s23-c11-mir-source-binding!
-   (:source-path payload) :jvm 2 :development-current))
+  ;; The v2 transport identifies its own generic functions. Bind the receipt
+  ;; to the two scalar records actually invoked from that same plan.
+  (let [binding (bootstrap/p15-s23-c11-mir-source-binding!
+                 (:source-path payload) :jvm 2 :development-current)]
+    (assoc binding
+           :builder-semantic-hash (checked-core-c11-function-hash binding scalar-builder)
+           :verifier-semantic-hash (checked-core-c11-function-hash binding scalar-verifier))))
 
 (defn- checked-core-canonical-site-receipt-map [value]
   (into (sorted-map)
@@ -614,10 +633,10 @@
                                           (:preauthorization payload)
                                           (:selected context) request)
         c11-binding (checked-core-target-c11-owner-binding payload)
-        mir (checked-core-target-c11-invoke c11-binding 'c11-build-scalar-functions-mir
+        mir (checked-core-target-c11-invoke c11-binding scalar-builder
                                             [c11-input])
         verification (checked-core-target-c11-invoke
-                      c11-binding 'c11-verify-scalar-functions-mir [c11-input mir])]
+                      c11-binding scalar-verifier [c11-input mir])]
     (when-not (and (= :uniform/mir-module (:artifact mir))
                    (= :passed (:status verification))
                    (= (:core-id context) (:source-core mir))
@@ -667,7 +686,7 @@
                                           (:selected context) checked-core-js-request)
         c11-binding (checked-core-target-c11-owner-binding payload)
         verification (checked-core-target-c11-invoke
-                      c11-binding 'c11-verify-scalar-functions-mir [c11-input mir])
+                      c11-binding scalar-verifier [c11-input mir])
         expected-receipt (checked-core-js-receipt payload context c11-input mir
                                                   verification c11-binding)
         expected-receipt-id (uc01/identity

@@ -620,6 +620,61 @@
                       (vals (get receipt "siteMap"))))
           (is (= (:core-id prepared) (:core-id result))))))))
 
+(defn- assert-scalar-owners [binding js]
+  (let [receipt (get-in js [:receipt "c11Owner"])
+        functions (get-in binding [:plan :functions])
+        hash-of (fn [f] (bootstrap/p15-s23-c11-mir-digest (get functions f)))
+        function-hash (application-private 'checked-core-c11-function-hash)]
+    (doseq [[field selected transport]
+            [["builderSemanticHash" 'c11-build-scalar-functions-mir
+              'c11-build-target-independent-mir]
+             ["verifierSemanticHash" 'c11-verify-scalar-functions-mir
+              'verify-c11-mir-module]]]
+      (is (= (hash-of selected) (get receipt field)))
+      (is (not= (hash-of transport) (get receipt field)))
+      (doseq [invalid [(update-in binding [:plan :functions] dissoc selected)
+                       (assoc-in binding [:plan :functions selected :arity] 0)]]
+        (is (= "U07-C11-OWNER-IDENTITY"
+               (:id (refusal #(function-hash invalid selected)))))))))
+
+(defn- assert-capability-links [input mir]
+  (let [table (:capability-table mir)
+        function (get-in mir [:functions 'choose])
+        operations (mapcat :instructions (vals (:blocks function)))]
+    (is (seq operations))
+    (is (= (set (map #(str (:node-id %) ":capability-fact") (:core-nodes input)))
+           (set (keys table))))
+    (doseq [subject (cons function operations)]
+      (let [fact-id (get-in subject [:facts :capability-fact-id])
+            fact (get table fact-id)]
+        (is (string? fact-id))
+        (is (= fact-id (:fact-id fact)))
+        (is (= (get-in subject [:source :origin-id]) (:origin-id fact)))
+        (is (= [#{} #{}] [(:required fact) (:granted fact)]))))))
+
+(defn- assert-canonical-function-guards [invoke binding input mir]
+  (let [root [:core-nodes (dec (count (:core-nodes input)))]
+        attrs (conj root :attributes)]
+    (doseq [bad [(dissoc input :root-node-ids)
+                 (assoc input :root-node-ids [])
+                 (assoc input :root-node-ids ["n0"])
+                 (assoc input :root-node-ids ["f0" "f0"])
+                 (assoc input :exports [])
+                 (assoc input :exports ['other])
+                 (assoc input :entrypoint 'other)
+                 (assoc-in input [:source-core-input :module] 'other)
+                 (assoc-in input (conj attrs :name) 'other)
+                 (assoc-in input (conj attrs :exported?) false)
+                 (assoc-in input (conj attrs :parameter-node-ids) ["b0" "b2" "b1"])
+                 (assoc-in input (into root [:type :return]) :uniform/bool)
+                 (assoc-in input (conj root :operands) [])
+                 (assoc-in input [:core-nodes 1 :attributes :parameter-index] 2)
+                 (assoc-in input [:capability-facts "f0" :fact-id] "b0:capability-fact")]]
+      (doseq [report [(invoke binding 'c11-build-scalar-functions-mir [bad])
+                      (invoke binding 'c11-verify-scalar-functions-mir [bad mir])]]
+        (is (= :rejected (:status report)))
+        (is (= "C11-MODULE" (get-in report [:diagnostics 0 :rule])))))))
+
 (deftest silicon-first-forwarding-cross-job-receipts-and-c11-ingress-guards
   (let [request {:module "convergence.scalar" :export "choose" :entry "e0"
                  :target "js-ts" :profile "js.checked.0"
@@ -663,6 +718,9 @@
                 bad-carriers [nil false {} #{} '() "not-a-vector"]]
             (is (= ['c11-build-scalar-functions-mir
                     'c11-verify-scalar-functions-mir] first-call-list))
+            (assert-scalar-owners binding first-js)
+            (assert-capability-links input first-mir)
+            (assert-canonical-function-guards invoke binding input first-mir)
             (is (:target-independent? first-mir)
                 "target-independent MIR operations do not authorize retargeting a sealed JS product")
             (is (= :rejected (:status bad-target-product)))
